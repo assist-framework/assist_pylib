@@ -2,10 +2,11 @@
 
 #include <ros2/python/Ros2PythonTypes.h>
 #include <ros2/python/module/Ros2PythonModule.h>
-#include <SofaSimulationGraph/DAGSimulation.h>
-#include <sofa/simulation/Node.h>
+#include <functional>
+#include <map>
+#include <memory>
 
-namespace ros2::pyhton {
+namespace ros2::python {
 
 class Ros2Python {
 public:
@@ -27,7 +28,7 @@ public:
         Map map; // list of commands with their respective <help msg, functions>
     };
 
-    typedef bool (*CastFunc)(core::objectmodel::Base::SPtr &);
+    typedef bool (*CastFunc)(PyWrapper::SPtr &);
     typedef std::unordered_map<CastFunc,MapCommand> FactoryType; // bind cast function with list of commands
 
 
@@ -35,8 +36,8 @@ public:
     inline static NPY_TYPES getNpyType() { return NPY_VOID; }
 
     template<class T>
-    static bool castRegisteredObject(core::objectmodel::Base::SPtr & base) {
-        return dynamic_cast<T*>(base.get()) != NULL;
+    static bool castRegisteredObject(PyWrapper::SPtr & base) {
+        return std::dynamic_pointer_cast<TPyWrapper<T> >(base) != NULL;
     }
 
     static sofa::simulation::Node::SPtr & getRootContext() {
@@ -46,7 +47,7 @@ public:
 
     template<class T>
     static T * reinterpret_self(PyObject * self) {
-        core::objectmodel::Base::SPtr * base = sofaterminal::SofaPythonModule::reinterpret_base(self);
+        core::objectmodel::Base::SPtr * base = SofaPythonModule::reinterpret_base(self);
         if (base) return dynamic_cast<T*>(base->get());
         else return NULL;
     }
@@ -60,7 +61,7 @@ public:
         //Load the file and define all the function in the python environement
         FILE* fp = fopen(filename, "r");
         if (! fp) {
-            msg_error(std::string("CANNOT OPEN ").append(filename));
+            std::cerr << std::string("CANNOT OPEN ").append(filename) << std::endl;
             return false;
         }
 
@@ -191,25 +192,25 @@ public:
         _import_array();
         PyArrayObject * array;
         if (!PyArg_Parse(object, "O!", &PyArray_Type, &array)) return false;
-        return sofaterminal::SofaPythonTypes::vecFromNumPy<T>(res,array);
+        return SofaPythonTypes::vecFromNumPy<T>(res,array);
     }
 
     template<class T, class VecType>
     static PyObject * vecToNumPy_Cpy(VecType & res) {
         _import_array();
-        return sofaterminal::SofaPythonTypes::vecToNumPy_Cpy<T>(res);
+        return SofaPythonTypes::vecToNumPy_Cpy<T>(res);
     }
 
     template<class T>
     static PyObject * vecToNumPy_Cpy(int size,const T * data_ptr) {
         _import_array();
-        return sofaterminal::SofaPythonTypes::vecToNumPy_Cpy<T>(size,data_ptr);
+        return SofaPythonTypes::vecToNumPy_Cpy<T>(size,data_ptr);
     }
 
     template<class T>
     static PyObject * vecToNumPy_Raw(int size,const T * data_ptr) {
         _import_array();
-        return sofaterminal::SofaPythonTypes::vecToNumPy_Raw<T>(size,data_ptr);
+        return SofaPythonTypes::vecToNumPy_Raw<T>(size,data_ptr);
     }
 
     template<class T, class MatType>
@@ -217,13 +218,13 @@ public:
         _import_array();
         PyArrayObject * array;
         if (!PyArg_Parse(object, "O!", &PyArray_Type, &array)) return false;
-        return sofaterminal::SofaPythonTypes::matFromNumPy<T>(res,array);
+        return SofaPythonTypes::matFromNumPy<T>(res,array);
     }
 
     template<class T, class MatType>
     static PyObject * matToNumPy_Cpy(MatType & res) {
         _import_array();
-        return sofaterminal::SofaPythonTypes::matToNumPy_Cpy<T>(res);
+        return SofaPythonTypes::matToNumPy_Cpy<T>(res);
     }
 
 
@@ -235,7 +236,7 @@ public:
             while (PyDict_Next(kwds, &PyPos, &PyKey, &PyValue)) {
                 PyObject * key_bytes = PyUnicode_AsEncodedString(PyKey, "UTF-8", "strict");
                 std::string key (PyBytes_AS_STRING(key_bytes));
-                if (key == kw) return sofaterminal::SofaPythonTypes::getPy(v,PyValue);
+                if (key == kw) return SofaPythonTypes::getPy(v,PyValue);
             }
         }
 
@@ -249,7 +250,7 @@ public:
 
     template<class T>
     static PyObject * makePy(T v) {
-        return sofaterminal::SofaPythonTypes::makePy<T>(v);
+        return SofaPythonTypes::makePy<T>(v);
     }
 
     template<class T>
@@ -257,7 +258,7 @@ public:
         PyObject * args1;
         if (! PyArg_ParseTuple(args, "O", &args1)) return false;
 
-        return sofaterminal::SofaPythonTypes::getPy<T>(val1,args1);
+        return SofaPythonTypes::getPy<T>(val1,args1);
     }
 
     template<class T1,class T2>
@@ -266,8 +267,8 @@ public:
         PyObject * args2;
         if (! PyArg_ParseTuple(args, "OO", &args1,&args2)) return false;
 
-        if (! sofaterminal::SofaPythonTypes::getPy<T1>(val1,args1)) return false;
-        if (! sofaterminal::SofaPythonTypes::getPy<T2>(val2,args2)) return false;
+        if (! SofaPythonTypes::getPy<T1>(val1,args1)) return false;
+        if (! SofaPythonTypes::getPy<T2>(val2,args2)) return false;
         return true;
     }
 
@@ -278,9 +279,9 @@ public:
         PyObject * args3;
         if (! PyArg_ParseTuple(args, "OOO", &args1,&args2,&args3)) return false;
 
-        if (! sofaterminal::SofaPythonTypes::getPy<T1>(val1,args1)) return false;
-        if (! sofaterminal::SofaPythonTypes::getPy<T2>(val2,args2)) return false;
-        if (! sofaterminal::SofaPythonTypes::getPy<T3>(val3,args3)) return false;
+        if (! SofaPythonTypes::getPy<T1>(val1,args1)) return false;
+        if (! SofaPythonTypes::getPy<T2>(val2,args2)) return false;
+        if (! SofaPythonTypes::getPy<T3>(val3,args3)) return false;
         return true;
     }
 
@@ -325,7 +326,7 @@ public:
     }
 
     static PyObject* createPyObject(const core::objectmodel::Base::SPtr & sptr) {
-        return sofaterminal::SofaPythonModule::createPyObject(sptr);
+        return SofaPythonModule::createPyObject(sptr);
     }
 
     template<typename T, typename... Args >
@@ -343,7 +344,7 @@ public:
             FactoryType & factory = getFactory();
 
             MapCommand & command_factory = factory[&castRegisteredObject<T>];
-            std::string typeName = sofa::helper::NameDecoder::decodeTypeName(typeid(T));
+            std::string typeName = ros2::flow::helper::NameDecoder::decodeClassName(typeid(T));
 
             if (command_factory.map.find(command) != command_factory.map.cend()) {
 //                std::string type = sofa::core::objectmodel::BaseClass::decodeClassName(typeid(T));

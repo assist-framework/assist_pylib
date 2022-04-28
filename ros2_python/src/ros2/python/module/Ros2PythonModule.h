@@ -5,24 +5,42 @@
 
 #include <Python.h>
 #include <numpy/arrayobject.h>
-#include <sofa/core/objectmodel/Base.h>
+#include <memory>
+#include <ros2/flow/helper/NameDecoder.h>
 
-namespace sofa {
+namespace ros2::python {
 
-namespace sofaterminal {
+class PyWrapper {
+public:
+    typedef std::shared_ptr<PyWrapper> SPtr;
+
+    virtual std::string getTypeName() = 0;
+};
+
+template<class T>
+class TPyWrapper : public PyWrapper {
+public:
+
+    TPyWrapper(T * o)  : m_object(o) {}
+
+    std::string getTypeName() override {
+        return ros2::flow::helper::NameDecoder::decodeClassName(typeid(T));
+    }
+
+private:
+    T * m_object;
+};
 
 class SofaPythonModule {
 public:
     static void initModule();
 
-    static PyObject* createPyObject(const core::objectmodel::Base::SPtr & sptr);
+    static PyObject* createPyObject(const PyWrapper::SPtr & sptr);
 
     static void initNumpy();
 
-    static core::objectmodel::Base::SPtr * reinterpret_base(PyObject * self);
+    static PyWrapper::SPtr * reinterpret_base(PyObject * self);
 
 };
-
-}
 
 }

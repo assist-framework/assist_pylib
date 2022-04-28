@@ -4,14 +4,11 @@
 
 #include <Python.h>
 #include <numpy/arrayobject.h>
-#include <sofa/core/objectmodel/Base.h>
-#include <sofa/core/topology/BaseMeshTopology.h>
-#include <sofa/defaulttype/RigidTypes.h>
-#include <sofa/defaulttype/SolidTypes.h>
+#include <iostream>
+#include <ros2/flow/type/Vec.h>
+#include <ros2/flow/helper/NameDecoder.h>
 
-namespace sofa {
-
-namespace sofaterminal {
+namespace ros2::python {
 
 //Default type handler for 1D ements
 template<class TYPE>
@@ -240,27 +237,25 @@ private:
 template<class T>
 class NumpyVecHandler : public DefaultNumPyTypes<T> {};
 
-template<> class NumpyVecHandler<type::Vec3d> : public NumPyTypesVec<NPY_DOUBLE,double,3> {};
+template<> class NumpyVecHandler<Vector3> : public NumPyTypesVec<NPY_DOUBLE,double,3> {};
 
-template<> class NumpyVecHandler<type::Vec3f> : public NumPyTypesVec<NPY_FLOAT,float,3> {};
+template<> class NumpyVecHandler<Vec3f> : public NumPyTypesVec<NPY_FLOAT,float,3> {};
 
-template<> class NumpyVecHandler<type::Vec3i> : public NumPyTypesVec<NPY_INT,int,3> {};
+template<> class NumpyVecHandler<Vec3i> : public NumPyTypesVec<NPY_INT,int,3> {};
 
-template<> class NumpyVecHandler<type::Vec3u> : public NumPyTypesVec<NPY_UINT,unsigned,3> {};
+template<> class NumpyVecHandler<Vec3u> : public NumPyTypesVec<NPY_UINT,unsigned,3> {};
 
-template<> class NumpyVecHandler<type::Vec6d> : public NumPyTypesVec<NPY_DOUBLE,double,6> {};
+template<> class NumpyVecHandler<Vec6d> : public NumPyTypesVec<NPY_DOUBLE,double,6> {};
 
-template<> class NumpyVecHandler<type::Vec6f> : public NumPyTypesVec<NPY_FLOAT,float,6> {};
+template<> class NumpyVecHandler<Vec6f> : public NumPyTypesVec<NPY_FLOAT,float,6> {};
 
-template<> class NumpyVecHandler<type::RGBAColor> : public NumPyTypesVec<NPY_FLOAT,float,4> {};
+//template<> class NumpyVecHandler<defaulttype::Rigid3dTypes::Coord> : public NumPyTypesVec<NPY_DOUBLE,double,7> {};
 
-template<> class NumpyVecHandler<defaulttype::Rigid3dTypes::Coord> : public NumPyTypesVec<NPY_DOUBLE,double,7> {};
+//template<> class NumpyVecHandler<defaulttype::Rigid3fTypes::Coord> : public NumPyTypesVec<NPY_DOUBLE,float,7> {};
 
-template<> class NumpyVecHandler<defaulttype::Rigid3fTypes::Coord> : public NumPyTypesVec<NPY_DOUBLE,float,7> {};
+//template<> class NumpyVecHandler<core::topology::BaseMeshTopology::Edge> : public NumPyTypesVec<NPY_UINT,core::topology::BaseMeshTopology::Index,2> {};
 
-template<> class NumpyVecHandler<core::topology::BaseMeshTopology::Edge> : public NumPyTypesVec<NPY_UINT,core::topology::BaseMeshTopology::Index,2> {};
-
-template<> class NumpyVecHandler<core::topology::BaseMeshTopology::Triangle> : public NumPyTypesVec<NPY_UINT,core::topology::BaseMeshTopology::Index,3> {};
+//template<> class NumpyVecHandler<core::topology::BaseMeshTopology::Triangle> : public NumPyTypesVec<NPY_UINT,core::topology::BaseMeshTopology::Index,3> {};
 
 
 class SofaPythonTypes {
@@ -299,13 +294,13 @@ public:
 
     template<class T>
     static PyObject * makePy(T /*v*/) {
-        std::cerr << "Error type " << sofa::helper::NameDecoder::decodeTypeName(typeid(T)) << " cannot be created in python" << std::endl;
+        std::cerr << "Error type " << ros2::flow::helper::NameDecoder::decodeClassName(typeid(T)) << " cannot be created in python" << std::endl;
         Py_RETURN_NONE;
     }
 
     template<class T>
     static bool getPy(T & /*val*/, PyObject * /*args*/) {
-        std::cerr << "Error type " << sofa::helper::NameDecoder::decodeTypeName(typeid(T)) << " cannot be read in python" << std::endl;
+        std::cerr << "Error type " << ros2::flow::helper::NameDecoder::decodeClassName(typeid(T)) << " cannot be read in python" << std::endl;
         return false;
     }
 
@@ -348,34 +343,34 @@ inline PyObject * SofaPythonTypes::makePy<std::string>(std::string v) {
 }
 
 template<>
-inline PyObject * SofaPythonTypes::makePy<type::Vec3d>(type::Vec3d v) {
+inline PyObject * SofaPythonTypes::makePy<Vec3d>(Vec3d v) {
     return Py_BuildValue("ddd",v[0],v[1],v[2]);
 }
 
-template<>
-inline PyObject * SofaPythonTypes::makePy<sofa::type::RGBAColor>(sofa::type::RGBAColor v) {
-    return Py_BuildValue("ffff",v[0],v[1],v[2],v[3]);
-}
+//template<>
+//inline PyObject * SofaPythonTypes::makePy<sofa::type::RGBAColor>(sofa::type::RGBAColor v) {
+//    return Py_BuildValue("ffff",v[0],v[1],v[2],v[3]);
+//}
 
 template<>
-inline PyObject * SofaPythonTypes::makePy<type::Vec6d>(type::Vec6d v) {
+inline PyObject * SofaPythonTypes::makePy<Vec6d>(Vec6d v) {
     return Py_BuildValue("dddddd",v[0],v[1],v[2],v[3],v[4],v[5]);
 }
 
 template<>
-inline PyObject * SofaPythonTypes::makePy<type::Vec6f>(type::Vec6f v) {
+inline PyObject * SofaPythonTypes::makePy<Vec6f>(Vec6f v) {
     return Py_BuildValue("ffffff",v[0],v[1],v[2],v[3],v[4],v[5]);
 }
 
-template<>
-inline PyObject * SofaPythonTypes::makePy<defaulttype::Rigid3dTypes::Coord>(defaulttype::Rigid3dTypes::Coord v) {
-    return Py_BuildValue("ddddddd",v.getCenter()[0],v.getCenter()[1],v.getCenter()[2],v.getOrientation()[0],v.getOrientation()[1],v.getOrientation()[2],v.getOrientation()[3]);
-}
+//template<>
+//inline PyObject * SofaPythonTypes::makePy<defaulttype::Rigid3dTypes::Coord>(defaulttype::Rigid3dTypes::Coord v) {
+//    return Py_BuildValue("ddddddd",v.getCenter()[0],v.getCenter()[1],v.getCenter()[2],v.getOrientation()[0],v.getOrientation()[1],v.getOrientation()[2],v.getOrientation()[3]);
+//}
 
-template<>
-inline PyObject * SofaPythonTypes::makePy<defaulttype::Rigid3fTypes::Coord>(defaulttype::Rigid3fTypes::Coord v) {
-    return Py_BuildValue("fffffff",v.getCenter()[0],v.getCenter()[1],v.getCenter()[2],v.getOrientation()[0],v.getOrientation()[1],v.getOrientation()[2],v.getOrientation()[3]);
-}
+//template<>
+//inline PyObject * SofaPythonTypes::makePy<defaulttype::Rigid3fTypes::Coord>(defaulttype::Rigid3fTypes::Coord v) {
+//    return Py_BuildValue("fffffff",v.getCenter()[0],v.getCenter()[1],v.getCenter()[2],v.getOrientation()[0],v.getOrientation()[1],v.getOrientation()[2],v.getOrientation()[3]);
+//}
 
 
 
@@ -418,52 +413,52 @@ inline bool SofaPythonTypes::getPy<float>(float & val, PyObject * args) {
 }
 
 template<>
-inline bool SofaPythonTypes::getPy<type::Vec3d>(type::Vec3d & val, PyObject * args) {
+inline bool SofaPythonTypes::getPy<Vec3d>(Vec3d & val, PyObject * args) {
     double tmp[3];
     if (! PyArg_ParseTuple(args, "ddd", &tmp[0],&tmp[1],&tmp[2])) return false;
-    val=type::Vec3d(tmp[0],tmp[1],tmp[2]);
+    val=Vec3d(tmp[0],tmp[1],tmp[2]);
     return true;
 }
 
-template<>
-inline bool SofaPythonTypes::getPy<sofa::type::RGBAColor>(sofa::type::RGBAColor & val, PyObject * args) {
-    float tmp[4];
-    if (! PyArg_ParseTuple(args, "ffff", &tmp[0],&tmp[1],&tmp[2],&tmp[3])) return false;
-    val=sofa::type::RGBAColor(tmp[0],tmp[1],tmp[2],tmp[3]);
-    return true;
-}
+//template<>
+//inline bool SofaPythonTypes::getPy<sofa::type::RGBAColor>(sofa::type::RGBAColor & val, PyObject * args) {
+//    float tmp[4];
+//    if (! PyArg_ParseTuple(args, "ffff", &tmp[0],&tmp[1],&tmp[2],&tmp[3])) return false;
+//    val=sofa::type::RGBAColor(tmp[0],tmp[1],tmp[2],tmp[3]);
+//    return true;
+//}
 
 template<>
-inline bool SofaPythonTypes::getPy<type::Vec6d>(type::Vec6d & val, PyObject * args) {
+inline bool SofaPythonTypes::getPy<Vec6d>(Vec6d & val, PyObject * args) {
     double tmp[6];
     if (! PyArg_ParseTuple(args, "dddddd", &tmp[0],&tmp[1],&tmp[2], &tmp[3],&tmp[4],&tmp[5])) return false;
-    val=type::Vec6d(tmp[0],tmp[1],tmp[2],tmp[3],tmp[4],tmp[5]);
+    val=Vec6d(tmp[0],tmp[1],tmp[2],tmp[3],tmp[4],tmp[5]);
     return true;
 }
 
 template<>
-inline bool SofaPythonTypes::getPy<type::Vec6f>(type::Vec6f & val, PyObject * args) {
+inline bool SofaPythonTypes::getPy<Vec6f>(Vec6f & val, PyObject * args) {
     float tmp[6];
     if (! PyArg_ParseTuple(args, "ffffff", &tmp[0],&tmp[1],&tmp[2], &tmp[3],&tmp[4],&tmp[5])) return false;
-    val=type::Vec6f(tmp[0],tmp[1],tmp[2],tmp[3],tmp[4],tmp[5]);
+    val=Vec6f(tmp[0],tmp[1],tmp[2],tmp[3],tmp[4],tmp[5]);
     return true;
 }
 
-template<>
-inline bool SofaPythonTypes::getPy<defaulttype::Rigid3dTypes::Coord>(defaulttype::Rigid3dTypes::Coord & val, PyObject * args) {
-    double tmp[7];
-    if (! PyArg_ParseTuple(args, "ddddddd", &tmp[0],&tmp[1],&tmp[2],&tmp[3],&tmp[4],&tmp[5],&tmp[6])) return false;
-    val=defaulttype::Rigid3dTypes::Coord(type::Vec3d(tmp[0],tmp[1],tmp[2]),type::Quat(tmp[3],tmp[4],tmp[5],tmp[6]));
-    return true;
-}
+//template<>
+//inline bool SofaPythonTypes::getPy<defaulttype::Rigid3dTypes::Coord>(defaulttype::Rigid3dTypes::Coord & val, PyObject * args) {
+//    double tmp[7];
+//    if (! PyArg_ParseTuple(args, "ddddddd", &tmp[0],&tmp[1],&tmp[2],&tmp[3],&tmp[4],&tmp[5],&tmp[6])) return false;
+//    val=defaulttype::Rigid3dTypes::Coord(type::Vec3d(tmp[0],tmp[1],tmp[2]),type::Quat(tmp[3],tmp[4],tmp[5],tmp[6]));
+//    return true;
+//}
 
-template<>
-inline bool SofaPythonTypes::getPy<defaulttype::Rigid3fTypes::Coord>(defaulttype::Rigid3fTypes::Coord & val, PyObject * args) {
-    float tmp[7];
-    if (! PyArg_ParseTuple(args, "fffffff", &tmp[0],&tmp[1],&tmp[2],&tmp[3],&tmp[4],&tmp[5],&tmp[6])) return false;
-    val=defaulttype::Rigid3dTypes::Coord(type::Vec3d(tmp[0],tmp[1],tmp[2]),type::Quat(tmp[3],tmp[4],tmp[5],tmp[6]));
-    return true;
-}
+//template<>
+//inline bool SofaPythonTypes::getPy<defaulttype::Rigid3fTypes::Coord>(defaulttype::Rigid3fTypes::Coord & val, PyObject * args) {
+//    float tmp[7];
+//    if (! PyArg_ParseTuple(args, "fffffff", &tmp[0],&tmp[1],&tmp[2],&tmp[3],&tmp[4],&tmp[5],&tmp[6])) return false;
+//    val=defaulttype::Rigid3dTypes::Coord(type::Vec3d(tmp[0],tmp[1],tmp[2]),type::Quat(tmp[3],tmp[4],tmp[5],tmp[6]));
+//    return true;
+//}
 
 template<>
 inline bool SofaPythonTypes::getPy<std::string>(std::string & val, PyObject * args) {
@@ -471,8 +466,6 @@ inline bool SofaPythonTypes::getPy<std::string>(std::string & val, PyObject * ar
     if(!PyArg_Parse(args, "s", &tmp)) return false;
     val = std::string(tmp);
     return true;
-}
-
 }
 
 }

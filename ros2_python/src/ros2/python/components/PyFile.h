@@ -1,32 +1,21 @@
 #pragma once
 
 #include <ros2/python/Ros2Python.h>
-#include <ros2/python/widget/DataTerminal.h>
-#include <sofa/core/objectmodel/BaseObject.h>
-#include <sofa/core/objectmodel/DataFileName.h>
-#include <sofa/core/objectmodel/BaseNode.h>
-#include <SofaSimulationGraph/DAGNode.h>
-#include <sofa/core/objectmodel/DataCallback.h>
+#include <ros2/flow/BaseObject.h>
+#include <ros2/flow/DataFileName.h>
+#include <ros2/flow/DataCallback.h>
 #include <sys/stat.h>
-#include <sofa/core/objectmodel/KeypressedEvent.h>
-#include <QTimer>
 
-namespace sofa {
+namespace ros2::pyhton {
 
-namespace sofaterminal {
-
-class PyFile : public sofa::core::objectmodel::BaseObject {
+class PyFile : public ros2::flow::BaseObject {
 public:
 
-    sofa::core::objectmodel::DataFileName d_filename;
-    core::objectmodel::DataCallback m_callback;
-
-    SOFA_CLASS(PyFile, sofa::core::objectmodel::BaseObject);
+    Data<flow::Filename> d_filename;
+    DataCallback m_callback;
 
     PyFile()
-    : d_filename(initData(&d_filename,"filename","Filename of the script")){
-        this->f_listening.setValue(true);
-    }
+    : d_filename(initData(&d_filename,"filename","Filename of the script")){}
 
     void init() override {
         //Force initialization of python context
@@ -64,7 +53,5 @@ protected:
     QTimer m_timer;
 
 };
-
-}
 
 }

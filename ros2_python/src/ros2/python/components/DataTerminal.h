@@ -6,9 +6,7 @@
 #include <vector>
 #include <ros2/python/Ros2Python.h>
 
-namespace sofa {
-
-namespace sofaterminal {
+namespace ros2::python {
 
 class DataTerminal {
 public:
@@ -61,7 +59,5 @@ public:
 private:
     std::vector<std::string> m_history;
 };
-
-}
 
 }

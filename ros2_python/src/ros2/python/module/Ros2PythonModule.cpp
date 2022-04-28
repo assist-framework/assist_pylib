@@ -4,15 +4,8 @@
 
 
 #include <ros2/python/Ros2Python.h>
-#include <ros2/python/module/SofaPythonModule.h>
-#include <ros2/python/module/sofa_commands.h>
-#include <SofaSimulationGraph/DAGNode.h>
-#include <sofa/helper/Utils.h>
-#include <sofa/helper/system/SetDirectory.h>
-#include <sofa/helper/system/FileSystem.h>
-#include <sofa/helper/BackTrace.h>
-#include <sofa/gui/GuiDataRepository.h>
-#include <SofaSimulationGraph/init.h>
+#include <ros2/python/module/Ros2PythonModule.h>
+#include <ros2/python/module/ros2_commands.h>
 
 #define QUOTE(x) Q(x)
 #define Q(x) #x
@@ -33,22 +26,20 @@
 #define DEBUG_PRINT(A)
 //#define DEBUG_PRINT(A) std::cout << A << std::endl;
 
-namespace sofa {
-
-namespace sofaterminal {
+namespace ros2::python {
 
 //Python object containing a sofabase sptr and the map of binding functions avalaible
 typedef struct {
     PyObject_HEAD
-    core::objectmodel::Base::SPtr sptr = NULL;
-    SofaPython::MapCommand::Map * map = NULL;
+    PyWrapper::SPtr sptr = NULL;
+    Ros2Python::MapCommand::Map * map = NULL;
 } PySofaObject;
 
 //Object created when a function is called
 typedef struct {
     PyObject_HEAD
     PyObject * calling_object;
-    SofaPython::Function func;
+    Ros2Python::Function func;
 } PySofaFunction;
 
 static void PySofaObject_dealloc(PySofaObject* self) {
@@ -325,8 +316,6 @@ void SofaPythonModule::initNumpy() {
 #else
     import_array();
 #endif
-}
-
 }
 
 }
