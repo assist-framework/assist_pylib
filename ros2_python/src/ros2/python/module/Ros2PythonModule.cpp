@@ -193,16 +193,7 @@ static PyTypeObject PySofaObjectType = {
 };
 
 static PyMethodDef libsofaTerminalMethods[] = {
-    {"open",  sofa_open, METH_VARARGS, "Execute a shell command."},
-    {"gui",  sofa_gui, METH_NOARGS, "Execute a shell command."},
-    {"step",  sofa_step, METH_VARARGS, "Execute n steps of simulation."},
-    {"root",  sofa_root, METH_NOARGS, "Execute a shell command."},
-    {"factory", sofa_factory, METH_NOARGS, "Show the factory with registered bindings."},
-    {"clear", sofa_clear, METH_NOARGS, "Clear Python Environement."},
-    {"exit", sofa_exit, METH_NOARGS, "Quit sofa."},
-    {"glut", sofa_glut, METH_NOARGS, "Open glut windows."},
-    {"load",  sofa_load, METH_VARARGS, "Import a plugin."},
-    {"timer",  sofa_timer, METH_VARARGS, "Get the timer."},
+    {"root",  ros2_root, METH_NOARGS, "Execute a shell command."},
     {NULL, NULL, 0, NULL}        /* Sentinel */
 };
 
