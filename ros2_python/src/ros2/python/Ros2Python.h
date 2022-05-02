@@ -6,40 +6,16 @@
 #include <map>
 #include <memory>
 #include <ros2/flow/Context.h>
+#include <ros2/flow/BaseObject.h>
+#include <cxxabi.h>
 
 namespace ros2::python {
 
 class Ros2Python {
 public:
-    typedef std::function<PyObject * (PyObject * ,PyObject *,PyObject * )> Function;
-//    typedef PyObject * Function(PyObject * ,PyObject * );
-
-    struct FunctionBinding {
-        std::string help;
-        Function command;
-
-        FunctionBinding() {}
-
-        FunctionBinding(std::string h, Function c) : help(h), command(c) {}
-    };
-
-    struct MapCommand {
-        typedef std::map<std::string,FunctionBinding> Map;
-        std::string name;
-        Map map; // list of commands with their respective <help msg, functions>
-    };
-
-    typedef bool (*CastFunc)(PyWrapper::SPtr &);
-    typedef std::unordered_map<CastFunc,MapCommand> FactoryType; // bind cast function with list of commands
-
 
     template<class T>
     inline static NPY_TYPES getNpyType() { return NPY_VOID; }
-
-    template<class T>
-    static bool castRegisteredObject(PyWrapper::SPtr & base) {
-        return std::dynamic_pointer_cast<TPyWrapper<T> >(base) != NULL;
-    }
 
     template<class T>
     static T * reinterpret_self(PyObject * self) {
@@ -267,33 +243,6 @@ public:
         return pArgs;
     }
 
-    static FactoryType & getFactory() {
-        static FactoryType * s_factory = NULL;
-        if (s_factory == NULL) s_factory = new FactoryType();
-        return *s_factory;
-    }
-
-    static void getCommands(PyWrapper::SPtr obj, MapCommand::Map & res) {
-        const FactoryType & factory = getFactory();
-
-        for (auto it=factory.cbegin();it!=factory.cend();it++) {
-            //first is the cast function
-            if (it->first(obj)) {
-                //If the cast function is ok then we append all the command (in the second) to the object
-
-                const MapCommand & cast_commands = it->second;
-                for (auto it2=cast_commands.map.cbegin();it2!=cast_commands.map.cend();it2++) {
-                    const std::string & command_name = it2->first;
-
-                    if (res.find(command_name) != res.end()) {
-                        std::cerr << "Warning the command " << command_name << " is registered several times for the object" << std::endl;
-                    }
-
-                    res[command_name] = it2->second;
-                }
-            }
-        }
-    }
 
     template<class T>
     static PyObject* createPyObject(T * obj) {
@@ -312,11 +261,36 @@ public:
 
         RegisterCommand() {}
 
-        template<class T>
-        RegisterCommand & add(const char * command, const char * help, Function f) {
-            FactoryType & factory = getFactory();
+//        template<class Internal, class T>
+//        static bool castInternalObject(Internal * base) {
+//            return dynamic_cast<T*>(base) != NULL;
+//        }
 
-            MapCommand & command_factory = factory[&castRegisteredObject<T>];
+//        template<class T>
+//        static bool castRegisteredObject(const std::type_info& p) {
+////            if (auto bo = dynamic_cast<TPyWrapper<ros2::flow::BaseObject>*>(base))
+////                return castInternalObject<ros2::flow::BaseObject,T>(bo->getData());
+
+////            return dynamic_cast<TPyWrapper<T>*>(base) != NULL;
+
+//            std::cout << "CAST " << typeid(T).name() << std::endl;
+//            std::cout << "CAST " << p.name() << std::endl;
+//            const __cxxabiv1::__si_class_type_info* test = dynamic_cast<const __cxxabiv1::__si_class_type_info*>(&p);
+//            if (test) {
+//                std::cout << "TEST OK" << std::endl;
+//                std::cout << "INTERNAL TEST " << (typeid(T) == *test->__base_type) << std::endl;
+//                return typeid(T) == *test->__base_type ;
+//            }
+
+//            std::cout << "TEST NON OK" << std::endl;
+//            return false;
+//        }
+
+        template<class T>
+        RegisterCommand & add(const char * command, const char * help, PyWrapper::Function f) {
+            Ros2PythonModule::FactoryType & factory = Ros2PythonModule::getFactory();
+
+            PyWrapper::MapCommand & command_factory = factory[&typeid(T)];
             std::string typeName = ros2::flow::helper::NameDecoder::decodeClassName(typeid(T));
 
             if (command_factory.map.find(command) != command_factory.map.cend()) {
@@ -327,14 +301,13 @@ public:
             }
 
             command_factory.name = typeName;
-            command_factory.map[command] = FunctionBinding(help,f);
+            command_factory.map[command] = PyWrapper::FunctionBinding(help,f);
 
             return *this;
         }
 
         operator int() { return 0; }
     };
-
 };
 
 }

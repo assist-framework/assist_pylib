@@ -19,21 +19,18 @@ namespace ros2::python {
 typedef struct {
     PyObject_HEAD
     PyWrapper::SPtr sptr = NULL;
-    Ros2Python::MapCommand::Map * map = NULL;
 } PyRos2Object;
 
 //Object created when a function is called
 typedef struct {
     PyObject_HEAD
     PyObject * calling_object;
-    Ros2Python::Function func;
+    PyWrapper::Function func;
 } PyRos2Function;
 
 static void PyRos2Object_dealloc(PyRos2Object* self) {
     DEBUG_PRINT("DEALOC OBJECT : " << (long) self << " type = " << self->sptr->getTypeName());
     self->sptr = NULL; // call destructor of shared pointer
-    delete self->map;
-    self->map=NULL;
 //    Py_XDECREF(self);
     Py_TYPE(self)->tp_free((PyObject*)self);
 }
@@ -103,8 +100,11 @@ static PyObject * PyRos2Object_getattro(PyObject *self, PyObject *attrs) {
 
     PyRos2Object * object = reinterpret_cast<PyRos2Object*>(self);
 
-    auto it = object->map->find(objname);
-    if (it == object->map->end()) return PyObject_GenericGetAttr((PyObject *)self, attrs);
+    auto it = object->sptr->getCommandMap().find(objname);
+    if (it == object->sptr->getCommandMap().end()) {
+//        std::cerr << "Cannot find command " << objname << " in object " << object->sptr->getTypeName() << std::endl;
+        return PyObject_GenericGetAttr((PyObject *)self, attrs);
+    }
 
     //Create The function
     PyObject * pInst = PyObject_CallObject((PyObject *)&PyRos2FunctionType, NULL);
@@ -120,13 +120,8 @@ static PyObject * PyRos2Object_getattro(PyObject *self, PyObject *attrs) {
 }
 
 static PyObject * ros2_help(PyRos2Object* self) {
-    if (self->map == NULL) {
-        PyErr_SetString(PyExc_AttributeError, "map");
-        return NULL;
-    }
-
     std::cout << "Type of the object is '" << self->sptr->getTypeName() << "' avalailbe functions are: " << std::endl;
-    for (auto itc=self->map->cbegin();itc!=self->map->cend();itc++) {
+    for (auto itc=self->sptr->getCommandMap().cbegin();itc!=self->sptr->getCommandMap().cend();itc++) {
         std::cout << "- " << itc->first << " : " << itc->second.help << std::endl;;
     }
 
@@ -220,8 +215,6 @@ PyObject* Ros2PythonModule::createPyObject(PyWrapper::SPtr & sptr) {
     PyObject * pInst = PyObject_CallObject((PyObject *)&PyRos2ObjectType, NULL);
     PyRos2Object * ros2 = reinterpret_cast<PyRos2Object*>(pInst);
     ros2->sptr=sptr;
-    ros2->map=new Ros2Python::MapCommand::Map();
-    Ros2Python::getCommands(sptr,*ros2->map);
 //    Py_INCREF(pInst);
     DEBUG_PRINT("ALLOC OBJECT : " << (long) pInst << " type = " << ros2->sptr->getTypeName());
     return pInst;
