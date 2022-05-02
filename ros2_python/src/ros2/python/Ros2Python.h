@@ -290,7 +290,15 @@ public:
         RegisterCommand & add(const char * command, const char * help, PyWrapper::Function f) {
             Ros2PythonModule::FactoryType & factory = Ros2PythonModule::getFactory();
 
-            PyWrapper::MapCommand & command_factory = factory[&typeid(T)];
+            const std::type_info & info = typeid(T);
+            const __cxxabiv1::__class_type_info * abi_type = dynamic_cast<const __cxxabiv1::__class_type_info*>(&info);
+
+            if (! abi_type) {
+                std::cerr << "Cannot create __cxxabiv1 class for command " << command << " in class " << ros2::flow::helper::NameDecoder::decodeClassName(typeid(T)) << std::endl;
+                return *this;
+            }
+
+            PyWrapper::MapCommand & command_factory = factory[abi_type];
             std::string typeName = ros2::flow::helper::NameDecoder::decodeClassName(typeid(T));
 
             if (command_factory.map.find(command) != command_factory.map.cend()) {

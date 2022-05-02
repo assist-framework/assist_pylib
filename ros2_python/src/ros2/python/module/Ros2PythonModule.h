@@ -49,9 +49,7 @@ protected:
 class Ros2PythonModule {
 public:
 
-
-
-    typedef std::unordered_map<const std::type_info *,PyWrapper::MapCommand> FactoryType; // bind cast function with list of commands
+    typedef std::unordered_map<const __cxxabiv1::__class_type_info*,PyWrapper::MapCommand> FactoryType; // bind cast function with list of commands
 
     static void initModule();
 
@@ -67,32 +65,14 @@ public:
         return *s_factory;
     }
 
-    static bool operator_lesser(const std::type_info &a_info, const std::type_info &b_info) {
-        if (a_info == b_info) {
-            return true;
-        } else {
-            const __cxxabiv1::__si_class_type_info* other__si_class_type_info = dynamic_cast<const __cxxabiv1::__si_class_type_info*>(&b_info);
-
-            if (!other__si_class_type_info) {
-                return false;
-            } else {
-                const std::type_info *other_base_info = other__si_class_type_info->__base_type;
-
-                if (a_info == *other_base_info) {
-                    return true;
-                } else {
-                    return operator_lesser(a_info, *other_base_info);
-                }
-            }
-        }
-    }
-
     static void getCommands(const std::type_info& p, PyWrapper::MapCommand::Map & res) {
         const FactoryType & factory = getFactory();
 
         for (auto it=factory.cbegin();it!=factory.cend();it++) {
             //first is the cast function
-            if (operator_lesser(*it->first,p)) {
+            void * data_tmp;
+
+            if (p.__do_upcast(it->first,&data_tmp)) {
                 //If the cast function is ok then we append all the command (in the second) to the object
 
                 const PyWrapper::MapCommand & cast_commands = it->second;
@@ -116,12 +96,12 @@ public:
 
     typedef std::shared_ptr<TPyWrapper<T> > SPtr;
 
-    TPyWrapper(T * o)  : m_object(o) {
-        Ros2PythonModule::getCommands(typeid(T),m_map);
+    TPyWrapper(T * o) : m_object(o) {
+        Ros2PythonModule::getCommands(typeid(*m_object),m_map);
     }
 
     std::string getTypeName() override {
-        return ros2::flow::helper::NameDecoder::decodeClassName(typeid(T));
+        return ros2::flow::helper::NameDecoder::decodeClassName(typeid(*m_object));
     }
 
     T * getData() {
