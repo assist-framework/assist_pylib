@@ -5,6 +5,7 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <ros2/flow/Context.h>
 
 namespace ros2::python {
 
@@ -40,24 +41,14 @@ public:
         return std::dynamic_pointer_cast<TPyWrapper<T> >(base) != NULL;
     }
 
-    static sofa::simulation::Node::SPtr & getRootContext() {
-        static sofa::simulation::Node::SPtr s_root = NULL;
-        return s_root;
-    }
-
     template<class T>
     static T * reinterpret_self(PyObject * self) {
-        core::objectmodel::Base::SPtr * base = SofaPythonModule::reinterpret_base(self);
-        if (base) return dynamic_cast<T*>(base->get());
+        PyWrapper::SPtr base = Ros2PythonModule::reinterpret_base(self);
+        if (typename TPyWrapper<T>::SPtr tobj = std::dynamic_pointer_cast<TPyWrapper<T>>(base)) return tobj->getData();
         else return NULL;
     }
 
     static bool executePyFile(const char * filename) {
-        if (!isInitialized()) {
-            std::cerr << "Error cannot initialize python context" << std::endl;
-            return false;
-        }
-
         //Load the file and define all the function in the python environement
         FILE* fp = fopen(filename, "r");
         if (! fp) {
@@ -78,11 +69,6 @@ public:
     }
 
     static PyObject *buildArguments(const char *format,...) {
-        if (!isInitialized()) {
-            std::cerr << "Error cannot initialize python context" << std::endl;
-            return NULL;
-        }
-
         va_list va;
         va_start( va, format );
 
@@ -112,11 +98,6 @@ public:
     //    PyRun_SimpleString("sys.stdout.flush()");
     //    PyRun_SimpleString("sys.stderr.flush()");
 
-        if (!isInitialized()) {
-            std::cerr << "Error cannot initialize python context" << std::endl;
-            return NULL;
-        }
-
         PyObject *pName = PyUnicode_FromString("__main__");
         if (pName == NULL) return NULL;
 
@@ -138,11 +119,6 @@ public:
     }
 
     static void executeCommand(const std::string & command) {
-        if (!isInitialized()) {
-            std::cerr << "Error cannot initialize python context" << std::endl;
-            return;
-        }
-
         PyErr_Clear();
         PyRun_SimpleString(command.c_str());
         if (PyErr_Occurred()) PyErr_Print();
@@ -151,17 +127,11 @@ public:
         PyRun_SimpleString("sys.stderr.flush()");
     }
 
-    static bool isInitialized() {
-        return getRootContext() != NULL;
-    }
+    static int initPythonContext() {
+        if (! Py_IsInitialized())
+            Ros2PythonModule::initModule();
 
-    static void initPythonContext(sofa::core::objectmodel::BaseContext * ctx) {
-        if (isInitialized()) return; // fast quit if the context is already initialized
-
-        if (! Py_IsInitialized()) sofaterminal::SofaPythonModule::initModule();
-
-        if (Py_IsInitialized())
-            getRootContext() = dynamic_cast<sofa::simulation::Node*>(ctx->getRootContext());
+        return 0;
     }
 
     static PyObject * returnNone() {
@@ -303,7 +273,7 @@ public:
         return *s_factory;
     }
 
-    static void getCommands(core::objectmodel::Base::SPtr obj, MapCommand::Map & res) {
+    static void getCommands(PyWrapper::SPtr obj, MapCommand::Map & res) {
         const FactoryType & factory = getFactory();
 
         for (auto it=factory.cbegin();it!=factory.cend();it++) {
@@ -325,13 +295,16 @@ public:
         }
     }
 
-    static PyObject* createPyObject(const core::objectmodel::Base::SPtr & sptr) {
-        return SofaPythonModule::createPyObject(sptr);
+    template<class T>
+    static PyObject* createPyObject(T * obj) {
+        PyWrapper::SPtr wrapper(new TPyWrapper<T>(obj));
+        return Ros2PythonModule::createPyObject(wrapper);
     }
 
     template<typename T, typename... Args >
     static PyObject* createNewPyObject(Args&&... args) {
-        return createPyObject(typename T::SPtr(new T(args...)));
+        PyWrapper::SPtr wrapper(new TPyWrapper<T*>(new T(args...)));
+        return Ros2PythonModule::createPyObject(wrapper);
     }
 
     class RegisterCommand {
@@ -354,7 +327,7 @@ public:
             }
 
             command_factory.name = typeName;
-            command_factory.map[command] = FunctionBinding(help,f);;
+            command_factory.map[command] = FunctionBinding(help,f);
 
             return *this;
         }

@@ -21,25 +21,31 @@ template<class T>
 class TPyWrapper : public PyWrapper {
 public:
 
+    typedef std::shared_ptr<TPyWrapper<T> > SPtr;
+
     TPyWrapper(T * o)  : m_object(o) {}
 
     std::string getTypeName() override {
         return ros2::flow::helper::NameDecoder::decodeClassName(typeid(T));
     }
 
+    T * getData() {
+        return m_object;
+    }
+
 private:
     T * m_object;
 };
 
-class SofaPythonModule {
+class Ros2PythonModule {
 public:
     static void initModule();
 
-    static PyObject* createPyObject(const PyWrapper::SPtr & sptr);
+    static PyObject* createPyObject(PyWrapper::SPtr &sptr);
 
     static void initNumpy();
 
-    static PyWrapper::SPtr * reinterpret_base(PyObject * self);
+    static PyWrapper::SPtr reinterpret_base(PyObject * self);
 
 };
 
