@@ -62,9 +62,15 @@ struct RegisterDataCommand {
 };
 
 int bind_dataTyped = RegisterDataCommand()
+.add<int>()
 .add<double>()
 .add<unsigned>()
 .add<std::string>()
+.add<Vec6d>()
+.add<Vec6f>()
+.add<Vec3d>()
+.add<Rigid3dTypes>()
+.add<Rigid3fTypes>()
 ;
 
 }
