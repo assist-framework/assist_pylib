@@ -1,6 +1,6 @@
 #pragma once
 
-#include <ros2/python/DataTerminal.h>
+#include <ros2/python/components/DataTerminal.h>
 #include <ros2/flow/qt/DataWidget.h>
 #include <QString>
 #include <QProcess>
@@ -137,7 +137,7 @@ private:
     QListView * m_history;
     QLineEdit * m_command;
     MyData & m_data;
-    unsigned m_last;
+    int m_last;
 
 };
 

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <ros2/python/DataScript.h>
+#include <ros2/python/components/DataScript.h>
 #include <ros2/flow/qt/DataWidget.h>
 #include <QString>
 #include <QProcess>
@@ -21,7 +21,7 @@ class WidgetScript : public QWidget {
 
 public slots:
     void runScript() {
-        m_data.getValue().runScript();
+        m_data.getValue().execute();
     }
 
 public:

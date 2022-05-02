@@ -10,10 +10,6 @@ namespace ros2::python {
 class DataScript {
 public:
 
-    DataScript() : m_function(std::bind(&DataScript::doNothing,this)) {}
-
-    DataScript(std::function<void()> f) : m_function(f) {}
-
     friend std::istream& operator >> ( std::istream& in, DataScript & d) {
         d.m_script = std::string(std::istreambuf_iterator<char>(in), {});
 
@@ -37,10 +33,6 @@ public:
         m_script = script;
     }
 
-    void runScript() const {
-        m_function();
-    }
-
     // trim from start
     static inline std::string &ltrim(std::string &s) {
         s.erase(s.begin(), std::find_if(s.begin(), s.end(),
@@ -60,11 +52,12 @@ public:
         s = ltrim(rtrim(s));
     }
 
+    void execute() const {
+        Ros2Python::executeCommand(m_script);
+    }
+
 private:
     std::string m_script;
-    std::function<void()> m_function;
-
-    void doNothing() {}
 };
 
 }
