@@ -20,8 +20,7 @@ public:
     template<class T>
     static T * reinterpret_self(PyObject * self) {
         PyWrapper::SPtr base = Ros2PythonModule::reinterpret_base(self);
-        if (typename TPyWrapper<T>::SPtr tobj = std::dynamic_pointer_cast<TPyWrapper<T>>(base)) return tobj->getData();
-        else return NULL;
+        return reinterpret_cast<T*>(base->getData());
     }
 
     static bool executePyFile(const char * filename) {

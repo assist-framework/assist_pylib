@@ -41,6 +41,7 @@ public:
 
     virtual MapCommand::Map & getCommandMap() { return m_map; }
 
+    virtual void * getData() = 0;
 
 protected:
     MapCommand::Map m_map;
@@ -104,7 +105,7 @@ public:
         return ros2::flow::helper::NameDecoder::decodeClassName(typeid(*m_object));
     }
 
-    T * getData() {
+    void * getData() override {
         return m_object;
     }
 
