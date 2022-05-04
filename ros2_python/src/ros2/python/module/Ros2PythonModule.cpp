@@ -6,7 +6,7 @@
 #include <ros2/python/Ros2Python.h>
 #include <ros2/python/module/Ros2PythonModule.h>
 #include <ros2/python/module/ros2_commands.h>
-
+#include <dlfcn.h>
 #define QUOTE(x) Q(x)
 #define Q(x) #x
 
@@ -233,6 +233,9 @@ void Ros2PythonModule::initModule() {
     PyImport_AppendInittab("libros2python", &PyInit_libros2Terminal);
     Py_Initialize();
 
+    //solve the unlinked to dynamic lib of python
+    dlopen("libpython3.8.so.1.0", RTLD_GLOBAL | RTLD_NOW );
+
     PyRun_SimpleString("import sys");
     PyRun_SimpleString("import libros2python as flow");
 
@@ -246,6 +249,8 @@ void Ros2PythonModule::initNumpy() {
         PyErr_Print();
         PyErr_SetString(PyExc_ImportError, "numpy.core.multiarray failed to import");
     }
+
+
 #else
     import_array();
 #endif

@@ -10,6 +10,8 @@
 #include <ros2/flow/BaseObject.h>
 #include <typeinfo>
 #include <cxxabi.h>
+#include <dlfcn.h>
+
 
 namespace ros2::python {
 
