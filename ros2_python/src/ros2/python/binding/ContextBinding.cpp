@@ -13,10 +13,10 @@ int bind_rootNode = Ros2Python::RegisterCommand()
     ros2::flow::BaseContext * root = Ros2Python::reinterpret_self<ros2::flow::BaseContext>(self);
     if (root == NULL) return Ros2Python::error("Error the root context is not initialized");
 
-    ros2::flow::BaseObject::SPtr obj = root->getObject(objectPath);
+    ros2::flow::BaseObject * obj = root->getObject(objectPath);
 
     if (obj == NULL) return Ros2Python::error(std::string("ERROR the object ") + objectPath + std::string(" does not exists"));
-    return Ros2Python::createPyObject(obj.get());
+    return Ros2Python::createPyObject(obj);
 });
 
 int bind_object = Ros2Python::RegisterCommand()
