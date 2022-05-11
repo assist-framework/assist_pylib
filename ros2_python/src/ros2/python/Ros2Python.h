@@ -102,13 +102,6 @@ public:
         PyRun_SimpleString("sys.stderr.flush()");
     }
 
-    static int initPythonContext() {
-        if (! Py_IsInitialized())
-            Ros2PythonModule::initModule();
-
-        return 0;
-    }
-
     static PyObject * returnNone() {
         Py_RETURN_NONE;
     }
