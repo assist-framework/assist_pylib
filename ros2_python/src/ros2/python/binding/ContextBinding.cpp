@@ -17,7 +17,25 @@ int bind_rootNode = Ros2Python::RegisterCommand()
 
     if (obj == NULL) return Ros2Python::error(std::string("ERROR the object ") + objectPath + std::string(" does not exists"));
     return Ros2Python::createPyObject(obj);
-});
+})
+.add<ros2::flow::BaseContext>("addObject", "Get an object from the graph",
+[] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
+    ros2::flow::BaseContext * root = Ros2Python::reinterpret_self<ros2::flow::BaseContext>(self);
+    if (root == NULL) return Ros2Python::error("Error the root context is not initialized");
+
+    std::string objectType;
+    std::string templateType;
+    if (! Ros2Python::getPy(objectType,templateType,args)) return Ros2Python::error("the function takes one argument (string)");
+
+    flow::BaseObjectDescription arg;
+    arg.className = objectType;
+    arg.templateName = templateType;
+    ros2::flow::BaseObject * obj = root->createObject(&arg);
+
+    if (obj == NULL) return Ros2Python::error(std::string("ERROR the object ") + objectType + std::string(" is not in the factory"));
+    return Ros2Python::createPyObject(obj);
+})
+;
 
 int bind_object = Ros2Python::RegisterCommand()
 .add<ros2::flow::BaseObject>("getData", "Get an object from the graph",
