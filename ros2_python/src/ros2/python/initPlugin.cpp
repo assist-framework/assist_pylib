@@ -29,7 +29,7 @@ int getch() {
         return (buf);
 }
 
-static int initPlugin() {
+extern "C" void initPlugin() {
     if (! Py_IsInitialized())
         Ros2PythonModule::initModule();
 
@@ -96,10 +96,6 @@ static int initPlugin() {
             Ros2Python::executeCommand(str);
         }
     });
-
-    return 0;
 }
-
-int init =initPlugin();
 
 }
