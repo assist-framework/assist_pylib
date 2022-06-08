@@ -29,72 +29,76 @@ int getch() {
         return (buf);
 }
 
+static void python_terminal() {
+    std::vector<std::string> history;
+    unsigned id=0,left=0;
+
+    while (true) {
+        std::string str;
+
+        std::cout << ">>>" << std::flush;
+        while (true) {
+            int c = getch();
+
+            if (c==27) {
+                int code1 = getch();
+                if (code1 == 91) { // arrow keys
+                    int code2 = getch();
+                    if (code2 == 65) { // key up
+                        if (id) id--;
+                        if (id<history.size()) str = history[id];
+                    } else if (code2 == 66) { // key up
+                        if (history.empty() || id>=history.size()-1) {
+                            id = history.size();
+                            str.clear();
+                        } else {
+                            id++;
+                            str = history[id];
+                        }
+                    } else if (code2 == 68) { // key left
+                        if (left<str.size()) left++;
+                    } else if (code2 == 67) { // key right
+                        if (left) left--;
+                    } else if (code2 == 51) { // nothing it's for suppr
+                    } else if (code2 == 70) {
+                        left=0;
+                    } else if (code2 == 72) {
+                        left=str.size();
+                    } else std::cout << "CODE1:" << code2 << std::endl;
+                } //else std::cout << "PLOP:" << code1 << std::endl;
+            } else if (c == 127) { // backspace
+                if (!str.empty() && left<str.size())
+                    str.erase(str.size()-left-1,1);
+            } else if (c == 126) { // suppr
+                if (!str.empty() && left>0) {
+                    str.erase(str.size()-left,1);
+                    left--;
+                }
+            } else if (c == 10) break;
+            else str.insert(str.length()-left, 1, c);
+
+            printf("\33[2K\r");// clear line
+            std::cout << "\r>>>" << str;
+            for (unsigned i=0;i<left;i++) std::cout << "\033[1D"; // shift cursor
+            std::cout << std::flush;
+        }
+
+        history.push_back(str);
+        id=history.size();
+        left=0;
+
+        std::cout << std::endl;
+        Ros2Python::executeCommand(str);
+    }
+}
+
 extern "C" void initPlugin() {
     if (! Py_IsInitialized())
         Ros2PythonModule::initModule();
 
     //key listener thread
     new std::thread([=]() {
-        std::vector<std::string> history;
-        unsigned id=0,left=0;
-
-        while (true) {
-            std::string str;
-
-            std::cout << ">>>" << std::flush;
-            while (true) {
-                int c = getch();
-
-                if (c==27) {
-                    int code1 = getch();
-                    if (code1 == 91) { // arrow keys
-                        int code2 = getch();
-                        if (code2 == 65) { // key up
-                            if (id) id--;
-                            if (id<history.size()) str = history[id];
-                        } else if (code2 == 66) { // key up
-                            if (history.empty() || id>=history.size()-1) {
-                                id = history.size();
-                                str.clear();
-                            } else {
-                                id++;
-                                str = history[id];
-                            }
-                        } else if (code2 == 68) { // key left
-                            if (left<str.size()) left++;
-                        } else if (code2 == 67) { // key right
-                            if (left) left--;
-                        } else if (code2 == 51) { // nothing it's for suppr
-                        } else if (code2 == 70) {
-                            left=0;
-                        } else if (code2 == 72) {
-                            left=str.size();
-                        } else std::cout << "CODE1:" << code2 << std::endl;
-                    } //else std::cout << "PLOP:" << code1 << std::endl;
-                } else if (c == 127) { // backspace
-                    if (!str.empty() && left<str.size())
-                        str.erase(str.size()-left-1,1);
-                } else if (c == 126) { // suppr
-                    if (!str.empty() && left>0) {
-                        str.erase(str.size()-left,1);
-                        left--;
-                    }
-                } else if (c == 10) break;
-                else str.insert(str.length()-left, 1, c);
-
-                printf("\33[2K\r");// clear line
-                std::cout << "\r>>>" << str;
-                for (unsigned i=0;i<left;i++) std::cout << "\033[1D"; // shift cursor
-                std::cout << std::flush;
-            }
-
-            history.push_back(str);
-            id=history.size();
-            left=0;
-
-            std::cout << std::endl;
-            Ros2Python::executeCommand(str);
-        }
+        python_terminal();
     });
 }
 
