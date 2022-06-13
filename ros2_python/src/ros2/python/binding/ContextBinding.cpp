@@ -1,6 +1,6 @@
 #include <ros2/flow/Context.h>
 #include <ros2/python/Ros2Python.h>
-#include <ros2/flow/RTScheduler.h>
+#include <ros2/flow/components/RTScheduler.h>
 
 namespace ros2::python::binding {
 
