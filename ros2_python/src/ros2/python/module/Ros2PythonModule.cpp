@@ -51,46 +51,57 @@ static PyObject *PyRos2Function_callNoParams(PyObject *self, PyObject *args, PyO
     return res;
 }
 
-static PyTypeObject PyRos2FunctionType = {
-    PyVarObject_HEAD_INIT(NULL, 0)
-    .tp_name = "ros2.Ros2Function",             /* tp_name */
-    .tp_basicsize = sizeof(PyRos2Function),             /* tp_basicsize */
-    0,                         /* tp_itemsize */
-    .tp_dealloc = (destructor) PyRos2Function_dealloc, /* tp_dealloc */
-    0,                         /* tp_print */
-    0,                         /* tp_getattr */
-    0,                         /* tp_setattr */
-    0,                         /* tp_reserved */
-    0,                         /* tp_repr */
-    0,                         /* tp_as_number */
-    0,                         /* tp_as_sequence */
-    0,                         /* tp_as_mapping */
-    0,                         /* tp_hash  */
-    .tp_call = PyRos2Function_callNoParams,                         /* tp_call */
-    0,                         /* tp_str */
-    0,//.tp_getattro = PyRos2Object_getattro,                         /* tp_getattro */
-    0,                         /* tp_setattro */
-    0,                         /* tp_as_buffer */
-    .tp_flags = Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE,   /* tp_flags */
-    .tp_doc = "Ros2 Command Callable objects",           /* tp_doc */
-    0,                         /* tp_traverse */
-    0,                         /* tp_clear */
-    0,                         /* tp_richcompare */
-    0,                         /* tp_weaklistoffset */
-    0,                         /* tp_iter */
-    0,                         /* tp_iternext */
-    .tp_methods = NULL, //PyRos2Object_methods,             /* tp_methods */
-    .tp_members = NULL, //Ros2_members,             /* tp_members */
-    0,                         /* tp_getset */
-    0,                         /* tp_base */
-    0,                         /* tp_dict */
-    0,                         /* tp_descr_get */
-    0,                         /* tp_descr_set */
-    0,                         /* tp_dictoffset */
-    .tp_init = NULL,      /* tp_init */
-    .tp_alloc = PyType_GenericAlloc,                         /* tp_alloc */
-    .tp_new = PyType_GenericNew,                 /* tp_new */
-};
+PyTypeObject * getPyRos2FunctionType() {
+    static PyTypeObject * PyRos2FunctionType = NULL;
+
+    if (PyRos2FunctionType == NULL) {
+        PyRos2FunctionType = new PyTypeObject();
+        memset(PyRos2FunctionType,0,sizeof(PyTypeObject));
+
+        PyRos2FunctionType->tp_name = "ros2.Ros2Function";             /* tp_name */
+        PyRos2FunctionType->tp_basicsize = sizeof(PyRos2Function);             /* tp_basicsize */
+        PyRos2FunctionType->tp_dealloc = (destructor) PyRos2Function_dealloc; /* tp_dealloc */
+        PyRos2FunctionType->tp_call = PyRos2Function_callNoParams;                         /* tp_call */
+        PyRos2FunctionType->tp_flags = Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE;   /* tp_flags */
+        PyRos2FunctionType->tp_doc = "Ros2 Command Callable objects";           /* tp_doc */
+        PyRos2FunctionType->tp_methods = NULL; //PyRos2Object_methods,             /* tp_methods */
+        PyRos2FunctionType->tp_members = NULL; //Ros2_members,             /* tp_members */
+        PyRos2FunctionType->tp_init = NULL;      /* tp_init */
+        PyRos2FunctionType->tp_alloc = PyType_GenericAlloc;                         /* tp_alloc */
+        PyRos2FunctionType->tp_new = PyType_GenericNew;                 /* tp_new */
+    }
+
+//    = {
+//    PyVarObject_HEAD_INIT(NULL, 0)
+//    0,                         /* tp_itemsize */
+//    0,                         /* tp_print */
+//    0,                         /* tp_getattr */
+//    0,                         /* tp_setattr */
+//    0,                         /* tp_reserved */
+//    0,                         /* tp_repr */
+//    0,                         /* tp_as_number */
+//    0,                         /* tp_as_sequence */
+//    0,                         /* tp_as_mapping */
+//    0,                         /* tp_hash  */
+//    0,                         /* tp_str */
+//    0,//.tp_getattro = PyRos2Object_getattro,                         /* tp_getattro */
+//    0,                         /* tp_setattro */
+//    0,                         /* tp_as_buffer */
+//    0,                         /* tp_traverse */
+//    0,                         /* tp_clear */
+//    0,                         /* tp_richcompare */
+//    0,                         /* tp_weaklistoffset */
+//    0,                         /* tp_iter */
+//    0,                         /* tp_iternext */
+//    0,                         /* tp_getset */
+//    0,                         /* tp_base */
+//    0,                         /* tp_dict */
+//    0,                         /* tp_descr_get */
+//    0,                         /* tp_descr_set */
+//    0,                         /* tp_dictoffset */
+
+    return PyRos2FunctionType;
+}
 
 /* The Test.__getattr__() instance method for obtaining instance attributes. */
 static PyObject * PyRos2Object_getattro(PyObject *self, PyObject *attrs) {
@@ -107,7 +118,7 @@ static PyObject * PyRos2Object_getattro(PyObject *self, PyObject *attrs) {
     }
 
     //Create The function
-    PyObject * pInst = PyObject_CallObject((PyObject *)&PyRos2FunctionType, NULL);
+    PyObject * pInst = PyObject_CallObject((PyObject *)getPyRos2FunctionType(), NULL);
     PyRos2Function * ros2callable = reinterpret_cast<PyRos2Function*>(pInst);
     ros2callable->calling_object=self;
     ros2callable->func=it->second.command;
@@ -119,7 +130,7 @@ static PyObject * PyRos2Object_getattro(PyObject *self, PyObject *attrs) {
     return pInst;
 }
 
-static PyObject * ros2_help(PyRos2Object* self) {
+static PyObject * ros2_help(PyRos2Object* self,PyObject* ) {
     std::cout << "Type of the object is '" << self->sptr->getTypeName() << "' avalailbe functions are: " << std::endl;
     for (auto itc=self->sptr->getCommandMap().cbegin();itc!=self->sptr->getCommandMap().cend();itc++) {
         std::cout << "- " << itc->first << " : " << itc->second.help << std::endl;;
@@ -133,46 +144,57 @@ static PyMethodDef PyRos2Object_methods[] = {
     {NULL, NULL, 0, NULL}  /* Sentinel */
 };
 
-static PyTypeObject PyRos2ObjectType = {
-    PyVarObject_HEAD_INIT(NULL, 0)
-    .tp_name = "ros2.Ros2Object",             /* tp_name */
-    .tp_basicsize = sizeof(PyRos2Object),             /* tp_basicsize */
-    0,                         /* tp_itemsize */
-    .tp_dealloc = (destructor)PyRos2Object_dealloc, /* tp_dealloc */
-    0,                         /* tp_print */
-    0,                         /* tp_getattr */
-    0,                         /* tp_setattr */
-    0,                         /* tp_reserved */
-    0,                         /* tp_repr */
-    0,                         /* tp_as_number */
-    0,                         /* tp_as_sequence */
-    0,                         /* tp_as_mapping */
-    0,                         /* tp_hash  */
-    0,//.tp_call = PyRos2Object_callFunc,                         /* tp_call */
-    0,                         /* tp_str */
-    .tp_getattro = PyRos2Object_getattro,                         /* tp_getattro */
-    0,//.tp_setattro = PyRos2Object_setattro,                         /* tp_setattro */
-    0,                         /* tp_as_buffer */
-    .tp_flags = Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE,   /* tp_flags */
-    .tp_doc = "Ros2 Command objects",           /* tp_doc */
-    0,                         /* tp_traverse */
-    0,                         /* tp_clear */
-    0,                         /* tp_richcompare */
-    0,                         /* tp_weaklistoffset */
-    0,                         /* tp_iter */
-    0,                         /* tp_iternext */
-    .tp_methods = PyRos2Object_methods,             /* tp_methods */
-    .tp_members = NULL, //Ros2_members,             /* tp_members */
-    0,                         /* tp_getset */
-    0,                         /* tp_base */
-    0,                         /* tp_dict */
-    0,                         /* tp_descr_get */
-    0,                         /* tp_descr_set */
-    0,                         /* tp_dictoffset */
-    .tp_init = NULL, //(initproc)Ros2_init,      /* tp_init */
-    .tp_alloc = PyType_GenericAlloc,                         /* tp_alloc */
-    .tp_new = PyType_GenericNew,                 /* tp_new */
-};
+PyTypeObject * getPyRos2ObjectType() {
+    static PyTypeObject * PyRos2ObjectType = NULL;
+
+    if (PyRos2ObjectType==NULL) {
+        PyRos2ObjectType = new PyTypeObject();
+        memset(PyRos2ObjectType,0,sizeof(PyTypeObject));
+
+        PyRos2ObjectType->tp_name = "ros2.Ros2Object";             /* tp_name */
+        PyRos2ObjectType->tp_basicsize = sizeof(PyRos2Object);             /* tp_basicsize */
+        PyRos2ObjectType->tp_dealloc = (destructor)PyRos2Object_dealloc; /* tp_dealloc */
+        PyRos2ObjectType->tp_getattro = PyRos2Object_getattro;                         /* tp_getattro */
+        PyRos2ObjectType->tp_flags = Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE;   /* tp_flags */
+        PyRos2ObjectType->tp_doc = "Ros2 Command objects";           /* tp_doc */
+        PyRos2ObjectType->tp_methods = PyRos2Object_methods;             /* tp_methods */
+        PyRos2ObjectType->tp_members = NULL; //Ros2_members,             /* tp_members */
+        PyRos2ObjectType->tp_init = NULL; //(initproc)Ros2_init,      /* tp_init */
+        PyRos2ObjectType->tp_alloc = PyType_GenericAlloc;                         /* tp_alloc */
+        PyRos2ObjectType->tp_new = PyType_GenericNew;                 /* tp_new */
+    }
+
+
+//    PyVarObject_HEAD_INIT(NULL, 0)
+//    0,                         /* tp_itemsize */
+//    0,                         /* tp_print */
+//    0,                         /* tp_getattr */
+//    0,                         /* tp_setattr */
+//    0,                         /* tp_reserved */
+//    0,                         /* tp_repr */
+//    0,                         /* tp_as_number */
+//    0,                         /* tp_as_sequence */
+//    0,                         /* tp_as_mapping */
+//    0,                         /* tp_hash  */
+//    0,//.tp_call = PyRos2Object_callFunc,                         /* tp_call */
+//    0,                         /* tp_str */
+//    0,//.tp_setattro = PyRos2Object_setattro,                         /* tp_setattro */
+//    0,                         /* tp_as_buffer */
+//    0,                         /* tp_traverse */
+//    0,                         /* tp_clear */
+//    0,                         /* tp_richcompare */
+//    0,                         /* tp_weaklistoffset */
+//    0,                         /* tp_iter */
+//    0,                         /* tp_iternext */
+//    0,                         /* tp_getset */
+//    0,                         /* tp_base */
+//    0,                         /* tp_dict */
+//    0,                         /* tp_descr_get */
+//    0,                         /* tp_descr_set */
+//    0,                         /* tp_dictoffset */
+
+    return PyRos2ObjectType;
+}
 
 static PyMethodDef libros2TerminalMethods[] = {
     {"root",  ros2_root, METH_NOARGS, "Get the root context."},
@@ -193,17 +215,17 @@ static struct PyModuleDef libros2Terminalmodule = {
 };
 
 PyMODINIT_FUNC PyInit_libros2Terminal(void) {
-    if (PyType_Ready(&PyRos2ObjectType) < 0) return NULL;
-    if (PyType_Ready(&PyRos2FunctionType) < 0) return NULL;
+    if (PyType_Ready(getPyRos2ObjectType()) < 0) return NULL;
+    if (PyType_Ready(getPyRos2FunctionType()) < 0) return NULL;
 
     PyObject* m_ros2Object = PyModule_Create(&libros2Terminalmodule);
     if (m_ros2Object == NULL) return NULL;
 
 //    Py_INCREF(&PyRos2ObjectType);
-    PyModule_AddObject(m_ros2Object, "Ros2.object", (PyObject *)&PyRos2ObjectType);
+    PyModule_AddObject(m_ros2Object, "Ros2.object", (PyObject *)getPyRos2ObjectType());
 
 //    Py_INCREF(&PyRos2FunctionType);
-    PyModule_AddObject(m_ros2Object, "Ros2.function", (PyObject *)&PyRos2FunctionType);
+    PyModule_AddObject(m_ros2Object, "Ros2.function", (PyObject *)getPyRos2FunctionType());
 
 //    PyObject* m_ros2Callable = PyModule_Create(&ros2module);
 //    if (m_ros2Callable == NULL) return NULL;
@@ -212,7 +234,7 @@ PyMODINIT_FUNC PyInit_libros2Terminal(void) {
 }
 
 PyObject* Ros2PythonModule::createPyObject(PyWrapper::SPtr & sptr) {
-    PyObject * pInst = PyObject_CallObject((PyObject *)&PyRos2ObjectType, NULL);
+    PyObject * pInst = PyObject_CallObject((PyObject *)getPyRos2ObjectType(), NULL);
     PyRos2Object * ros2 = reinterpret_cast<PyRos2Object*>(pInst);
     ros2->sptr=sptr;
 //    Py_INCREF(pInst);

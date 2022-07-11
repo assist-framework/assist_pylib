@@ -5,6 +5,7 @@
 #include <unistd.h>
 #include <termios.h>
 #include <ros2/flow/helper/Scheduler.h>
+#include <ros2/flow/helper/PluginRepository.h>
 
 namespace ros2::python {
 
@@ -92,7 +93,10 @@ static void python_terminal() {
     }
 }
 
-extern "C" void initPlugin() {
+static void initPlugin(void) __attribute__((constructor));
+static void initPlugin(void) {
+    ros2::flow::helper::PluginRepository::registerPlugin("ros2_python");
+
     if (! Py_IsInitialized())
         Ros2PythonModule::initModule();
 
