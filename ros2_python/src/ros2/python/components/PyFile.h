@@ -1,57 +1,58 @@
-//#pragma once
+#pragma once
 
-//#include <ros2/python/Ros2Python.h>
-//#include <ros2/flow/BaseObject.h>
-//#include <ros2/flow/data/DataFileName.h>
-//#include <ros2/flow/data/DataCallback.h>
-//#include <sys/stat.h>
+#include <ros2/python/Ros2Python.h>
+#include <ros2/flow/BaseObject.h>
+#include <ros2/flow/data/DataFileName.h>
+#include <ros2/flow/data/DataCallback.h>
+#include <sys/stat.h>
+#include <ros2/python/Ros2Python.h>
 
-//namespace ros2::pyhton {
+namespace ros2::python {
 
-//class PyFile : public ros2::flow::BaseObject {
-//public:
+class PyFile : public ros2::flow::BaseObject {
+public:
 
-//    Data<flow::Filename> d_filename;
-//    DataCallback m_callback;
+    Data<flow::Filename> d_filename;
+    DataCallback m_callback;
 
-//    PyFile()
-//    : d_filename(initData(&d_filename,"filename","Filename of the script")){}
+    PyFile()
+        : d_filename(initData(&d_filename,"filename","Filename of the script")){}
 
-//    void init() override {
-//        //Force initialization of python context
+    void init() override {
+        //Force initialization of python context
 //        SofaPython::initPythonContext(this->getContext());
 
-//        //This call is necessary to initialize python at the init step.
-//        //If it's not called it will not be able to call the onInit function in python script
-//        readFile();
+        //This call is necessary to initialize python at the init step.
+        //If it's not called it will not be able to call the onInit function in python script
+        readFile();
 
-//        m_callback.addInputs({&d_filename});
-//        m_callback.addCallback(std::bind(&PyFile::readFile,this));
+        m_callback.addInputs({&d_filename});
+        m_callback.addCallback(std::bind(&PyFile::readFile,this));
 
-//        //The script will be updated every 100 ms if (an only if) the file has been modified
+        //The script will be updated every 100 ms if (an only if) the file has been modified
 //        QObject::connect(&m_timer, &QTimer::timeout,
 //                         [=](){ readFile(); });
 
 //        m_timer.start(100);
-//    }
+    }
 
-//    virtual void readFile() {
-//        const char * filename = d_filename.getFullPath().c_str();
+    virtual void readFile() {
+        const char * filename = d_filename.getValue().c_str();//  .getFullPath().c_str();
 
-//        struct stat attr;
-//        stat(filename, &attr);
+        struct stat attr;
+        stat(filename, &attr);
 
-//        //If the file has not been modified ==> return;
+        //If the file has not been modified ==> return;
 //        if (attr.st_mtime == m_attr.st_mtime) return;
 
-//        if (SofaPython::executePyFile(filename)) m_attr = attr;
-//    }
+        if (ros2::python::Ros2Python::executePyFile(filename)) m_attr = attr;
+    }
 
 
-//protected:
-//    struct stat m_attr;
+protected:
+    struct stat m_attr;
 //    QTimer m_timer;
 
-//};
+};
 
-//}
+}
