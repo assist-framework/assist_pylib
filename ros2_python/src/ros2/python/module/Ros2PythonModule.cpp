@@ -233,8 +233,12 @@ PyMODINIT_FUNC PyInit_libros2Terminal(void) {
     return m_ros2Object;
 }
 
-PyObject* Ros2PythonModule::createPyObject(PyWrapper::SPtr & sptr) {
+PyObject* Ros2PythonModule::createPyObject(PyWrapper::SPtr sptr) {
     PyObject * pInst = PyObject_CallObject((PyObject *)getPyRos2ObjectType(), NULL);
+    if (pInst==NULL) {
+        return Ros2Python::error("PyObject_CallObject is null you have an untracted error");
+    }
+
     PyRos2Object * ros2 = reinterpret_cast<PyRos2Object*>(pInst);
     ros2->sptr=sptr;
 //    Py_INCREF(pInst);
