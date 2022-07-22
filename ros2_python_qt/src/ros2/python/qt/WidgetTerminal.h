@@ -14,6 +14,7 @@
 #include <QApplication>
 #include <QTimer>
 #include <QLineEdit>
+#include <ros2/flow/helper/Scheduler.h>
 
 namespace ros2::python {
 
@@ -110,11 +111,13 @@ protected:
         m_command->clear();
         addHistory(command);
 
-        std::stringstream ss(command.toStdString());
-        std::string token;
-        while (std::getline(ss, token, ';')) {
-            Ros2Python::executeCommand(token);
-        }
+        ros2::flow::helper::Scheduler::executeAsync([=]() {
+            std::stringstream ss(command.toStdString());
+            std::string token;
+            while (std::getline(ss, token, ';')) {
+                Ros2Python::executeCommand(token);
+            }
+        });
     }
 
     void addHistory(QString command) {
