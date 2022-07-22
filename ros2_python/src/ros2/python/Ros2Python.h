@@ -28,6 +28,7 @@ public:
     static T * dynamic_py_cast(PyObject * self) {
         PyWrapper::SPtr base = Ros2PythonModule::reinterpret_base(self);
         typename TPyWrapper<T>::SPtr wrapper = std::dynamic_pointer_cast<TPyWrapper<T>>(base);
+        if (!wrapper) return NULL;
         return wrapper->getData();
     }
 
@@ -197,6 +198,20 @@ public:
     template<class T>
     static PyObject * makePy(T v) {
         return SofaPythonTypes::makePy<T>(v);
+    }
+
+    template<class T>
+    static T * getPyObject(PyObject * args) {
+        PyObject * args1;
+        if (! PyArg_ParseTuple(args, "O", &args1)) return NULL;
+
+        PyWrapper::SPtr wrapper = Ros2PythonModule::reinterpret_base(args1);
+        if (wrapper == NULL) return NULL;
+
+        typename TPyWrapper<T>::SPtr twrapper = std::dynamic_pointer_cast<TPyWrapper<T>>(wrapper);
+        if (!twrapper) return NULL;
+
+        return twrapper->getData();
     }
 
     template<class T>

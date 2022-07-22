@@ -35,12 +35,16 @@ int bind_data = Ros2Python::RegisterCommand()
 
 //    data_src->addOutput(data_dst);
 
-    PyRos2Object * base_data_dst;
-    if (! Ros2Python::getPy(base_data_dst,args))
-        return Ros2Python::error("cannot extract parameter");
+    ros2::flow::BaseData * data_dst = Ros2Python::getPyObject<ros2::flow::BaseData>(args);
+
+//    PyWrapper::SPtr base_data_dst;
+    if (data_dst == NULL)
+        return Ros2Python::error("the function requiers one parameter (BaseData)");
 
 //    ros2::flow::BaseData * data_dst = Ros2Python::dynamic_py_cast<ros2::flow::BaseData>(args);
 //    if (data_dst == NULL) return Ros2Python::error("Error the data used as parameter is not valid");
+
+    data_src->addOutput(data_dst);
 
     return Ros2Python::returnNone();
 });

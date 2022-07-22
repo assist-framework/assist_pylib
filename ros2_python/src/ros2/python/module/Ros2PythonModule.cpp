@@ -51,7 +51,7 @@ static PyObject *PyRos2Function_callNoParams(PyObject *self, PyObject *args, PyO
     return res;
 }
 
-PyTypeObject * getPyRos2FunctionType() {
+PyTypeObject * Ros2PythonModule::getPyRos2FunctionType() {
     static PyTypeObject * PyRos2FunctionType = NULL;
 
     if (PyRos2FunctionType == NULL) {
@@ -118,7 +118,7 @@ static PyObject * PyRos2Object_getattro(PyObject *self, PyObject *attrs) {
     }
 
     //Create The function
-    PyObject * pInst = PyObject_CallObject((PyObject *)getPyRos2FunctionType(), NULL);
+    PyObject * pInst = PyObject_CallObject((PyObject *)Ros2PythonModule::getPyRos2FunctionType(), NULL);
     PyRos2Function * ros2callable = reinterpret_cast<PyRos2Function*>(pInst);
     ros2callable->calling_object=self;
     ros2callable->func=it->second.command;
@@ -144,7 +144,7 @@ static PyMethodDef PyRos2Object_methods[] = {
     {NULL, NULL, 0, NULL}  /* Sentinel */
 };
 
-PyTypeObject * getPyRos2ObjectType() {
+PyTypeObject * Ros2PythonModule::getPyRos2ObjectType() {
     static PyTypeObject * PyRos2ObjectType = NULL;
 
     if (PyRos2ObjectType==NULL) {
@@ -215,17 +215,17 @@ static struct PyModuleDef libros2Terminalmodule = {
 };
 
 PyMODINIT_FUNC PyInit_libros2Terminal(void) {
-    if (PyType_Ready(getPyRos2ObjectType()) < 0) return NULL;
-    if (PyType_Ready(getPyRos2FunctionType()) < 0) return NULL;
+    if (PyType_Ready(Ros2PythonModule::getPyRos2ObjectType()) < 0) return NULL;
+    if (PyType_Ready(Ros2PythonModule::getPyRos2FunctionType()) < 0) return NULL;
 
     PyObject* m_ros2Object = PyModule_Create(&libros2Terminalmodule);
     if (m_ros2Object == NULL) return NULL;
 
 //    Py_INCREF(&PyRos2ObjectType);
-    PyModule_AddObject(m_ros2Object, "Ros2.object", (PyObject *)getPyRos2ObjectType());
+    PyModule_AddObject(m_ros2Object, "Ros2.object", (PyObject *)Ros2PythonModule::getPyRos2ObjectType());
 
 //    Py_INCREF(&PyRos2FunctionType);
-    PyModule_AddObject(m_ros2Object, "Ros2.function", (PyObject *)getPyRos2FunctionType());
+    PyModule_AddObject(m_ros2Object, "Ros2.function", (PyObject *)Ros2PythonModule::getPyRos2FunctionType());
 
 //    PyObject* m_ros2Callable = PyModule_Create(&ros2module);
 //    if (m_ros2Callable == NULL) return NULL;
@@ -247,6 +247,10 @@ PyObject* Ros2PythonModule::createPyObject(PyWrapper::SPtr sptr) {
 }
 
 PyWrapper::SPtr Ros2PythonModule::reinterpret_base(PyObject * self) {
+    if (!PyObject_TypeCheck(self,Ros2PythonModule::getPyRos2ObjectType())) {
+        return NULL;
+    }
+
     PyRos2Object* so = reinterpret_cast<PyRos2Object*>(self);
     if (so) return so->sptr;
     return NULL;

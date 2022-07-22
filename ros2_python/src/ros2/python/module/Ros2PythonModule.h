@@ -91,6 +91,10 @@ public:
             }
         }
     }
+
+    static PyTypeObject * getPyRos2ObjectType();
+
+    static PyTypeObject * getPyRos2FunctionType();
 };
 
 template<class T>
@@ -114,7 +118,5 @@ public:
 private:
     T * m_object;
 };
-
-
 
 }
