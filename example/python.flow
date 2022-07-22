@@ -1,8 +1,8 @@
 <?xml version="1.0" ?>
 <Node>
     <RequiredPlugin plugin="ros2_flow_qt" />
-    <RequiredPlugin plugin="ros2_python_qt" />
+<!--     <RequiredPlugin plugin="ros2_python_qt" /> -->
     <RequiredPlugin plugin="ros2_python" />
-    <PyFile name="PyFile94120259724288" filename="test.py" />
     <PyTerminal name="PyTerminal93898229269888" terminal="doJob()" />
+    <PyFile name="PyFile94120259724288" filename="/home/hadrien/travail/icube-forge.unistra.fr/ros2/ros2_python/example/test.py" />
 </Node>
