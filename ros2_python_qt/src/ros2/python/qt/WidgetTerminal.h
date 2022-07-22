@@ -111,13 +111,13 @@ protected:
         m_command->clear();
         addHistory(command);
 
-        ros2::flow::helper::Scheduler::executeAsync([=]() {
+//        ros2::flow::helper::Scheduler::executeAsync([=]() {
             std::stringstream ss(command.toStdString());
             std::string token;
             while (std::getline(ss, token, ';')) {
                 Ros2Python::executeCommand(token);
             }
-        });
+//        });
     }
 
     void addHistory(QString command) {
