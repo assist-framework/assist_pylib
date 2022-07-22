@@ -17,10 +17,18 @@ public:
     template<class T>
     inline static NPY_TYPES getNpyType() { return NPY_VOID; }
 
+//    template<class T>
+//    static T * reinterpret_self(PyObject * self) {
+//        PyWrapper::SPtr base = Ros2PythonModule::reinterpret_base(self);
+////        return reinterpret_cast<T*>(base->getData());
+//        return NULL;
+//    }
+
     template<class T>
-    static T * reinterpret_self(PyObject * self) {
+    static T * dynamic_py_cast(PyObject * self) {
         PyWrapper::SPtr base = Ros2PythonModule::reinterpret_base(self);
-        return reinterpret_cast<T*>(base->getData());
+        typename TPyWrapper<T>::SPtr wrapper = std::dynamic_pointer_cast<TPyWrapper<T>>(base);
+        return wrapper->getData();
     }
 
     static bool executePyFile(const char * filename) {

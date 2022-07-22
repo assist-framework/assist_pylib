@@ -11,7 +11,7 @@ int bind_object = Ros2Python::RegisterCommand()
     std::string dataPath;
     if (! Ros2Python::getPy(dataPath,args)) return Ros2Python::error("the function takes one argument (string)");
 
-    ros2::flow::BaseObject * object = Ros2Python::reinterpret_self<ros2::flow::BaseObject>(self);
+    ros2::flow::BaseObject * object = Ros2Python::dynamic_py_cast<ros2::flow::BaseObject>(self);
 
     ros2::flow::BaseData * data = object->findData(dataPath);
 

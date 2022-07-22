@@ -11,7 +11,7 @@ int bind_rootNode = Ros2Python::RegisterCommand()
     std::string objectPath;
     if (! Ros2Python::getPy(objectPath,args)) return Ros2Python::error("the function takes one argument (string)");
 
-    ros2::flow::Context * root = Ros2Python::reinterpret_self<ros2::flow::Context>(self);
+    ros2::flow::Context * root = Ros2Python::dynamic_py_cast<ros2::flow::Context>(self);
     if (root == NULL) return Ros2Python::error("Error the root context is not initialized");
 
     ros2::flow::BaseObject * obj = root->findObject(objectPath);
@@ -21,7 +21,7 @@ int bind_rootNode = Ros2Python::RegisterCommand()
 })
 .add<ros2::flow::Context>("addObject", "Get an object from the graph",
 [] (PyObject * self, PyObject * args,PyObject * kwds) -> PyObject * {
-    ros2::flow::Context * root = Ros2Python::reinterpret_self<ros2::flow::Context>(self);
+    ros2::flow::Context * root = Ros2Python::dynamic_py_cast<ros2::flow::Context>(self);
     if (root == NULL) return Ros2Python::error("Error the root context is not initialized");
 
     flow::BaseObjectDescription arg;
@@ -47,6 +47,23 @@ int bind_rootNode = Ros2Python::RegisterCommand()
     root->addObject(obj);
 
     return Ros2Python::createPyObject(obj.get());
+})
+.add<ros2::flow::Context>("delObject", "Get an object from the graph",
+[] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
+    ros2::flow::Context * root = Ros2Python::dynamic_py_cast<ros2::flow::Context>(self);
+    if (root == NULL) return Ros2Python::error("Error the root context is not initialized");
+
+    std::string object_path;
+    if (! Ros2Python::getPy(object_path,args))
+        return Ros2Python::error("the function needs one argument (string)");
+
+    flow::BaseObject * object = root->findObject(object_path);
+    if (object == NULL)
+            return Ros2Python::error(std::string("cannof find object with path ") + object_path);
+
+    root->delObject(object);
+
+    return Ros2Python::returnNone();
 })
 ;
 
