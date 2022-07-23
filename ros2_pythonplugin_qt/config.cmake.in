@@ -5,4 +5,4 @@
 
 find_package(Qt5 COMPONENTS Core Widgets OpenGL REQUIRED)
 find_package(ros2_flow_qt REQUIRED)
-find_package(ros2_cv REQUIRED)
+find_package(ros2_pythonplugin REQUIRED)
