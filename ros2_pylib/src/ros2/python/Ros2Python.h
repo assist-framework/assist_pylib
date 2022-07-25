@@ -17,20 +17,33 @@ public:
     template<class T>
     inline static NPY_TYPES getNpyType() { return NPY_VOID; }
 
-//    template<class T>
-//    static T * reinterpret_self(PyObject * self) {
-//        PyWrapper::SPtr base = Ros2PythonModule::reinterpret_base(self);
-////        return reinterpret_cast<T*>(base->getData());
-//        return NULL;
-//    }
-
     template<class T>
-    static T * dynamic_py_cast(PyObject * self) {
+    static T * reinterpret_self(PyObject * self) {
         PyWrapper::SPtr base = Ros2PythonModule::reinterpret_base(self);
-        typename TPyWrapper<T>::SPtr wrapper = std::dynamic_pointer_cast<TPyWrapper<T>>(base);
-        if (!wrapper) return NULL;
-        return wrapper->getData();
+        return reinterpret_cast<T*>(base->getData());
+        return NULL;
     }
+
+//    template<class T>
+//    static T * dynamic_py_cast(PyObject * self) {
+//        PyWrapper::SPtr base = Ros2PythonModule::reinterpret_base(self);
+//        if (base==NULL) {
+//            std::cout << "Cannot cast base wrapper" << std::endl;
+//            return NULL;
+//        }
+
+//        std::cout << "OK BASE PTR = " << base << std::endl;
+
+//        typename TPyWrapper<T>::SPtr wrapper = std::dynamic_pointer_cast<TPyWrapper<T>>(base);
+//        if (wrapper==NULL) {
+//            std::cout << "Cannot cast TWrapper " << std::endl;
+//            return NULL;
+//        }
+
+//        std::cout << "OK CAST WRAPPER : " << flow::helper::NameDecoder::decodeFullName(typeid(T)) << std::endl;
+
+//        return wrapper->getData();
+//    }
 
     static bool executePyFile(const char * filename) {
         //Load the file and define all the function in the python environement
@@ -211,7 +224,7 @@ public:
         typename TPyWrapper<T>::SPtr twrapper = std::dynamic_pointer_cast<TPyWrapper<T>>(wrapper);
         if (!twrapper) return NULL;
 
-        return twrapper->getData();
+        return (T*) twrapper->getData();
     }
 
     template<class T>

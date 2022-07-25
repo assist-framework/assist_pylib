@@ -248,11 +248,14 @@ PyObject* Ros2PythonModule::createPyObject(PyWrapper::SPtr sptr) {
 
 PyWrapper::SPtr Ros2PythonModule::reinterpret_base(PyObject * self) {
     if (!PyObject_TypeCheck(self,Ros2PythonModule::getPyRos2ObjectType())) {
+        std::cout << "Error Cannot cast the Object as a getPyRos2ObjectType" << std::endl;
         return NULL;
     }
 
     PyRos2Object* so = reinterpret_cast<PyRos2Object*>(self);
     if (so) return so->sptr;
+
+    std::cout << "The shared ptr is null" << std::endl;
     return NULL;
 }
 
