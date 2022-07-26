@@ -5,8 +5,10 @@
 
 #include <ros2/python/Ros2Python.h>
 #include <ros2/python/module/Ros2PythonModule.h>
-#include <ros2/python/module/ros2_commands.h>
-#include <dlfcn.h>
+#include <ros2/python/module/commands.h>
+#include <ros2/flow/helper/FileRepository.h>
+
+
 #define QUOTE(x) Q(x)
 #define Q(x) #x
 
@@ -196,29 +198,34 @@ PyTypeObject * Ros2PythonModule::getPyRos2ObjectType() {
     return PyRos2ObjectType;
 }
 
-static PyMethodDef libros2TerminalMethods[] = {
+static PyMethodDef libros2_pylibMethods[] = {
     {"root",  ros2_root, METH_NOARGS, "Get the root context."},
+    {"load_plugin",  ros2_load_plugin, METH_VARARGS, "Load a plugin."},
+    {"load_gl",  ros2_load_gl, METH_VARARGS, "Activate/Desactivate gl loading."},
+    {"load_qt",  ros2_load_qt, METH_VARARGS, "Activate/Desactivate qt loading."},
     {NULL, NULL, 0, NULL}        /* Sentinel */
 };
 
-static struct PyModuleDef libros2Terminalmodule = {
+static struct PyModuleDef libros2_pylibModule = {
     PyModuleDef_HEAD_INIT,
-    "libros2Terminal",   /* name of module */
+    "libros2_pylib",   /* name of module */
     NULL, /* module documentation, may be NULL */
     -1,       /* size of per-interpreter state of the module,
                  or -1 if the module keeps state in global variables. */
-    libros2TerminalMethods,
+    libros2_pylibMethods,
     NULL,
     NULL,
     NULL,
     NULL
 };
 
-PyMODINIT_FUNC PyInit_libros2Terminal(void) {
+
+
+PyMODINIT_FUNC PyInit_libros2_pylib(void) {
     if (PyType_Ready(Ros2PythonModule::getPyRos2ObjectType()) < 0) return NULL;
     if (PyType_Ready(Ros2PythonModule::getPyRos2FunctionType()) < 0) return NULL;
 
-    PyObject* m_ros2Object = PyModule_Create(&libros2Terminalmodule);
+    PyObject* m_ros2Object = PyModule_Create(&libros2_pylibModule);
     if (m_ros2Object == NULL) return NULL;
 
 //    Py_INCREF(&PyRos2ObjectType);
@@ -229,6 +236,11 @@ PyMODINIT_FUNC PyInit_libros2Terminal(void) {
 
 //    PyObject* m_ros2Callable = PyModule_Create(&ros2module);
 //    if (m_ros2Callable == NULL) return NULL;
+
+//    if (! dlopen("libros2_pylib.so", RTLD_NOW | RTLD_LOCAL)) {
+//        PyErr_SetString(PyExc_ImportError, dlerror());
+//        return NULL;
+//    }
 
     return m_ros2Object;
 }
@@ -260,19 +272,19 @@ PyWrapper::SPtr Ros2PythonModule::reinterpret_base(PyObject * self) {
 }
 
 void Ros2PythonModule::initModule() {
-    wchar_t name[] = L"ros2python";
+    wchar_t name[] = L"libros2_pylib";
     Py_SetProgramName(name);
 
-    PyImport_AppendInittab("libros2python", &PyInit_libros2Terminal);
+    PyImport_AppendInittab("libros2_pylib", &PyInit_libros2_pylib);
     Py_Initialize();
 
     //solve the unlinked to dynamic lib of python
-    dlopen("libpython3.8.so.1.0", RTLD_GLOBAL | RTLD_NOW );
+//    dlopen("libpython3.8.so.1.0", RTLD_GLOBAL | RTLD_NOW );
 
     PyRun_SimpleString("import sys");
-    PyRun_SimpleString("import libros2python as flow");
+    PyRun_SimpleString("import libros2_pylib as pylib");
 
-    initNumpy();
+//    initNumpy();
 }
 
 void Ros2PythonModule::initNumpy() {
@@ -282,7 +294,6 @@ void Ros2PythonModule::initNumpy() {
         PyErr_Print();
         PyErr_SetString(PyExc_ImportError, "numpy.core.multiarray failed to import");
     }
-
 
 #else
     import_array();
