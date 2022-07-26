@@ -12,4 +12,8 @@ PyObject * ros2_load_gl(PyObject */*self*/, PyObject */*args*/);
 
 PyObject * ros2_load_qt(PyObject */*self*/, PyObject */*args*/);
 
+PyObject * ros2_list_plugins(PyObject */*self*/, PyObject */*args*/);
+
+PyObject * ros2_start(PyObject */*self*/, PyObject */*args*/);
+
 }

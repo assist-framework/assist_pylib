@@ -92,6 +92,8 @@ static PyMethodDef libros2_pylibMethods[] = {
     {"load_plugin",  ros2_load_plugin, METH_VARARGS, "Load a plugin."},
     {"load_gl",  ros2_load_gl, METH_VARARGS, "Activate/Desactivate gl loading."},
     {"load_qt",  ros2_load_qt, METH_VARARGS, "Activate/Desactivate qt loading."},
+    {"list_plugins",  ros2_list_plugins, METH_VARARGS, "List plugins."},
+    {"start",  ros2_start, METH_VARARGS, "Start scheduler."},
     {NULL, NULL, 0, NULL}        /* Sentinel */
 };
 
@@ -126,6 +128,7 @@ PyMODINIT_FUNC PyInit_libros2_pylib(void) {
 //        PyErr_SetString(PyExc_ImportError, dlerror());
 //        return NULL;
 //    }
+
 
     return m_ros2Object;
 }

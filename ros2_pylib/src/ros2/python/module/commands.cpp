@@ -2,6 +2,7 @@
 #include <ros2/flow/Context.h>
 #include <ros2/flow/helper/PluginRepository.h>
 //#include <ros2/flow/helper/XmlLoader.h>
+#include <ros2/flow/helper/Scheduler.h>
 
 namespace ros2::python {
 
@@ -54,5 +55,26 @@ PyObject * ros2_load_qt(PyObject */*self*/, PyObject * args) {
 //    return Ros2Python::createPyObject(root);
 //}
 
+
+PyObject * ros2_list_plugins(PyObject */*self*/, PyObject */*args*/)  {
+    std::set<std::string> plugins;
+    ros2::flow::helper::PluginRepository::getLoadedPlugins(plugins);
+
+    std::cout << "Loaded plugins are :" << std::endl;
+    for (auto it=plugins.cbegin();it!=plugins.cend();it++) {
+        std::cout << "  - " << (*it) << std::endl;
+    }
+
+    return Ros2Python::returnNone();
+}
+
+
+PyObject * ros2_start(PyObject */*self*/, PyObject */*args*/)  {
+    std::cout << "Starting scheduler..."  << std::endl;
+    new std::thread([=]() {
+        ros2::flow::helper::Scheduler::start();
+    });
+    return Ros2Python::returnNone();
+}
 
 }
