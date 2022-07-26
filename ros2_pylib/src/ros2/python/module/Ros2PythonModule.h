@@ -17,10 +17,8 @@ namespace ros2::python {
 
 class PyWrapper {
 public:
-    typedef std::function<PyObject * (PyObject * ,PyObject *,PyObject * )> Function;
-//    typedef PyObject * Function(PyObject * ,PyObject * );
 
-
+    typedef PyObject * (*Function) (PyObject * ,PyObject *,PyObject * );
 
     struct FunctionBinding {
         std::string help;
@@ -37,22 +35,29 @@ public:
         Map map; // list of commands with their respective <help msg, functions>
     };
 
+
+    virtual ~PyWrapper() {
+        free(m_type_name);
+        free(m_methods);
+    }
+
     typedef std::shared_ptr<PyWrapper> SPtr;
 
-    virtual std::string getTypeName() = 0;
+    inline char * getTypeName() { return m_type_name; }
 
-    virtual MapCommand::Map & getCommandMap() { return m_map; }
+    inline PyMethodDef * getMethods() { return m_methods; }
 
     virtual void * getData() = 0;
 
 protected:
-    MapCommand::Map m_map;
+    char * m_type_name;
+    PyMethodDef * m_methods;
 };
 
 class Ros2PythonModule {
 public:
 
-    typedef std::unordered_map<const __cxxabiv1::__class_type_info*,PyWrapper::MapCommand> FactoryType; // bind cast function with list of commands
+    typedef std::unordered_map<const __cxxabiv1::__class_type_info*, PyWrapper::MapCommand> FactoryType; // bind cast function with list of commands
 
     static void initModule();
 
@@ -91,10 +96,6 @@ public:
             }
         }
     }
-
-    static PyTypeObject * getPyRos2ObjectType();
-
-    static PyTypeObject * getPyRos2FunctionType();
 };
 
 template<class T>
@@ -103,12 +104,26 @@ public:
 
     typedef std::shared_ptr<TPyWrapper<T> > SPtr;
 
-    TPyWrapper(T * o) : m_object(o) {
+    TPyWrapper(T * o)
+    : m_object(o) {
         Ros2PythonModule::getCommands(typeid(*m_object),m_map);
-    }
 
-    std::string getTypeName() override {
-        return ros2::flow::helper::NameDecoder::decodeClassName(typeid(*m_object));
+        m_methods = (PyMethodDef*) malloc(sizeof(PyMethodDef)*(m_map.size()+1));
+
+        unsigned id=0;
+        for (auto it=m_map.cbegin();it!=m_map.cend();it++) {
+            m_methods[id].ml_name = it->first.c_str();
+            m_methods[id].ml_meth = (PyCFunction)it->second.command;
+            m_methods[id].ml_flags = METH_VARARGS|METH_KEYWORDS;
+            m_methods[id].ml_doc = it->second.help.c_str();
+            id++;
+        }
+        m_methods[id].ml_name = NULL;
+        m_methods[id].ml_meth = NULL;
+        m_methods[id].ml_flags = 0;
+        m_methods[id].ml_doc = NULL;
+
+        m_type_name = strdup(ros2::flow::helper::NameDecoder::decodeClassName(typeid(*m_object)).c_str());
     }
 
     void * getData() {
@@ -117,6 +132,7 @@ public:
 
 private:
     T * m_object;
+    MapCommand::Map m_map;
 };
 
 }

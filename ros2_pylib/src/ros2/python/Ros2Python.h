@@ -20,6 +20,8 @@ public:
     template<class T>
     static T * reinterpret_self(PyObject * self) {
         PyWrapper::SPtr base = Ros2PythonModule::reinterpret_base(self);
+        if (base==NULL) return NULL;
+
         return reinterpret_cast<T*>(base->getData());
         return NULL;
     }
