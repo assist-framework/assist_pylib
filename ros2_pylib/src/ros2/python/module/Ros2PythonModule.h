@@ -35,9 +35,17 @@ public:
         Map map; // list of commands with their respective <help msg, functions>
     };
 
+    PyWrapper()
+    : m_nbmethods(0)
+    , m_type_name(NULL)
+    , m_methods(NULL) {}
 
     virtual ~PyWrapper() {
         free(m_type_name);
+        for (unsigned i=0;i<m_nbmethods;i++) {
+            free((char*) m_methods[i].ml_name);
+            free((char*) m_methods[i].ml_doc);
+        }
         free(m_methods);
     }
 
@@ -49,7 +57,10 @@ public:
 
     virtual void * getData() = 0;
 
+    inline unsigned getNbCommands() { return m_nbmethods; }
+
 protected:
+    unsigned m_nbmethods;
     char * m_type_name;
     PyMethodDef * m_methods;
 };
@@ -106,16 +117,18 @@ public:
 
     TPyWrapper(T * o)
     : m_object(o) {
-        Ros2PythonModule::getCommands(typeid(*m_object),m_map);
+        MapCommand::Map map;
+        Ros2PythonModule::getCommands(typeid(*m_object),map);
 
-        m_methods = (PyMethodDef*) malloc(sizeof(PyMethodDef)*(m_map.size()+1));
+        m_nbmethods = map.size();
+        m_methods = (PyMethodDef*) malloc(sizeof(PyMethodDef)*(m_nbmethods+1));
 
         unsigned id=0;
-        for (auto it=m_map.cbegin();it!=m_map.cend();it++) {
-            m_methods[id].ml_name = it->first.c_str();
+        for (auto it=map.cbegin();it!=map.cend();it++) {
+            m_methods[id].ml_name = strdup(it->first.c_str());
             m_methods[id].ml_meth = (PyCFunction)it->second.command;
             m_methods[id].ml_flags = METH_VARARGS|METH_KEYWORDS;
-            m_methods[id].ml_doc = it->second.help.c_str();
+            m_methods[id].ml_doc = strdup(it->second.help.c_str());
             id++;
         }
         m_methods[id].ml_name = NULL;
@@ -132,7 +145,6 @@ public:
 
 private:
     T * m_object;
-    MapCommand::Map m_map;
 };
 
 }
