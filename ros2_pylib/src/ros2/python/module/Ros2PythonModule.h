@@ -84,14 +84,17 @@ public:
         return *s_factory;
     }
 
+
     static void getCommands(const std::type_info& p, PyWrapper::MapCommand::Map & res) {
         const FactoryType & factory = getFactory();
 
+        //temp data for the upcast
+        static int data_tmp[32];
+
         for (auto it=factory.cbegin();it!=factory.cend();it++) {
             //first is the cast function
-            void * data_tmp;
 
-            if (p.__do_upcast(it->first,&data_tmp)) {
+            if (p.__do_upcast(it->first,(void**)&data_tmp)) {
                 //If the cast function is ok then we append all the command (in the second) to the object
 
                 const PyWrapper::MapCommand & cast_commands = it->second;
