@@ -20,6 +20,11 @@
 
 namespace ros2::python {
 
+//This buffer is needed for the upcast function but we don't really use it. We just need that it has sufficient size
+//I choose 32 int but I don't really know which size is necessary
+//If I understand correctly it stores the pointer in the casted type but if we allocate only one pointer size it sometimes crashes (for complex types)
+static int s_buffer_upcast_tmp[32];
+
 //Python object containing a ros2base sptr and the map of binding functions avalaible
 typedef struct {
     PyObject_HEAD
@@ -132,7 +137,7 @@ PyObject* Ros2PythonModule::createPyObject(PyWrapper::SPtr sptr) {
     PyObject * pInst = PyObject_CallObject((PyObject *)getPyRos2ObjectType(sptr), NULL);
 #endif
     if (pInst==NULL) {
-        return Ros2Python::error("PyObject_CallObject is null you have an untracted error");
+        return Ros2Python::returnError("PyObject_CallObject is null you have an untracted error");
     }
 
     PyRos2Object * ros2 = reinterpret_cast<PyRos2Object*>(pInst);
@@ -168,7 +173,7 @@ void Ros2PythonModule::initModule() {
     PyRun_SimpleString("import sys");
     PyRun_SimpleString("import libros2_pylib as pylib");
 
-//    initNumpy();
+    initNumpy();
 }
 
 void Ros2PythonModule::initNumpy() {
@@ -182,6 +187,29 @@ void Ros2PythonModule::initNumpy() {
 #else
     import_array();
 #endif
+}
+
+void Ros2PythonModule::getCommands(const std::type_info& p, PyWrapper::MapCommand::Map & res) {
+    const FactoryType & factory = getFactory();
+
+    for (auto it=factory.cbegin();it!=factory.cend();it++) {
+        //first is the cast function
+
+        if (p.__do_upcast(it->first,(void**)&s_buffer_upcast_tmp)) {
+            //If the cast function is ok then we append all the command (in the second) to the object
+
+            const PyWrapper::MapCommand & cast_commands = it->second;
+            for (auto it2=cast_commands.map.cbegin();it2!=cast_commands.map.cend();it2++) {
+                const std::string & command_name = it2->first;
+
+                if (res.find(command_name) != res.end()) {
+                    std::cerr << "Warning the command " << command_name << " is registered several times for the object" << std::endl;
+                }
+
+                res[command_name] = it2->second;
+            }
+        }
+    }
 }
 
 }

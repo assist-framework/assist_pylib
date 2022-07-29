@@ -26,27 +26,6 @@ public:
         return NULL;
     }
 
-//    template<class T>
-//    static T * dynamic_py_cast(PyObject * self) {
-//        PyWrapper::SPtr base = Ros2PythonModule::reinterpret_base(self);
-//        if (base==NULL) {
-//            std::cout << "Cannot cast base wrapper" << std::endl;
-//            return NULL;
-//        }
-
-//        std::cout << "OK BASE PTR = " << base << std::endl;
-
-//        typename TPyWrapper<T>::SPtr wrapper = std::dynamic_pointer_cast<TPyWrapper<T>>(base);
-//        if (wrapper==NULL) {
-//            std::cout << "Cannot cast TWrapper " << std::endl;
-//            return NULL;
-//        }
-
-//        std::cout << "OK CAST WRAPPER : " << flow::helper::NameDecoder::decodeFullName(typeid(T)) << std::endl;
-
-//        return wrapper->getData();
-//    }
-
     static bool executePyFile(const char * filename) {
         //Load the file and define all the function in the python environement
         FILE* fp = fopen(filename, "r");
@@ -65,27 +44,6 @@ public:
         PyRun_SimpleString("sys.stderr.flush()");
 
         return true;
-    }
-
-    static PyObject *buildArguments(const char *format,...) {
-        va_list va;
-        va_start( va, format );
-
-        PyObject* pArgs = Py_VaBuildValue( (char*)format, va );
-        va_end( va );
-
-        if ( ! pArgs ) {
-            PyErr_Print();
-            return NULL;
-        }
-
-        if ( ! PyTuple_Check( pArgs ) ) {    // if only one arg ...
-            PyObject* t = PyTuple_New( 1 );
-            PyTuple_SET_ITEM( t, 0, pArgs );
-            pArgs = t;
-        }
-
-        return pArgs;
     }
 
     static PyObject *executePyFunction(const char * fctName, PyObject *args) {
@@ -130,75 +88,72 @@ public:
         Py_RETURN_NONE;
     }
 
-    static PyObject * getAttribute(PyObject * res,const char * name) {
-        return PyObject_GetAttrString(res,name);
-    }
-
     static unsigned size(PyObject * args) {
         return Py_SIZE(args);
     }
 
-    static PyObject * error(std::string msg) {
+    static PyObject * returnError(std::string msg) {
         PyErr_SetString(PyExc_RuntimeError,msg.c_str());
         return NULL;
     }
 
-    static PyObject * error(PyObject * self,const char * msg) {
-        PyErr_SetString(self,msg);
-        return NULL;
-    }
+//    template<class T, class VecType>
+//    static bool vecFromNumPy(VecType & res,PyObject * object) {
+//        _import_array();
+//        PyArrayObject * array;
+//        if (!PyArg_Parse(object, "O!", &PyArray_Type, &array)) return false;
+//        return SofaPythonTypes::vecFromNumPy<T>(res,array);
+//    }
 
-
-    template<class T, class VecType>
-    static bool vecFromNumPy(VecType & res,PyObject * object) {
+    template<class T,class DATA_TYPE, int SIZE>
+    static PyObject * vecToNumPyMat_Cpy(int size,const T * data_ptr) {
         _import_array();
-        PyArrayObject * array;
-        if (!PyArg_Parse(object, "O!", &PyArray_Type, &array)) return false;
-        return SofaPythonTypes::vecFromNumPy<T>(res,array);
+        return SofaPythonTypes::vecToNumPyMat_Cpy<T,DATA_TYPE,SIZE>(size,data_ptr);
     }
 
-    template<class T, class VecType>
-    static PyObject * vecToNumPy_Cpy(VecType & res) {
+    template<class T,class DATA_TYPE, int SIZE>
+    static PyObject * vecToNumPyVec_Cpy(int size,const T * data_ptr) {
         _import_array();
-        return SofaPythonTypes::vecToNumPy_Cpy<T>(res);
+        return SofaPythonTypes::vecToNumPyVec_Cpy<T,DATA_TYPE,SIZE>(size,data_ptr);
     }
 
-    template<class T>
-    static PyObject * vecToNumPy_Cpy(int size,const T * data_ptr) {
-        _import_array();
-        return SofaPythonTypes::vecToNumPy_Cpy<T>(size,data_ptr);
-    }
+//    template<class VecType, class T,class DATA_TYPE, int SIZE>
+//    static PyObject * vecToNumPy_Cpy(VecType & res) {
+//        return vecToNumPy_Cpy<T,DATA_TYPE,SIZE>(res.size(),res.data());
+//    }
 
-    template<class T>
-    static PyObject * vecToNumPy_Raw(int size,const T * data_ptr) {
-        _import_array();
-        return SofaPythonTypes::vecToNumPy_Raw<T>(size,data_ptr);
-    }
+//    template<class T,class DATA_TYPE, int SIZE>
+//    static PyObject * vecToNumPy_Raw(int size,const T * data_ptr) {
+//        _import_array();
+//        return SofaPythonTypes::vecToNumPy_Raw<T,DATA_TYPE,SIZE>(size,data_ptr);
+//    }
 
-    template<class T, class MatType>
-    static bool matFromNumPy(MatType & res,PyObject * object) {
-        _import_array();
-        PyArrayObject * array;
-        if (!PyArg_Parse(object, "O!", &PyArray_Type, &array)) return false;
-        return SofaPythonTypes::matFromNumPy<T>(res,array);
-    }
+//    template<class T, class MatType>
+//    static bool matFromNumPy(MatType & res,PyObject * object) {
+//        _import_array();
+//        PyArrayObject * array;
+//        if (!PyArg_Parse(object, "O!", &PyArray_Type, &array)) return false;
+//        return SofaPythonTypes::matFromNumPy<T>(res,array);
+//    }
 
-    template<class T, class MatType>
-    static PyObject * matToNumPy_Cpy(MatType & res) {
-        _import_array();
-        return SofaPythonTypes::matToNumPy_Cpy<T>(res);
-    }
+//    template<class T, class MatType>
+//    static PyObject * matToNumPy_Cpy(MatType & res) {
+//        _import_array();
+//        return SofaPythonTypes::matToNumPy_Cpy<T>(res);
+//    }
 
 
-    template<class T>
-    static bool getFromKwd(T & v,std::string kw,PyObject * kwds) {
+    static inline bool getFromKwd(PyArgument & v,std::string kw,PyObject * kwds) {
         if (kwds != NULL && Py_SIZE(kwds)>0) {
             PyObject *PyKey, *PyValue;
             Py_ssize_t PyPos = 0;
             while (PyDict_Next(kwds, &PyPos, &PyKey, &PyValue)) {
                 PyObject * key_bytes = PyUnicode_AsEncodedString(PyKey, "UTF-8", "strict");
                 std::string key (PyBytes_AS_STRING(key_bytes));
-                if (key == kw) return SofaPythonTypes::getPy(v,PyValue);
+                if (key == kw) {
+                    v.m_argument = PyValue;
+                    return true;
+                }
             }
         }
 
@@ -206,72 +161,44 @@ public:
 
     }
 
-    static std::string getType(PyObject * args) {
-        return std::string(Py_TYPE(args)->tp_name);
-    }
+    template<class... VArgs>
+    static inline bool parseArguments(PyObject * args, VArgs & ... parsed_args) {
+        std::string parse_pack;
 
-    template<class T>
-    static PyObject * makePy(T v) {
-        return SofaPythonTypes::makePy<T>(v);
-    }
+        // Lambda loop over arguments
+        ([&] {
+            PyArgument  * tmp = &parsed_args; //check type
+            if (tmp==NULL) std::cerr << "Provided parsed argument is null" << std::endl;;
+            parse_pack.push_back('O');
+        } (), ...);
 
-    template<class T>
-    static T * getPyObject(PyObject * args) {
-        PyObject * args1;
-        if (! PyArg_ParseTuple(args, "O", &args1)) return NULL;
-
-        PyWrapper::SPtr wrapper = Ros2PythonModule::reinterpret_base(args1);
-        if (wrapper == NULL) return NULL;
-
-        typename TPyWrapper<T>::SPtr twrapper = std::dynamic_pointer_cast<TPyWrapper<T>>(wrapper);
-        if (!twrapper) return NULL;
-
-        return (T*) twrapper->getData();
-    }
-
-    template<class T>
-    static bool getPy(T & val1, PyObject * args) {
-        PyObject * args1;
-        if (! PyArg_ParseTuple(args, "O", &args1)) return false;
-
-        return SofaPythonTypes::getPy<T>(val1,args1);
-    }
-
-    template<class T1,class T2>
-    static bool getPy(T1 & val1, T2 & val2, PyObject * args) {
-        PyObject * args1;
-        PyObject * args2;
-        if (! PyArg_ParseTuple(args, "OO", &args1,&args2)) return false;
-
-        if (! SofaPythonTypes::getPy<T1>(val1,args1)) return false;
-        if (! SofaPythonTypes::getPy<T2>(val2,args2)) return false;
+        if (! PyArg_ParseTuple(args, parse_pack.c_str(), &parsed_args...)) return false;
         return true;
     }
 
-    template<class T1,class T2,class T3>
-    static bool getPy(T1 & val1, T2 & val2,T2 & val3, PyObject * args) {
-        PyObject * args1;
-        PyObject * args2;
-        PyObject * args3;
-        if (! PyArg_ParseTuple(args, "OOO", &args1,&args2,&args3)) return false;
 
-        if (! SofaPythonTypes::getPy<T1>(val1,args1)) return false;
-        if (! SofaPythonTypes::getPy<T2>(val2,args2)) return false;
-        if (! SofaPythonTypes::getPy<T3>(val3,args3)) return false;
-        return true;
+    static inline PyObject * returnArguments(PyArgument & arg) {
+        if (arg.m_argument==NULL) return returnError("Provided parsed argument is null");
+        return arg.m_argument;
     }
 
-    static PyObject * makeTuple(std::initializer_list<PyObject*> pyobjects) {
-        PyObject* pArgs = PyTuple_New(pyobjects.size());
+    template<class... VArgs>
+    static PyObject * returnArguments(VArgs & ... args) {
+        constexpr unsigned SIZE = sizeof...(VArgs);
+
+        PyObject* pArgs = PyTuple_New(SIZE);
 
         unsigned i=0;
-        for(auto it=pyobjects.begin();it!=pyobjects.end();it++) {
-            PyTuple_SetItem(pArgs, i, *it);
+        ([&] {
+            PyObject * object = args.m_argument;
+            if (object==NULL) return returnError("Provided parsed argument is null");
+            PyTuple_SetItem(pArgs, i, object);
             i++;
-        }
+        } (), ...);
 
         return pArgs;
     }
+
 
 
     template<class T>
@@ -290,31 +217,6 @@ public:
     public:
 
         RegisterCommand() {}
-
-//        template<class Internal, class T>
-//        static bool castInternalObject(Internal * base) {
-//            return dynamic_cast<T*>(base) != NULL;
-//        }
-
-//        template<class T>
-//        static bool castRegisteredObject(const std::type_info& p) {
-////            if (auto bo = dynamic_cast<TPyWrapper<ros2::flow::BaseObject>*>(base))
-////                return castInternalObject<ros2::flow::BaseObject,T>(bo->getData());
-
-////            return dynamic_cast<TPyWrapper<T>*>(base) != NULL;
-
-//            std::cout << "CAST " << typeid(T).name() << std::endl;
-//            std::cout << "CAST " << p.name() << std::endl;
-//            const __cxxabiv1::__si_class_type_info* test = dynamic_cast<const __cxxabiv1::__si_class_type_info*>(&p);
-//            if (test) {
-//                std::cout << "TEST OK" << std::endl;
-//                std::cout << "INTERNAL TEST " << (typeid(T) == *test->__base_type) << std::endl;
-//                return typeid(T) == *test->__base_type ;
-//            }
-
-//            std::cout << "TEST NON OK" << std::endl;
-//            return false;
-//        }
 
         template<class T>
         RegisterCommand & add(const char * command, const char * help, PyWrapper::Function f) {
