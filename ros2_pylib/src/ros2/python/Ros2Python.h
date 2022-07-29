@@ -105,17 +105,17 @@ public:
 //        return SofaPythonTypes::vecFromNumPy<T>(res,array);
 //    }
 
-    template<class T,class DATA_TYPE, int SIZE>
-    static PyObject * vecToNumPyMat_Cpy(int size,const T * data_ptr) {
-        _import_array();
-        return SofaPythonTypes::vecToNumPyMat_Cpy<T,DATA_TYPE,SIZE>(size,data_ptr);
-    }
+//    template<class T,class DATA_TYPE, int SIZE>
+//    static PyObject * vecToNumPyMat_Cpy(int size,const T * data_ptr) {
+//        _import_array();
+//        return SofaPythonTypes::vecToNumPyMat_Cpy<T,DATA_TYPE,SIZE>(size,data_ptr);
+//    }
 
-    template<class T,class DATA_TYPE, int SIZE>
-    static PyObject * vecToNumPyVec_Cpy(int size,const T * data_ptr) {
-        _import_array();
-        return SofaPythonTypes::vecToNumPyVec_Cpy<T,DATA_TYPE,SIZE>(size,data_ptr);
-    }
+//    template<class T,class DATA_TYPE, int SIZE>
+//    static PyObject * vecToNumPyVec_Cpy(int size,const T * data_ptr) {
+//        _import_array();
+//        return SofaPythonTypes::vecToNumPyVec_Cpy<T,DATA_TYPE,SIZE>(size,data_ptr);
+//    }
 
 //    template<class VecType, class T,class DATA_TYPE, int SIZE>
 //    static PyObject * vecToNumPy_Cpy(VecType & res) {
