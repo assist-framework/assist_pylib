@@ -11,6 +11,28 @@
 
 namespace ros2::python {
 
+template<class... VArgs>
+class ParsedArguments {
+public:
+
+
+    typedef std::shared_ptr<ParsedArguments<VArgs...>> SPtr;
+
+    //Automatic cast the data to the Siem type
+    template<int S>
+    std::tuple_element_t<S, std::tuple<VArgs...>> * get() {
+        return (std::tuple_element_t<S, std::tuple<VArgs...>> *) m_wrappers[S]->getData();
+    }
+
+    PyObject ** getObjects() { return m_objects; }
+
+    PyWrapper::SPtr * getWrappers() { return m_wrappers; }
+
+private:
+    PyObject * m_objects[sizeof...(VArgs)];
+    PyWrapper::SPtr m_wrappers[sizeof...(VArgs)];
+};
+
 class Ros2Python {
 public:
 
@@ -174,6 +196,55 @@ public:
 
         if (! PyArg_ParseTuple(args, parse_pack.c_str(), &parsed_args...)) return false;
         return true;
+    }
+
+    template<std::size_t...  Idx>
+    static inline bool parseArguments_unpack(PyObject * args,
+                                             const char * str,
+                                             std::index_sequence<Idx...>,
+                                             void ** addr) {
+        return PyArg_ParseTuple(args, str, addr[Idx]...);
+    }
+
+    template<class ... VArgs>
+    static inline typename ParsedArguments<VArgs...>::SPtr parseArguments(PyObject * args) {
+        constexpr unsigned SIZE = sizeof...(VArgs);
+        if (size(args) != SIZE) return NULL;
+
+        std::string parse_pack;
+
+        void * addr[SIZE];
+
+        auto res = typename ParsedArguments<VArgs...>::SPtr(new ParsedArguments<VArgs...>());
+        PyObject ** objects = res->getObjects();
+        PyWrapper::SPtr * wrappers = res->getWrappers();
+
+        for (unsigned i=0;i<SIZE;i++) {
+            parse_pack.push_back('O');
+            addr[i] = &objects[i];
+        }
+
+        if (! parseArguments_unpack(args, parse_pack.c_str(), std::index_sequence_for<VArgs...>{}, addr))
+            return NULL;
+
+
+        unsigned i=0;
+        ([&] {// Lambda loop over arguments
+            const std::type_info & p = typeid(VArgs);
+
+            PyObject * arg_i = objects[i];
+
+            PyWrapper::SPtr w = Ros2PythonModule::reinterpret_base(arg_i);
+            if (w != NULL && w->isType(p)) wrappers[i] = w;
+            else wrappers[i] = NULL;
+        } (), ...);
+
+        for (unsigned i=0;i<SIZE;i++) {
+            if (wrappers[i] == NULL)
+                return NULL;
+        }
+
+        return res;
     }
 
 

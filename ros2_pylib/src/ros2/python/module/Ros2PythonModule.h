@@ -59,6 +59,8 @@ public:
 
     inline unsigned getNbCommands() { return m_nbmethods; }
 
+    virtual bool isType(const std::type_info & p) = 0;
+
 protected:
     unsigned m_nbmethods;
     char * m_type_name;
@@ -136,6 +138,10 @@ public:
 
     void * getData() {
         return m_object;
+    }
+
+    bool isType(const std::type_info & p) {
+        return typeid(T) == p;
     }
 
 private:
