@@ -20,11 +20,6 @@
 
 namespace ros2::python {
 
-//This buffer is needed for the upcast function but we don't really use it. We just need that it has sufficient size
-//I choose 32 int but I don't really know which size is necessary
-//If I understand correctly it stores the pointer in the casted type but if we allocate only one pointer size it sometimes crashes (for complex types)
-static int s_buffer_upcast_tmp[32];
-
 //Python object containing a ros2base sptr and the map of binding functions avalaible
 typedef struct {
     PyObject_HEAD
@@ -194,8 +189,7 @@ void Ros2PythonModule::getCommands(const std::type_info& p, PyWrapper::MapComman
 
     for (auto it=factory.cbegin();it!=factory.cend();it++) {
         //first is the cast function
-
-        if (p.__do_upcast(it->first,(void**)&s_buffer_upcast_tmp)) {
+        if (it->first->canCast(p)) {
             //If the cast function is ok then we append all the command (in the second) to the object
 
             const PyWrapper::MapCommand & cast_commands = it->second;
@@ -210,6 +204,84 @@ void Ros2PythonModule::getCommands(const std::type_info& p, PyWrapper::MapComman
             }
         }
     }
+}
+
+
+
+
+//This buffer is needed for the upcast function but we don't really use it. We just need that it has sufficient size
+//I choose 32 int but I don't really know which size is necessary
+//If I understand correctly it stores the pointer in the casted type but if we allocate only one pointer size it sometimes crashes (for complex types)
+static int s_buffer_upcast_tmp[32];
+
+class CanCast_abi : public CanCast {
+public:
+
+    CanCast_abi(const __cxxabiv1::__class_type_info* t) : m_type(t) {}
+
+    bool canCast(const std::type_info & p) override {
+        return p.__do_upcast(m_type,
+                             (void**)&s_buffer_upcast_tmp);
+    }
+
+    bool isEq(const std::type_info & p) override {
+        return *m_type == p;
+    }
+
+private:
+    const __cxxabiv1::__class_type_info* m_type;
+};
+
+class CanCast_default : public CanCast {
+public:
+
+    CanCast_default(const std::type_info & p) : m_type(p) {}
+
+    bool canCast(const std::type_info & p) override {
+        return p == m_type;
+    }
+
+    bool isEq(const std::type_info & p) override {
+        return p == m_type;
+    }
+
+private:
+    const std::type_info & m_type;
+};
+
+PyWrapper::MapCommand & Ros2PythonModule::getCommandFactory(const std::type_info & p) {
+    FactoryType & factory = Ros2PythonModule::getFactory();
+
+    for (auto it=factory.begin();it!=factory.end();it++) {
+        if (it->first->isEq(p)) //if the object is already build we append to it
+            return it->second;
+    }
+
+    const std::type_info & info = p;
+    const __cxxabiv1::__class_type_info * abi_type = dynamic_cast<const __cxxabiv1::__class_type_info*>(&info);
+
+    CanCast::UPtr caster;
+    if (abi_type) caster = CanCast::UPtr(new CanCast_abi(abi_type));
+    else caster = CanCast::UPtr(new CanCast_default(info));
+
+    PyWrapper::MapCommand & command_factory = factory[std::move(caster)];
+
+    return command_factory;
+}
+
+void Ros2PythonModule::registerCommand(const std::type_info & p,const char * command, const char * help, PyWrapper::Function f) {
+    PyWrapper::MapCommand & command_factory = getCommandFactory(p);
+    std::string typeName = ros2::flow::helper::NameDecoder::decodeFullName(p);
+
+    if (command_factory.map.find(command) != command_factory.map.cend()) {
+//                std::string type = sofa::core::objectmodel::BaseClass::decodeClassName(typeid(T));
+//                std::string templateName = sofa::core::objectmodel::BaseClass::decodeTemplateName(typeid(T));
+        std::cerr << "Error, this command " << command << " is already registered for type " << typeName << std::endl;
+        return;
+    }
+
+    command_factory.name = typeName;
+    command_factory.map[command] = PyWrapper::FunctionBinding(help,f);
 }
 
 }

@@ -65,10 +65,20 @@ protected:
     PyMethodDef * m_methods;
 };
 
+
+class CanCast {
+public:
+    typedef std::unique_ptr<CanCast> UPtr;
+
+    virtual bool canCast(const std::type_info &) = 0;
+
+    virtual bool isEq(const std::type_info & p) = 0;
+};
+
 class Ros2PythonModule {
 public:
 
-    typedef std::unordered_map<const __cxxabiv1::__class_type_info*, PyWrapper::MapCommand> FactoryType; // bind cast function with list of commands
+    typedef std::unordered_map<CanCast::UPtr, PyWrapper::MapCommand> FactoryType; // bind cast function with list of commands
 
     static void initModule();
 
@@ -78,15 +88,20 @@ public:
 
     static PyWrapper::SPtr reinterpret_base(PyObject * self);
 
+    static CanCast::UPtr createCast(const std::type_info &);
+
+    static void registerCommand(const std::type_info & ,const char * command, const char * help, PyWrapper::Function f);
+
+    static void getCommands(const std::type_info& p, PyWrapper::MapCommand::Map & res);
+
+private:
     static FactoryType & getFactory() {
         static FactoryType * s_factory = NULL;
         if (s_factory == NULL) s_factory = new FactoryType();
         return *s_factory;
     }
 
-
-    static void getCommands(const std::type_info& p, PyWrapper::MapCommand::Map & res);
-
+    static PyWrapper::MapCommand & getCommandFactory(const std::type_info & p);
 };
 
 template<class T>

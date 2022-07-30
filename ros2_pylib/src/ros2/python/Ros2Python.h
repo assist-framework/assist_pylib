@@ -213,6 +213,8 @@ public:
         return Ros2PythonModule::createPyObject(wrapper);
     }
 
+
+
     class RegisterCommand {
     public:
 
@@ -220,29 +222,7 @@ public:
 
         template<class T>
         RegisterCommand & add(const char * command, const char * help, PyWrapper::Function f) {
-            Ros2PythonModule::FactoryType & factory = Ros2PythonModule::getFactory();
-
-            const std::type_info & info = typeid(T);
-            const __cxxabiv1::__class_type_info * abi_type = dynamic_cast<const __cxxabiv1::__class_type_info*>(&info);
-
-            if (! abi_type) {
-                std::cerr << "Cannot create __cxxabiv1 class for command " << command << " in class " << ros2::flow::helper::NameDecoder::decodeClassName(typeid(T)) << std::endl;
-                return *this;
-            }
-
-            PyWrapper::MapCommand & command_factory = factory[abi_type];
-            std::string typeName = ros2::flow::helper::NameDecoder::decodeClassName(typeid(T));
-
-            if (command_factory.map.find(command) != command_factory.map.cend()) {
-//                std::string type = sofa::core::objectmodel::BaseClass::decodeClassName(typeid(T));
-//                std::string templateName = sofa::core::objectmodel::BaseClass::decodeTemplateName(typeid(T));
-                std::cerr << "Error, this command " << command << " is already registered for type " << typeName << std::endl;
-                return *this;
-            }
-
-            command_factory.name = typeName;
-            command_factory.map[command] = PyWrapper::FunctionBinding(help,f);
-
+            Ros2PythonModule::registerCommand(typeid(T), command,help,f);
             return *this;
         }
 

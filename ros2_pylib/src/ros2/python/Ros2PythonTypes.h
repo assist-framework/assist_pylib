@@ -428,6 +428,7 @@ public:
     }
 
 
+
     template<class T,int SIZE = 1>
     inline bool makeNumPyVec_cpy(unsigned size, const void * val) {
         _import_array();
@@ -450,11 +451,11 @@ public:
     }
 
 
-    //    static PyObject * vecToNumPy_Raw(int size, void * data_ptr) {
-    //        const int ND{ 2 };
-    //        npy_intp npysize[2] = {size,SIZE};
-    //        return PyArray_SimpleNewFromData(ND,npysize,getNpyType(),data_ptr);
-    //    }
+//    static PyObject * vecToNumPy_Raw(int size, void * data_ptr) {
+//        const int ND{ 2 };
+//        npy_intp npysize[2] = {size,SIZE};
+//        return PyArray_SimpleNewFromData(ND,npysize,getNpyType(),data_ptr);
+//    }
 
 private:
     PyObject * m_argument;
@@ -464,7 +465,6 @@ private:
                                    std::index_sequence<Idx...>,
                                    void ** addr) {
 
-//        std::cout << "STR = " << str << std::endl;
         return PyArg_ParseTuple(m_argument, str, addr[Idx]...);
     }
 
