@@ -59,8 +59,6 @@ public:
 
     inline unsigned getNbCommands() { return m_nbmethods; }
 
-    virtual bool isType(const std::type_info & p) = 0;
-
 protected:
     unsigned m_nbmethods;
     char * m_type_name;
@@ -90,8 +88,6 @@ public:
 
     static PyWrapper::SPtr reinterpret_base(PyObject * self);
 
-    static CanCast::UPtr createCast(const std::type_info &);
-
     static void registerCommand(const std::type_info & ,const char * command, const char * help, PyWrapper::Function f);
 
     static void getCommands(const std::type_info& p, PyWrapper::MapCommand::Map & res);
@@ -104,6 +100,8 @@ private:
     }
 
     static PyWrapper::MapCommand & getCommandFactory(const std::type_info & p);
+
+    static CanCast::UPtr createCast(const std::type_info &);
 };
 
 template<class T>
@@ -137,11 +135,7 @@ public:
     }
 
     void * getData() {
-        return m_object;
-    }
-
-    bool isType(const std::type_info & p) {
-        return typeid(T) == p;
+        return (void*) m_object;
     }
 
 private:

@@ -10,51 +10,34 @@ PyObject * ros2_root(PyObject */*self*/, PyObject */*args*/) {
     ros2::flow::Context * root = ros2::flow::Context::getRootContext();
     if (root == NULL) return Ros2Python::returnError("Error the context is not initialized");
 
-    return Ros2Python::createPyObject(root);
+    return Ros2Python::makePy(root);
 }
 
 PyObject * ros2_load_plugin(PyObject */*self*/, PyObject * args) {
-    PyArgument arg_parsed;
-    if (! Ros2Python::parseArguments(args,arg_parsed))
-        return Ros2Python::returnError("The function needs one argument (string)");
+    auto pargs = Ros2Python::parseArguments<std::string>(args);
+    if (! pargs->isValid()) return pargs->error();
 
-    char * filename;
-    if (!arg_parsed.getPy<std::string>(&filename)) {
-        return Ros2Python::returnError("The function needs one argument (string)");
-    }
+    std::string filename = *pargs->get<0>();
 
     ros2::flow::helper::PluginRepository::load_plugin(filename);
-
     return Ros2Python::returnNone();
 }
 
 PyObject * ros2_load_gl(PyObject */*self*/, PyObject * args) {
-    PyArgument arg_parsed;
-    if (! Ros2Python::parseArguments(args,arg_parsed))
-        return Ros2Python::returnError("The function needs one argument (bool)");
+    auto pargs = Ros2Python::parseArguments<bool>(args);
+    if (! pargs->isValid()) return pargs->error();
 
-    bool val;
-    if (!arg_parsed.getPy<bool>(&val)) {
-        return Ros2Python::returnError("The function needs one argument (bool)");
-    }
+    bool val = *pargs->get<0>();
 
     ros2::flow::helper::PluginRepository::load_gl_plugins(val);
-
     return Ros2Python::returnNone();
 }
 
 PyObject * ros2_load_qt(PyObject */*self*/, PyObject * args) {
-    PyArgument arg_parsed;
-    if (! Ros2Python::parseArguments(args,arg_parsed))
-        return Ros2Python::returnError("The function needs one argument (bool)");
-
-    bool val;
-    if (!arg_parsed.getPy<bool>(&val)) {
-        return Ros2Python::returnError("The function needs one argument (bool)");
-    }
+    auto pargs = Ros2Python::parseArguments<bool>(args);
+    bool val = *pargs->get<0>();
 
     ros2::flow::helper::PluginRepository::load_qt_plugins(val);
-
     return Ros2Python::returnNone();
 }
 

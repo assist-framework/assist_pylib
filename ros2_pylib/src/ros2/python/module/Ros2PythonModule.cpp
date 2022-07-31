@@ -144,7 +144,7 @@ PyObject* Ros2PythonModule::createPyObject(PyWrapper::SPtr sptr) {
 
 PyWrapper::SPtr Ros2PythonModule::reinterpret_base(PyObject * self) {
     if (!PyObject_TypeCheck(self,&PyRos2ObjectType)) {
-        std::cout << "Error Cannot cast the Object as a getPyRos2ObjectType" << std::endl;
+//        std::cout << "Error Cannot cast the Object as a getPyRos2ObjectType" << std::endl;
         return NULL;
     }
 
