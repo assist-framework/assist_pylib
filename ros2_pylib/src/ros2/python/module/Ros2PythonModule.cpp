@@ -5,7 +5,7 @@
 
 #include <ros2/python/Ros2Python.h>
 #include <ros2/python/module/Ros2PythonModule.h>
-#include <ros2/python/module/commands.h>
+#include <ros2/python/module/PyLibModule.h>
 #include <ros2/flow/helper/FileRepository.h>
 
 //#define OLD_ATTTRO
@@ -91,33 +91,12 @@ PyTypeObject * getPyRos2ObjectType(PyWrapper::SPtr wrapper) {
     return (PyTypeObject *) PyType_FromSpec(&spec);
 }
 
-static PyMethodDef libros2_pylibMethods[] = {
-    {"root",  ros2_root, METH_NOARGS, "Get the root context."},
-    {"load_plugin",  ros2_load_plugin, METH_VARARGS, "Load a plugin."},
-    {"load_gl",  ros2_load_gl, METH_VARARGS, "Activate/Desactivate gl loading."},
-    {"load_qt",  ros2_load_qt, METH_VARARGS, "Activate/Desactivate qt loading."},
-    {"list_plugins",  ros2_list_plugins, METH_VARARGS, "List plugins."},
-    {"start",  ros2_start, METH_VARARGS, "Start scheduler."},
-    {NULL, NULL, 0, NULL}        /* Sentinel */
-};
 
-static struct PyModuleDef libros2_pylibModule = {
-    PyModuleDef_HEAD_INIT,
-    "libros2_pylib",   /* name of module */
-    NULL, /* module documentation, may be NULL */
-    -1,       /* size of per-interpreter state of the module,
-                 or -1 if the module keeps state in global variables. */
-    libros2_pylibMethods,
-    NULL,
-    NULL,
-    NULL,
-    NULL
-};
 
 PyMODINIT_FUNC PyInit_libros2_pylib(void) {
     if (PyType_Ready(&PyRos2ObjectType) < 0) return NULL;
 
-    PyObject* m_ros2Object = PyModule_Create(&libros2_pylibModule);
+    PyObject* m_ros2Object = PyModule_Create(PyLibModule::getModule());
     if (m_ros2Object == NULL) return NULL;
 
     PyModule_AddObject(m_ros2Object, "Ros2Object", (PyObject *)&PyRos2ObjectType);
