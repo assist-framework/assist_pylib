@@ -23,13 +23,32 @@ public:
     template<class T>
     static inline bool getPy(T & val, PyObject * obj) { return false; }
 
+    //simple type
     template<class T>
-    static inline PyObject * makePy(T * obj) {
-//        std::cout << "GENERIC WRAPPER " << flow::helper::NameDecoder::decodeFullName(typeid(T)) << std::endl;
-        PyWrapper::SPtr wrapper(new TPyWrapper<T>(obj));
+    static inline PyObject * makePy(const T & obj);
+
+    //ptr type
+    template<class T>
+    static inline PyObject * makePyPtr(T * obj) {
+        PyWrapper::SPtr wrapper(new TPyWrapperPtr<T>(obj));
         return Ros2PythonModule::createPyObject(wrapper);
     }
 
+    //copy data to python object (delete if python delete the object)
+    template<class T>
+    static inline PyObject * makePyCpy(const T & obj) {
+        PyWrapper::SPtr wrapper(new TPyWrapperCpy<T>(obj));
+        return Ros2PythonModule::createPyObject(wrapper);
+    }
+
+
+    //copy data to python object (delete if python delete the object)
+    template<class T, typename... Args>
+    static inline PyObject * makePyNew(Args&&... args) {
+        T * obj = new T(args...);
+        PyWrapper::SPtr wrapper(new TPyWrapperNew<T>(obj));
+        return Ros2PythonModule::createPyObject(wrapper);
+    }
 };
 
 template<>
@@ -51,6 +70,15 @@ template<>
 inline NPY_TYPES Ros2PythonType::getNpyType<unsigned int>() { return NPY_UINT; }
 
 template<>
+inline char Ros2PythonType::getNpyChar<float>() { return 'f'; }
+
+template<>
+inline char Ros2PythonType::getNpyChar<double>() { return 'd'; }
+
+template<>
+inline char Ros2PythonType::getNpyChar<char>() { return 'c'; }
+
+template<>
 inline char Ros2PythonType::getNpyChar<int>() { return 'i'; }
 
 template<>
@@ -60,52 +88,55 @@ template<>
 inline char Ros2PythonType::getNpyChar<unsigned>() { return 'U'; }
 
 template<>
-inline char Ros2PythonType::getNpyChar<double>() { return 'd'; }
-
-template<>
 inline char Ros2PythonType::getNpyChar<unsigned long long>() { return 'K'; }
-
-template<>
-inline char Ros2PythonType::getNpyChar<float>() { return 'f'; }
 
 template<>
 inline char Ros2PythonType::getNpyChar<std::string>() { return 's'; }
 
 template<>
-inline PyObject * Ros2PythonType::makePy<int>(int * v) {
-    return Py_BuildValue("i",*v);
+inline PyObject * Ros2PythonType::makePy<int>(const int & v) {
+    return Py_BuildValue("i",v);
 }
 
 template<>
-inline PyObject * Ros2PythonType::makePy<bool>(bool * v) {
-    if (*v) return Py_True;
+inline PyObject * Ros2PythonType::makePy<bool>(const bool & v) {
+    if (v) return Py_True;
     else return Py_False;
 }
 
+
+
 template<>
-inline PyObject * Ros2PythonType::makePy<unsigned>(unsigned * v) {
-    return Py_BuildValue("I",*v);
+inline PyObject * Ros2PythonType::makePy<unsigned>(const unsigned & v) {
+    return Py_BuildValue("I",v);
 }
 
 template<>
-inline PyObject * Ros2PythonType::makePy<double>(double * v) {
-    return Py_BuildValue("d",*v);
+inline PyObject * Ros2PythonType::makePy<double>(const double & v) {
+    return Py_BuildValue("d",v);
 }
 
 template<>
-inline PyObject * Ros2PythonType::makePy<unsigned long long>(unsigned long long * v) {
-    return Py_BuildValue("K",*v);
+inline PyObject * Ros2PythonType::makePy<unsigned long long>(const unsigned long long & v) {
+    return Py_BuildValue("K",v);
 }
 
 template<>
-inline PyObject * Ros2PythonType::makePy<float>(float * v) {
-    return Py_BuildValue("f",*v);
+inline PyObject * Ros2PythonType::makePy<float>(const float & v) {
+    return Py_BuildValue("f",v);
 }
 
 template<>
-inline PyObject * Ros2PythonType::makePy<std::string>(std::string * v) {
-    return Py_BuildValue("s",v->c_str());
+inline PyObject * Ros2PythonType::makePy<std::string>(const std::string & v) {
+    return Py_BuildValue("s",v.c_str());
 }
+
+
+template<>
+inline bool Ros2PythonType::getPy<unsigned>(unsigned & val, PyObject * args) {
+    return PyArg_Parse(args, "I", &val);
+}
+
 
 template<>
 inline bool Ros2PythonType::getPy<int>(int & val, PyObject * args) {
@@ -195,7 +226,7 @@ public:
     void * data() override { return m_pointer->getData(); }
 
 private:
-    typename TPyWrapper<T>::SPtr m_pointer;
+    typename TPyWrapperPtr<T>::SPtr m_pointer;
 };
 
 template<class T>
@@ -239,6 +270,11 @@ inline PyArgument::UPtr ArgumentCreator<int>::create(PyObject * obj) {
 template<>
 inline PyArgument::UPtr ArgumentCreator<std::string>::create(PyObject * obj) {
     return PyArgument::UPtr(new SimpleArgument<std::string>(obj));
+}
+
+template<>
+inline PyArgument::UPtr ArgumentCreator<bool>::create(PyObject * obj) {
+    return PyArgument::UPtr(new SimpleArgument<bool>(obj));
 }
 
 

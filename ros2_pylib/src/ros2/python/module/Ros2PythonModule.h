@@ -110,10 +110,10 @@ public:
 
     typedef std::shared_ptr<TPyWrapper<T> > SPtr;
 
-    TPyWrapper(T * o)
-    : m_object(o) {
+protected:
+    void setUpCommand(const std::type_info & p) {
         MapCommand::Map map;
-        Ros2PythonModule::getCommands(typeid(*m_object),map);
+        Ros2PythonModule::getCommands(p,map);
 
         m_nbmethods = map.size();
         m_methods = (PyMethodDef*) malloc(sizeof(PyMethodDef)*(m_nbmethods+1));
@@ -131,11 +131,63 @@ public:
         m_methods[id].ml_flags = 0;
         m_methods[id].ml_doc = NULL;
 
-        m_type_name = strdup(ros2::flow::helper::NameDecoder::decodeClassName(typeid(*m_object)).c_str());
+        m_type_name = strdup(ros2::flow::helper::NameDecoder::decodeFullName(p).c_str());
+    }
+};
+
+
+template<class T>
+class TPyWrapperPtr : public TPyWrapper<T> {
+public:
+
+    TPyWrapperPtr(T * o)
+    : m_object(o) {
+        this->setUpCommand(typeid(*o));
     }
 
     void * getData() {
         return (void*) m_object;
+    }
+
+private:
+    T * m_object;
+
+};
+
+template<class T>
+class TPyWrapperCpy : public TPyWrapper<T> {
+public:
+
+    TPyWrapperCpy(const T & o) {
+        m_object = o; // need operator copy
+
+        this->setUpCommand(typeid(T));
+    }
+
+    void * getData() {
+        return (void*) &m_object;
+    }
+
+private:
+    T m_object;
+};
+
+
+template<class T,typename... Args>
+class TPyWrapperNew : public TPyWrapper<T> {
+public:
+
+    TPyWrapperNew(T * obj)
+    : m_object(obj) {
+        this->setUpCommand(typeid(T));
+    }
+
+    virtual ~TPyWrapperNew() {
+        delete m_object;
+    }
+
+    void * getData() {
+        return (void*) &m_object;
     }
 
 private:

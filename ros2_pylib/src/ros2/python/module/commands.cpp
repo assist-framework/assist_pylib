@@ -10,7 +10,7 @@ PyObject * ros2_root(PyObject */*self*/, PyObject */*args*/) {
     ros2::flow::Context * root = ros2::flow::Context::getRootContext();
     if (root == NULL) return Ros2Python::returnError("Error the context is not initialized");
 
-    return Ros2Python::makePy(root);
+    return Ros2Python::makePyPtr(root);
 }
 
 PyObject * ros2_load_plugin(PyObject */*self*/, PyObject * args) {

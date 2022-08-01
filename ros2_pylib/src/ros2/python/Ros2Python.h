@@ -155,15 +155,26 @@ public:
 //        return Ros2PythonModule::createPyObject(wrapper);
 //    }
 
-//    template<typename T, typename... Args >
-//    static PyObject* createNewPyObject(Args&&... args) {
-//        PyWrapper::SPtr wrapper(new TPyWrapper<T*>(new T(args...)));
-//        return Ros2PythonModule::createPyObject(wrapper);
-//    }
+
 
     template<class T>
-    static inline PyObject * makePy(const T * obj) {
-        return Ros2PythonType::makePy<T>((T*) obj);
+    static inline PyObject * makePy(const T & obj) {
+        return Ros2PythonType::makePy<T>(obj);
+    }
+
+    template<class T>
+    static inline PyObject * makePyPtr(const T * obj) {
+        return Ros2PythonType::makePyPtr<T>((T*) obj);
+    }
+
+    template<class T>
+    static inline PyObject * makePyCpy(const T & obj) {
+        return Ros2PythonType::makePyCpy<T>(obj);
+    }
+
+    template<typename T, typename... Args >
+    static inline PyObject* makePyNew(Args&&... args) {
+        return Ros2PythonType::makePyNew<T>(args...);
     }
 
     class RegisterCommand {
