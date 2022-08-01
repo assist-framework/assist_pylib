@@ -95,7 +95,7 @@ public:
     }
 
     template<class T>
-    static inline typename ParsedArguments<T>::SPtr getFromKwd(std::string kw,PyObject * kwds) {
+    static inline bool getFromKwd(T& val, std::string kw,PyObject * kwds) {
         if (kwds != NULL && Py_SIZE(kwds)>0) {
             PyObject *PyKey, *PyValue;
             Py_ssize_t PyPos = 0;
@@ -103,12 +103,12 @@ public:
                 PyObject * key_bytes = PyUnicode_AsEncodedString(PyKey, "UTF-8", "strict");
                 std::string key (PyBytes_AS_STRING(key_bytes));
                 if (key == kw) {
-                    return PyArgument::create<T>(PyValue);
+                    return Ros2PythonType::getPy<T>(val, PyValue);
                 }
             }
         }
 
-        return PyArgument::create<T>(NULL);
+        return false;
     }
 
     template<class ... VArgs>
@@ -138,13 +138,11 @@ public:
             return res;
         }
 
-        PyArgument::UPtr * arguments = res->getArguments();
-
         unsigned i=0;
         ([&] {// Lambda loop over arguments
-            const std::type_info & p = typeid(VArgs);
+//            const std::type_info & p = typeid(VArgs);
             PyObject * arg_i = objects[i];
-            arguments[i] = std::move(PyArgument::create<VArgs>(arg_i));
+            res->template createArgument<VArgs>(i, arg_i);
             i++;
         } (), ...);
 
@@ -164,8 +162,8 @@ public:
 //    }
 
     template<class T>
-    static inline PyObject * makePy(T * obj) {
-        return _makePy<T>(obj);
+    static inline PyObject * makePy(const T * obj) {
+        return Ros2PythonType::makePy<T>((T*) obj);
     }
 
     class RegisterCommand {

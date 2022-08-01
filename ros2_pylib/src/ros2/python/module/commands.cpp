@@ -15,7 +15,7 @@ PyObject * ros2_root(PyObject */*self*/, PyObject */*args*/) {
 
 PyObject * ros2_load_plugin(PyObject */*self*/, PyObject * args) {
     auto pargs = Ros2Python::parseArguments<std::string>(args);
-    if (! pargs->isValid()) return pargs->error();
+    if (! pargs->isValid()) return Ros2Python::returnError(pargs->error());
 
     std::string filename = *pargs->get<0>();
 
@@ -25,7 +25,7 @@ PyObject * ros2_load_plugin(PyObject */*self*/, PyObject * args) {
 
 PyObject * ros2_load_gl(PyObject */*self*/, PyObject * args) {
     auto pargs = Ros2Python::parseArguments<bool>(args);
-    if (! pargs->isValid()) return pargs->error();
+    if (! pargs->isValid()) return Ros2Python::returnError(pargs->error());
 
     bool val = *pargs->get<0>();
 
