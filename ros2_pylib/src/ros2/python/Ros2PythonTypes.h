@@ -5,468 +5,375 @@
 #include <Python.h>
 #include <numpy/arrayobject.h>
 #include <iostream>
-#include <ros2/flow/type/Vec.h>
-#include <ros2/flow/helper/NameDecoder.h>
-#include <ros2/flow/type/RigidTypes.h>
+#include <vector>
+#include <ros2/python/module/Ros2PythonModule.h>
 
 namespace ros2::python {
 
-//Default type handler for 1D ements
-template<class TYPE>
-class DefaultNumPyTypes {
+
+class Ros2PythonType {
 public:
 
+    template<class T>
     static inline NPY_TYPES getNpyType() { return NPY_VOID; }
 
-    static inline unsigned getNpySize() { return 1; }
+    template<class T>
+    static inline char getNpyChar() { return 0; }
 
-    template<class VecType>
-    static inline bool vecFromNumPy(VecType & res,PyArrayObject * array) {
-        void * data = PyArray_DATA(array);
-        NPY_TYPES type = (NPY_TYPES) PyArray_TYPE(array);
+    template<class T>
+    static inline bool getPy(T & val, PyObject * obj) { return false; }
 
-//        int size = 1;
-//        npy_intp dim = PyArray_NDIM(array);
-//        for (unsigned i=0;i<dim;i++) size*=PyArray_DIM(array, i);
+    //simple type
+    template<class T>
+    static inline PyObject * makePy(const T & obj);
 
-        unsigned totalSize = PyArray_SIZE(array);
-        res.resize(totalSize);
-
-        if (type == NPY_BOOL) fromNumPy_vec(res,(bool *) data);
-        else if (type == NPY_INT) fromNumPy_vec(res,(int *) data);
-        else if (type == NPY_UINT) fromNumPy_vec(res,(unsigned int *) data);
-        else if (type == NPY_FLOAT) fromNumPy_vec(res,(float *) data);
-        else if (type == NPY_DOUBLE) fromNumPy_vec(res,(double *) data);
-        else {
-            std::cerr << "Type " << type << " not handeled in fromNumPy function" << std::endl;
-            return false;
-        }
-
-        return true;
+    //ptr type
+    template<class T>
+    static inline PyObject * makePyPtr(T * obj) {
+        PyWrapper::SPtr wrapper(new TPyWrapperPtr<T>(obj));
+        return Ros2PythonModule::createPyObject(wrapper);
     }
 
-    template<class MatType>
-    static inline bool matFromNumPy(MatType & res,PyArrayObject * array) {
-        void * data = PyArray_DATA(array);
-        NPY_TYPES type = (NPY_TYPES) PyArray_TYPE(array);
-
-        npy_intp dim = PyArray_NDIM(array);
-        if (dim != 2) {
-            std::cerr << "Type " << type << " not handeled in fromNumPy function" << std::endl;
-            return false;
-        }
-
-        unsigned sizeY = PyArray_DIM(array, 0);
-        unsigned sizeX = PyArray_DIM(array, 1);
-
-        res.resize(sizeY,sizeX);
-
-        if (type == NPY_BOOL) fromNumPy_mat(res,(bool *) data);
-        else if (type == NPY_INT) fromNumPy_mat(res,(int *) data);
-        else if (type == NPY_UINT) fromNumPy_mat(res,(unsigned int *) data);
-        else if (type == NPY_FLOAT) fromNumPy_mat(res,(float *) data);
-        else if (type == NPY_DOUBLE) fromNumPy_mat(res,(double *) data);
-        else {
-            std::cerr << "Type " << type << " not handeled in fromNumPy function" << std::endl;
-            return false;
-        }
-
-        return true;
+    //copy data to python object (delete if python delete the object)
+    template<class T>
+    static inline PyObject * makePyCpy(const T & obj) {
+        PyWrapper::SPtr wrapper(new TPyWrapperCpy<T>(obj));
+        return Ros2PythonModule::createPyObject(wrapper);
     }
 
-    template<class VecType>
-    static PyObject * vecToNumPy_Cpy(VecType & res) {
-        const int ND{ 1 };
-        npy_intp npysize = res.size();
-        PyObject * obj = PyArray_SimpleNew(ND,&npysize,getNpyType());
-        TYPE * data = (TYPE*) PyArray_DATA((PyArrayObject*) obj);
 
-        unsigned i=0;
-        for (unsigned r=0;r<res.size();r++) {
-            data[i++] = res[r];
-        }
-
-        return obj;
-    }
-
-    static PyObject * vecToNumPy_Cpy(int size, void * data_ptr) {
-        const int ND{ 1 };
-        npy_intp npysize = size;
-        PyObject * obj = PyArray_SimpleNew(ND,&npysize,getNpyType());
-        void * data = PyArray_DATA((PyArrayObject*) obj);
-        memcpy(data,data_ptr,size*sizeof(TYPE));
-        return obj;
-    }
-
-    static PyObject * vecToNumPy_Raw(int size, void * data_ptr) {
-        const int ND{ 1 };
-        npy_intp npysize = size;
-        PyObject * res = PyArray_SimpleNewFromData(ND,&npysize,getNpyType(),data_ptr);
-        return res;
-    }
-
-    template<class MatType>
-    static PyObject * matToNumPy_Cpy(MatType & res) {
-        const int ND{ 2 };
-        npy_intp npysize[2] = { (npy_intp) res.rowSize(), (npy_intp) res.colSize()};
-        PyObject * obj = PyArray_SimpleNew(ND,npysize,getNpyType());
-        TYPE * data = (TYPE*) PyArray_DATA((PyArrayObject*) obj);
-
-        for (unsigned j=0;j<res.colSize();j++) {
-            for (unsigned i=0;i<res.rowSize();i++) {
-                data[i*res.colSize() + j] = res[i][j];
-            }
-        }
-
-        return obj;
-    }
-
-private:
-    template<class VecType, class T>
-    static inline void fromNumPy_vec(VecType & res,T * data) {
-        for (unsigned i=0;i<res.size();i++) res[i] = data[i];
-    }
-
-    template<class MatType, class T>
-    static inline void fromNumPy_mat(MatType & res,T * data) {
-        for (unsigned j=0;j<res.rowSize();j++) {
-            for (unsigned i=0;i<res.colSize();i++) {
-                res[j][i] = data[i*res.rowSize()+j];
-            }
-        }
+    //copy data to python object (delete if python delete the object)
+    template<class T, typename... Args>
+    static inline PyObject * makePyNew(Args&&... args) {
+        T * obj = new T(args...);
+        PyWrapper::SPtr wrapper(new TPyWrapperNew<T>(obj));
+        return Ros2PythonModule::createPyObject(wrapper);
     }
 };
 
 template<>
-inline NPY_TYPES DefaultNumPyTypes<float>::getNpyType() { return NPY_FLOAT; }
+inline NPY_TYPES Ros2PythonType::getNpyType<float>() { return NPY_FLOAT; }
 
 template<>
-inline NPY_TYPES DefaultNumPyTypes<double>::getNpyType() { return NPY_DOUBLE; }
+inline NPY_TYPES Ros2PythonType::getNpyType<double>() { return NPY_DOUBLE; }
 
 template<>
-inline NPY_TYPES DefaultNumPyTypes<int>::getNpyType() { return NPY_INT; }
+inline NPY_TYPES Ros2PythonType::getNpyType<int>() { return NPY_INT; }
 
 template<>
-inline NPY_TYPES DefaultNumPyTypes<char>::getNpyType() { return (NPY_TYPES)26; /*NPY_CHAR;*/ }
+inline NPY_TYPES Ros2PythonType::getNpyType<char>() { return (NPY_TYPES)26; /*NPY_CHAR;*/ }
 
 template<>
-inline NPY_TYPES DefaultNumPyTypes<unsigned char>::getNpyType() { return NPY_UBYTE; }
+inline NPY_TYPES Ros2PythonType::getNpyType<unsigned char>() { return NPY_UBYTE; }
 
 template<>
-inline NPY_TYPES DefaultNumPyTypes<unsigned int>::getNpyType() { return NPY_UINT; }
-
-
-//Specific type handler for Vec3 elements
-template<NPY_TYPES NTYPE, typename TYPE, unsigned SIZE>
-class NumPyTypesVec {
-public:
-
-    static inline NPY_TYPES getNpyType() { return NTYPE; }
-
-    static inline unsigned getNpySize() { return SIZE; }
-
-    template<class VecType>
-    static inline bool vecFromNumPy(VecType & res,PyArrayObject * array) {
-//        res.resize(PyArray_DIM(array, 0));
-
-//        npy_intp dim = PyArray_NDIM(array);
-        unsigned totalSize = PyArray_SIZE(array);
-        res.resize((totalSize + SIZE - 1) / SIZE);
-
-        void * data = PyArray_DATA(array);
-        NPY_TYPES type = (NPY_TYPES) PyArray_TYPE(array);
-
-        if (type == NPY_BOOL) fromNumPy_vec(res,(bool *) data);
-        else if (type == NPY_INT) fromNumPy_vec(res,(int *) data);
-        else if (type == NPY_UINT) fromNumPy_vec(res,(unsigned int *) data);
-        else if (type == NPY_FLOAT) fromNumPy_vec(res,(float *) data);
-        else if (type == NPY_DOUBLE) fromNumPy_vec(res,(double *) data);
-        else {
-            std::cerr << "Type " << type << " not handeled in fromNumPy function" << std::endl;
-            return false;
-        }
-
-        return true;
-    }
-
-    template<class VecType>
-    static PyObject * vecToNumPy_Cpy(VecType & res) {
-        const int ND{ 2 };
-        npy_intp npysize[2] = {res.size(),SIZE};
-        PyObject * obj = PyArray_SimpleNew(ND,npysize,getNpyType());
-        TYPE * data = (TYPE*) PyArray_DATA((PyArrayObject*) obj);
-
-        unsigned i=0;
-        for (unsigned r=0;r<res.size();r++) {
-            for (unsigned c=0;c<SIZE;c++) {
-                data[i++] = res[r][c];
-            }
-        }
-
-        return obj;
-    }
-
-    static PyObject * vecToNumPy_Cpy(int size, void * data_ptr) {
-        const int ND{ 2 };
-        npy_intp npysize[2] = {size,SIZE};
-        PyObject * obj = PyArray_SimpleNew(ND,npysize,getNpyType());
-        void * data = PyArray_DATA((PyArrayObject*) obj);
-        memcpy(data,data_ptr,size*SIZE*sizeof(TYPE));
-        return obj;
-    }
-
-    static PyObject * vecToNumPy_Raw(int size, void * data_ptr) {
-        const int ND{ 2 };
-        npy_intp npysize[2] = {size,SIZE};
-        return PyArray_SimpleNewFromData(ND,npysize,getNpyType(),data_ptr);
-    }
-
-private:
-    template<class VecType, class T>
-    static inline void fromNumPy_vec(VecType & res, T * data) {
-        unsigned i=0;
-        for (unsigned r=0;r<res.size();r++) {
-            for (unsigned c=0;c<SIZE;c++) {
-                res[r][c] = data[i++];
-            }
-        }
-    }
-};
-
-
-//Vector specialization
-template<class T>
-class NumpyVecHandler : public DefaultNumPyTypes<T> {};
-
-template<> class NumpyVecHandler<Vector3> : public NumPyTypesVec<NPY_DOUBLE,double,3> {};
-
-template<> class NumpyVecHandler<Vec3f> : public NumPyTypesVec<NPY_FLOAT,float,3> {};
-
-template<> class NumpyVecHandler<Vec3i> : public NumPyTypesVec<NPY_INT,int,3> {};
-
-template<> class NumpyVecHandler<Vec3u> : public NumPyTypesVec<NPY_UINT,unsigned,3> {};
-
-template<> class NumpyVecHandler<Vec6d> : public NumPyTypesVec<NPY_DOUBLE,double,6> {};
-
-template<> class NumpyVecHandler<Vec6f> : public NumPyTypesVec<NPY_FLOAT,float,6> {};
-
-template<> class NumpyVecHandler<Rigid3dTypes> : public NumPyTypesVec<NPY_DOUBLE,double,7> {};
-
-template<> class NumpyVecHandler<Rigid3fTypes> : public NumPyTypesVec<NPY_DOUBLE,float,7> {};
-
-//template<> class NumpyVecHandler<core::topology::BaseMeshTopology::Edge> : public NumPyTypesVec<NPY_UINT,core::topology::BaseMeshTopology::Index,2> {};
-
-//template<> class NumpyVecHandler<core::topology::BaseMeshTopology::Triangle> : public NumPyTypesVec<NPY_UINT,core::topology::BaseMeshTopology::Index,3> {};
-
-
-class SofaPythonTypes {
-public:
-
-    template<class T, class VecType>
-    static inline bool vecFromNumPy(VecType & res,PyArrayObject * array) {
-        return NumpyVecHandler<T>::vecFromNumPy(res,array);
-    }
-
-    template<class T, class MatType>
-    static inline bool matFromNumPy(MatType & res,PyArrayObject * array) {
-        return NumpyVecHandler<T>::matFromNumPy(res,array);
-    }
-
-    template<class T, class VecType>
-    static PyObject * vecToNumPy_Cpy(VecType & res) {
-        return NumpyVecHandler<T>::vecToNumPy_Cpy(res);
-    }
-
-    template<class T>
-    static PyObject * vecToNumPy_Cpy(int size,const T * data_ptr) {
-        return NumpyVecHandler<T>::vecToNumPy_Cpy(size,(void*) data_ptr);
-    }
-
-    template<class T>
-    static PyObject * vecToNumPy_Raw(int size,const T * data_ptr) {
-        return NumpyVecHandler<T>::vecToNumPy_Raw(size,(void*) data_ptr);
-    }
-
-    template<class T, class MatType>
-    static PyObject * matToNumPy_Cpy(MatType & res) {
-        return NumpyVecHandler<T>::matToNumPy_Cpy(res);
-    }
-
-
-    template<class T>
-    static PyObject * makePy(T /*v*/) {
-        std::cerr << "Error type " << ros2::flow::helper::NameDecoder::decodeClassName(typeid(T)) << " cannot be created in python" << std::endl;
-        Py_RETURN_NONE;
-    }
-
-    template<class T>
-    static bool getPy(T & /*val*/, PyObject * /*args*/) {
-        std::cerr << "Error type " << ros2::flow::helper::NameDecoder::decodeClassName(typeid(T)) << " cannot be read in python" << std::endl;
-        return false;
-    }
-
-};
+inline NPY_TYPES Ros2PythonType::getNpyType<unsigned int>() { return NPY_UINT; }
 
 template<>
-inline PyObject * SofaPythonTypes::makePy<int>(int v) {
+inline char Ros2PythonType::getNpyChar<float>() { return 'f'; }
+
+template<>
+inline char Ros2PythonType::getNpyChar<double>() { return 'd'; }
+
+template<>
+inline char Ros2PythonType::getNpyChar<char>() { return 'c'; }
+
+template<>
+inline char Ros2PythonType::getNpyChar<int>() { return 'i'; }
+
+template<>
+inline char Ros2PythonType::getNpyChar<bool>() { return 'p'; }
+
+template<>
+inline char Ros2PythonType::getNpyChar<unsigned>() { return 'U'; }
+
+template<>
+inline char Ros2PythonType::getNpyChar<unsigned long long>() { return 'K'; }
+
+template<>
+inline char Ros2PythonType::getNpyChar<std::string>() { return 's'; }
+
+template<>
+inline PyObject * Ros2PythonType::makePy<int>(const int & v) {
     return Py_BuildValue("i",v);
 }
 
 template<>
-inline PyObject * SofaPythonTypes::makePy<bool>(bool v) {
+inline PyObject * Ros2PythonType::makePy<bool>(const bool & v) {
     if (v) return Py_True;
     else return Py_False;
 }
 
+
+
 template<>
-inline PyObject * SofaPythonTypes::makePy<unsigned>(unsigned v) {
+inline PyObject * Ros2PythonType::makePy<unsigned>(const unsigned & v) {
     return Py_BuildValue("I",v);
 }
 
 template<>
-inline PyObject * SofaPythonTypes::makePy<double>(double v) {
+inline PyObject * Ros2PythonType::makePy<double>(const double & v) {
     return Py_BuildValue("d",v);
 }
 
 template<>
-inline PyObject * SofaPythonTypes::makePy<unsigned long long>(unsigned long long v) {
+inline PyObject * Ros2PythonType::makePy<unsigned long long>(const unsigned long long & v) {
     return Py_BuildValue("K",v);
 }
 
 template<>
-inline PyObject * SofaPythonTypes::makePy<float>(float v) {
+inline PyObject * Ros2PythonType::makePy<float>(const float & v) {
     return Py_BuildValue("f",v);
 }
 
 template<>
-inline PyObject * SofaPythonTypes::makePy<std::string>(std::string v) {
+inline PyObject * Ros2PythonType::makePy<std::string>(const std::string & v) {
     return Py_BuildValue("s",v.c_str());
 }
 
-template<>
-inline PyObject * SofaPythonTypes::makePy<Vec3d>(Vec3d v) {
-    return Py_BuildValue("ddd",v[0],v[1],v[2]);
-}
-
-//template<>
-//inline PyObject * SofaPythonTypes::makePy<sofa::type::RGBAColor>(sofa::type::RGBAColor v) {
-//    return Py_BuildValue("ffff",v[0],v[1],v[2],v[3]);
-//}
 
 template<>
-inline PyObject * SofaPythonTypes::makePy<Vec6d>(Vec6d v) {
-    return Py_BuildValue("dddddd",v[0],v[1],v[2],v[3],v[4],v[5]);
-}
-
-template<>
-inline PyObject * SofaPythonTypes::makePy<Vec6f>(Vec6f v) {
-    return Py_BuildValue("ffffff",v[0],v[1],v[2],v[3],v[4],v[5]);
-}
-
-template<>
-inline PyObject * SofaPythonTypes::makePy<Rigid3dTypes>(Rigid3dTypes v) {
-    return Py_BuildValue("ddddddd",v.getCenter()[0],v.getCenter()[1],v.getCenter()[2],v.getOrientation()[0],v.getOrientation()[1],v.getOrientation()[2],v.getOrientation()[3]);
-}
-
-template<>
-inline PyObject * SofaPythonTypes::makePy<Rigid3fTypes>(Rigid3fTypes v) {
-    return Py_BuildValue("fffffff",v.getCenter()[0],v.getCenter()[1],v.getCenter()[2],v.getOrientation()[0],v.getOrientation()[1],v.getOrientation()[2],v.getOrientation()[3]);
+inline bool Ros2PythonType::getPy<unsigned>(unsigned & val, PyObject * args) {
+    return PyArg_Parse(args, "I", &val);
 }
 
 
-
 template<>
-inline bool SofaPythonTypes::getPy<PyObject*>(PyObject* & val, PyObject * args) {
-    val=args;
-    return true;
+inline bool Ros2PythonType::getPy<int>(int & val, PyObject * args) {
+    return PyArg_Parse(args, "i", &val);
 }
 
 template<>
-inline bool SofaPythonTypes::getPy<int>(int & val, PyObject * args) {
-    int tmp;
-    if (! PyArg_Parse(args, "i", &tmp)) return false;
-    val=tmp;
-    return true;
+inline bool Ros2PythonType::getPy<bool>(bool & val, PyObject * args) {
+    return PyArg_Parse(args, "p", &val);
 }
 
 template<>
-inline bool SofaPythonTypes::getPy<bool>(bool & val, PyObject * args) {
-    int tmp;
-    if (! PyArg_Parse(args, "p", &tmp)) return false;
-    val=tmp;
-    return true;
+inline bool Ros2PythonType::getPy<double>(double & val, PyObject * args) {
+    return PyArg_Parse(args, "d", &val);
 }
 
 template<>
-inline bool SofaPythonTypes::getPy<double>(double & val, PyObject * args) {
-    double tmp;
-    if (! PyArg_Parse(args, "d", &tmp)) return false;
-    val=tmp;
-    return true;
+inline bool Ros2PythonType::getPy<float>(float & val, PyObject * args) {
+    return PyArg_Parse(args, "f", &val);
 }
 
 template<>
-inline bool SofaPythonTypes::getPy<float>(float & val, PyObject * args) {
-    float tmp;
-    if (! PyArg_Parse(args, "f", &tmp)) return false;
-    val=tmp;
-    return true;
-}
-
-template<>
-inline bool SofaPythonTypes::getPy<Vec3d>(Vec3d & val, PyObject * args) {
-    double tmp[3];
-    if (! PyArg_ParseTuple(args, "ddd", &tmp[0],&tmp[1],&tmp[2])) return false;
-    val=Vec3d(tmp[0],tmp[1],tmp[2]);
-    return true;
-}
-
-//template<>
-//inline bool SofaPythonTypes::getPy<sofa::type::RGBAColor>(sofa::type::RGBAColor & val, PyObject * args) {
-//    float tmp[4];
-//    if (! PyArg_ParseTuple(args, "ffff", &tmp[0],&tmp[1],&tmp[2],&tmp[3])) return false;
-//    val=sofa::type::RGBAColor(tmp[0],tmp[1],tmp[2],tmp[3]);
-//    return true;
-//}
-
-template<>
-inline bool SofaPythonTypes::getPy<Vec6d>(Vec6d & val, PyObject * args) {
-    double tmp[6];
-    if (! PyArg_ParseTuple(args, "dddddd", &tmp[0],&tmp[1],&tmp[2], &tmp[3],&tmp[4],&tmp[5])) return false;
-    val=Vec6d(tmp[0],tmp[1],tmp[2],tmp[3],tmp[4],tmp[5]);
-    return true;
-}
-
-template<>
-inline bool SofaPythonTypes::getPy<Vec6f>(Vec6f & val, PyObject * args) {
-    float tmp[6];
-    if (! PyArg_ParseTuple(args, "ffffff", &tmp[0],&tmp[1],&tmp[2], &tmp[3],&tmp[4],&tmp[5])) return false;
-    val=Vec6f(tmp[0],tmp[1],tmp[2],tmp[3],tmp[4],tmp[5]);
-    return true;
-}
-
-template<>
-inline bool SofaPythonTypes::getPy<Rigid3dTypes>(Rigid3dTypes & val, PyObject * args) {
-    double tmp[7];
-    if (! PyArg_ParseTuple(args, "ddddddd", &tmp[0],&tmp[1],&tmp[2],&tmp[3],&tmp[4],&tmp[5],&tmp[6])) return false;
-    val=Rigid3dTypes(Vec3d(tmp[0],tmp[1],tmp[2]),Quat(tmp[3],tmp[4],tmp[5],tmp[6]));
-    return true;
-}
-
-template<>
-inline bool SofaPythonTypes::getPy<Rigid3fTypes>(Rigid3fTypes & val, PyObject * args) {
-    float tmp[7];
-    if (! PyArg_ParseTuple(args, "fffffff", &tmp[0],&tmp[1],&tmp[2],&tmp[3],&tmp[4],&tmp[5],&tmp[6])) return false;
-    val=Rigid3fTypes(Vec3d(tmp[0],tmp[1],tmp[2]),Quat(tmp[3],tmp[4],tmp[5],tmp[6]));
-    return true;
-}
-
-template<>
-inline bool SofaPythonTypes::getPy<std::string>(std::string & val, PyObject * args) {
+inline bool Ros2PythonType::getPy<std::string>(std::string & val, PyObject * args) {
     char * tmp;
     if(!PyArg_Parse(args, "s", &tmp)) return false;
     val = std::string(tmp);
     return true;
 }
+
+template<>
+inline bool Ros2PythonType::getPy<PyArrayObject*>(PyArrayObject* & val, PyObject * args) {
+    return PyArg_Parse(args, "O!", &PyArray_Type, &val);
+}
+
+
+
+
+
+
+
+
+
+class PyArgument {
+public:
+    typedef std::unique_ptr<PyArgument> UPtr;
+
+    PyArgument() : is_valid(true) {}
+
+    virtual void * data() = 0;
+
+    bool isValid() { return is_valid; }
+
+    std::string & error() { return m_error; }
+
+protected:
+    std::string m_error;
+    bool is_valid;
+
+    void setError(const std::string & e) {
+        is_valid = false;
+        m_error = e;
+    }
+};
+
+template<class T>
+class WrapperArgument : public PyArgument {
+public:
+
+    WrapperArgument(PyObject * obj)
+    : m_pointer(NULL) {
+        PyWrapper::SPtr wrapper = Ros2PythonModule::reinterpret_base(obj);
+        if (wrapper==NULL) {
+            std::stringstream str_err;
+            str_err << flow::helper::NameDecoder::decodeFullName(typeid(T)) <<
+                       " is required but " << std::string(Py_TYPE(obj)->tp_name) << " is provided ";
+            setError(str_err.str());
+            return;
+        }
+
+        m_pointer = std::dynamic_pointer_cast<TPyWrapper<T>>(wrapper);
+
+        if (m_pointer==NULL) {
+            std::stringstream str_err;
+            str_err << flow::helper::NameDecoder::decodeFullName(typeid(T)) <<
+                       " is required but " << wrapper->getTypeName() << " is provided ";
+            setError(str_err.str());
+        }
+    }
+
+    void * data() override { return m_pointer->getData(); }
+
+private:
+    typename TPyWrapperPtr<T>::SPtr m_pointer;
+};
+
+template<class T>
+class SimpleArgument : public PyArgument {
+public:
+
+    SimpleArgument(PyObject * obj) {
+        if (! Ros2PythonType::getPy<T>(m_data,obj)) {
+            std::stringstream str_err;
+            str_err << flow::helper::NameDecoder::decodeFullName(typeid(T)) << " is required but " << std::string(Py_TYPE(obj)->tp_name) << " is provided ";
+            setError(str_err.str());
+        }
+    }
+
+    void * data() override { return &m_data; }
+
+private:
+    T m_data;
+};
+
+
+class ArrayArgument : public PyArgument {
+public:
+
+    ArrayArgument(PyObject * obj) {
+        if (! Ros2PythonType::getPy<PyArrayObject*>(m_data,obj)) {
+            std::stringstream str_err;
+            str_err << " PyArrayObject is required but " << std::string(Py_TYPE(obj)->tp_name) << " is provided ";
+            setError(str_err.str());
+        }
+    }
+
+    void * data() override { return m_data; }
+
+private:
+    PyArrayObject * m_data;
+};
+
+template<class T>
+class ArgumentCreator {
+public:
+
+    static inline PyArgument::UPtr create(PyObject * obj) {
+        return PyArgument::UPtr(new WrapperArgument<T>(obj));
+    }
+
+};
+
+template<>
+inline PyArgument::UPtr ArgumentCreator<double>::create(PyObject * obj) {
+    return PyArgument::UPtr(new SimpleArgument<double>(obj));
+}
+
+template<>
+inline PyArgument::UPtr ArgumentCreator<int>::create(PyObject * obj) {
+    return PyArgument::UPtr(new SimpleArgument<int>(obj));
+}
+
+template<>
+inline PyArgument::UPtr ArgumentCreator<std::string>::create(PyObject * obj) {
+    return PyArgument::UPtr(new SimpleArgument<std::string>(obj));
+}
+
+template<>
+inline PyArgument::UPtr ArgumentCreator<bool>::create(PyObject * obj) {
+    return PyArgument::UPtr(new SimpleArgument<bool>(obj));
+}
+
+template<>
+inline PyArgument::UPtr ArgumentCreator<PyArrayObject>::create(PyObject * obj) {
+    return PyArgument::UPtr(new ArrayArgument(obj));
+}
+
+
+template<class... VArgs>
+class ParsedArguments {
+public:
+
+    template <std::size_t I, typename T, typename ...Ts>
+    struct N_type_impl {
+        using type = typename N_type_impl<I-1, Ts...>::type;
+    };
+
+    template <typename T, typename ...Ts>
+    struct N_type_impl<0, T, Ts...> {
+        using type = T;
+    };
+
+    typedef std::shared_ptr<ParsedArguments<VArgs...>> SPtr;
+
+    //Automatic cast the data to the Siem type
+    template<int S>
+    inline typename N_type_impl<S,VArgs...>::type * get() {
+        return (typename N_type_impl<S,VArgs...>::type *) m_arguments[S]->data();
+    }
+
+//    template<int S>
+//    inline std::tuple_element_t<S, std::tuple<VArgs...>> * get() {
+//        return (std::tuple_element_t<S, std::tuple<VArgs...>> *) m_arguments[S]->data();
+//    }
+
+    std::string error() {
+        if (m_error.size()) return m_error;
+
+        std::ostringstream err;
+        err << "Some arguments are invalid :" << std::endl;;
+        for (unsigned i=0;i<sizeof...(VArgs);i++) {
+            if (m_arguments[i] == NULL)
+                err << " - Argument " << i << " is NULL " << std::endl;;
+
+            if (! m_arguments[i]->isValid())
+                err << " - " << i << " : " << m_arguments[i]->error() << std::endl;;
+        }
+
+        return err.str();
+    }
+
+    void setError(const char * err) {
+        m_error = std::string(err);
+    }
+
+    bool isValid() {
+        if (m_error.size()) return false;
+        for (unsigned i=0;i<sizeof...(VArgs);i++) {
+            if (!m_arguments[i]->isValid()) return false;
+        }
+        return true;
+    }
+
+    template<class T>
+    inline void createArgument(unsigned i, PyObject * obj) {
+        m_arguments[i] = ArgumentCreator<T>::create(obj);
+    }
+
+private:
+    PyArgument::UPtr m_arguments[sizeof...(VArgs)];
+    std::string m_error;
+};
+
+
+
+
+
+
+
 
 }

@@ -5,7 +5,7 @@
 
 #include <ros2/python/Ros2Python.h>
 #include <ros2/python/module/Ros2PythonModule.h>
-#include <ros2/python/module/commands.h>
+#include <ros2/python/module/PyLibModule.h>
 #include <ros2/flow/helper/FileRepository.h>
 
 //#define OLD_ATTTRO
@@ -91,33 +91,12 @@ PyTypeObject * getPyRos2ObjectType(PyWrapper::SPtr wrapper) {
     return (PyTypeObject *) PyType_FromSpec(&spec);
 }
 
-static PyMethodDef libros2_pylibMethods[] = {
-    {"root",  ros2_root, METH_NOARGS, "Get the root context."},
-    {"load_plugin",  ros2_load_plugin, METH_VARARGS, "Load a plugin."},
-    {"load_gl",  ros2_load_gl, METH_VARARGS, "Activate/Desactivate gl loading."},
-    {"load_qt",  ros2_load_qt, METH_VARARGS, "Activate/Desactivate qt loading."},
-    {"list_plugins",  ros2_list_plugins, METH_VARARGS, "List plugins."},
-    {"start",  ros2_start, METH_VARARGS, "Start scheduler."},
-    {NULL, NULL, 0, NULL}        /* Sentinel */
-};
 
-static struct PyModuleDef libros2_pylibModule = {
-    PyModuleDef_HEAD_INIT,
-    "libros2_pylib",   /* name of module */
-    NULL, /* module documentation, may be NULL */
-    -1,       /* size of per-interpreter state of the module,
-                 or -1 if the module keeps state in global variables. */
-    libros2_pylibMethods,
-    NULL,
-    NULL,
-    NULL,
-    NULL
-};
 
 PyMODINIT_FUNC PyInit_libros2_pylib(void) {
     if (PyType_Ready(&PyRos2ObjectType) < 0) return NULL;
 
-    PyObject* m_ros2Object = PyModule_Create(&libros2_pylibModule);
+    PyObject* m_ros2Object = PyModule_Create(PyLibModule::getModule());
     if (m_ros2Object == NULL) return NULL;
 
     PyModule_AddObject(m_ros2Object, "Ros2Object", (PyObject *)&PyRos2ObjectType);
@@ -132,7 +111,7 @@ PyObject* Ros2PythonModule::createPyObject(PyWrapper::SPtr sptr) {
     PyObject * pInst = PyObject_CallObject((PyObject *)getPyRos2ObjectType(sptr), NULL);
 #endif
     if (pInst==NULL) {
-        return Ros2Python::error("PyObject_CallObject is null you have an untracted error");
+        return Ros2Python::returnError("PyObject_CallObject is null you have an untracted error");
     }
 
     PyRos2Object * ros2 = reinterpret_cast<PyRos2Object*>(pInst);
@@ -144,7 +123,7 @@ PyObject* Ros2PythonModule::createPyObject(PyWrapper::SPtr sptr) {
 
 PyWrapper::SPtr Ros2PythonModule::reinterpret_base(PyObject * self) {
     if (!PyObject_TypeCheck(self,&PyRos2ObjectType)) {
-        std::cout << "Error Cannot cast the Object as a getPyRos2ObjectType" << std::endl;
+//        std::cout << "Error Cannot cast the Object as a getPyRos2ObjectType" << std::endl;
         return NULL;
     }
 
@@ -168,7 +147,7 @@ void Ros2PythonModule::initModule() {
     PyRun_SimpleString("import sys");
     PyRun_SimpleString("import libros2_pylib as pylib");
 
-//    initNumpy();
+    initNumpy();
 }
 
 void Ros2PythonModule::initNumpy() {
@@ -182,6 +161,106 @@ void Ros2PythonModule::initNumpy() {
 #else
     import_array();
 #endif
+}
+
+void Ros2PythonModule::getCommands(const std::type_info& p, PyWrapper::MapCommand::Map & res) {
+    const FactoryType & factory = getFactory();
+
+    for (auto it=factory.cbegin();it!=factory.cend();it++) {
+        //first is the cast function
+        if (it->first->canCast(p)) {
+            //If the cast function is ok then we append all the command (in the second) to the object
+
+            const PyWrapper::MapCommand & cast_commands = it->second;
+            for (auto it2=cast_commands.map.cbegin();it2!=cast_commands.map.cend();it2++) {
+                const std::string & command_name = it2->first;
+
+                if (res.find(command_name) != res.end()) {
+                    std::cerr << "Warning the command " << command_name << " is registered several times for the object" << std::endl;
+                }
+
+                res[command_name] = it2->second;
+            }
+        }
+    }
+}
+
+
+
+
+//This buffer is needed for the upcast function but we don't really use it. We just need that it has sufficient size
+//I choose 32 int but I don't really know which size is necessary
+//If I understand correctly it stores the pointer in the casted type but if we allocate only one pointer size it sometimes crashes (for complex types)
+static int s_buffer_upcast_tmp[32];
+
+class CanCast_abi : public CanCast {
+public:
+
+    CanCast_abi(const __cxxabiv1::__class_type_info* t) : m_type(t) {}
+
+    bool canCast(const std::type_info & p) override {
+        return p.__do_upcast(m_type,
+                             (void**)&s_buffer_upcast_tmp);
+    }
+
+    bool isEq(const std::type_info & p) override {
+        return *m_type == p;
+    }
+
+private:
+    const __cxxabiv1::__class_type_info* m_type;
+};
+
+class CanCast_default : public CanCast {
+public:
+
+    CanCast_default(const std::type_info & p) : m_type(p) {}
+
+    bool canCast(const std::type_info & p) override {
+        return p == m_type;
+    }
+
+    bool isEq(const std::type_info & p) override {
+        return p == m_type;
+    }
+
+private:
+    const std::type_info & m_type;
+};
+
+PyWrapper::MapCommand & Ros2PythonModule::getCommandFactory(const std::type_info & p) {
+    FactoryType & factory = Ros2PythonModule::getFactory();
+
+    for (auto it=factory.begin();it!=factory.end();it++) {
+        if (it->first->isEq(p)) //if the object is already build we append to it
+            return it->second;
+    }
+
+    const std::type_info & info = p;
+    const __cxxabiv1::__class_type_info * abi_type = dynamic_cast<const __cxxabiv1::__class_type_info*>(&info);
+
+    CanCast::UPtr caster;
+    if (abi_type) caster = CanCast::UPtr(new CanCast_abi(abi_type));
+    else caster = CanCast::UPtr(new CanCast_default(info));
+
+    PyWrapper::MapCommand & command_factory = factory[std::move(caster)];
+
+    return command_factory;
+}
+
+void Ros2PythonModule::registerCommand(const std::type_info & p,const char * command, const char * help, PyWrapper::Function f) {
+    PyWrapper::MapCommand & command_factory = getCommandFactory(p);
+    std::string typeName = ros2::flow::helper::NameDecoder::decodeFullName(p);
+
+    if (command_factory.map.find(command) != command_factory.map.cend()) {
+//                std::string type = sofa::core::objectmodel::BaseClass::decodeClassName(typeid(T));
+//                std::string templateName = sofa::core::objectmodel::BaseClass::decodeTemplateName(typeid(T));
+        std::cerr << "Error, this command " << command << " is already registered for type " << typeName << std::endl;
+        return;
+    }
+
+    command_factory.name = typeName;
+    command_factory.map[command] = PyWrapper::FunctionBinding(help,f);
 }
 
 }
