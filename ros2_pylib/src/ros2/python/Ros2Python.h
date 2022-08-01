@@ -89,6 +89,10 @@ public:
         return Py_SIZE(args);
     }
 
+    static std::string type(PyObject * args) {
+        return std::string(Py_TYPE(args)->tp_name);
+    }
+
     static PyObject * returnError(std::string msg) {
         PyErr_SetString(PyExc_RuntimeError,msg.c_str());
         return NULL;

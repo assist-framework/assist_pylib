@@ -166,7 +166,10 @@ inline bool Ros2PythonType::getPy<std::string>(std::string & val, PyObject * arg
     return true;
 }
 
-
+template<>
+inline bool Ros2PythonType::getPy<PyArrayObject*>(PyArrayObject* & val, PyObject * args) {
+    return PyArg_Parse(args, "O!", &PyArray_Type, &val);
+}
 
 
 
@@ -247,6 +250,24 @@ private:
     T m_data;
 };
 
+
+class ArrayArgument : public PyArgument {
+public:
+
+    ArrayArgument(PyObject * obj) {
+        if (! Ros2PythonType::getPy<PyArrayObject*>(m_data,obj)) {
+            std::stringstream str_err;
+            str_err << " PyArrayObject is required but " << std::string(Py_TYPE(obj)->tp_name) << " is provided ";
+            setError(str_err.str());
+        }
+    }
+
+    void * data() override { return m_data; }
+
+private:
+    PyArrayObject * m_data;
+};
+
 template<class T>
 class ArgumentCreator {
 public:
@@ -275,6 +296,11 @@ inline PyArgument::UPtr ArgumentCreator<std::string>::create(PyObject * obj) {
 template<>
 inline PyArgument::UPtr ArgumentCreator<bool>::create(PyObject * obj) {
     return PyArgument::UPtr(new SimpleArgument<bool>(obj));
+}
+
+template<>
+inline PyArgument::UPtr ArgumentCreator<PyArrayObject>::create(PyObject * obj) {
+    return PyArgument::UPtr(new ArrayArgument(obj));
 }
 
 
