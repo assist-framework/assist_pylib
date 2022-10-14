@@ -3,6 +3,7 @@
 #include <ros2/flow/helper/PluginRepository.h>
 //#include <ros2/flow/helper/XmlLoader.h>
 #include <ros2/flow/helper/Scheduler.h>
+#include <thread>
 
 namespace ros2::python {
 
