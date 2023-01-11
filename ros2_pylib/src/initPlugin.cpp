@@ -13,9 +13,9 @@ static void initPlugin(void) {
         Ros2PythonModule::initModule();
 
     if (PyErr_Occurred()) {
-        PyErr_PrintEx(0);
-        PyErr_Clear(); // this will reset the error indicator so you can run Python code again
-    }
+		PyErr_PrintEx(0);
+		PyErr_Clear(); // this will reset the error indicator so you can run Python code again
+	}
 }
 
 }

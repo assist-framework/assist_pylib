@@ -7,7 +7,7 @@
 #include <numpy/arrayobject.h>
 #include <memory>
 #include <ros2/flow/helper/NameDecoder.h>
-#include <ros2/flow/BaseObject.h>
+#include <ros2/flow/model/Base.h>
 #include <typeinfo>
 #include <cxxabi.h>
 #include <dlfcn.h>

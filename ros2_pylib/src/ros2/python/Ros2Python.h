@@ -6,7 +6,7 @@
 #include <map>
 #include <memory>
 #include <ros2/flow/Context.h>
-#include <ros2/flow/BaseObject.h>
+#include <ros2/flow/model/Base.h>
 #include <cxxabi.h>
 
 namespace ros2::python {

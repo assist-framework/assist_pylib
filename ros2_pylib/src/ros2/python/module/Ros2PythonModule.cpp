@@ -142,7 +142,7 @@ void Ros2PythonModule::initModule() {
     Py_Initialize();
 
     //solve the unlinked to dynamic lib of python
-//    dlopen("libpython3.8.so.1.0", RTLD_GLOBAL | RTLD_NOW );
+    dlopen("libpython3.10.so.1.0", RTLD_GLOBAL | RTLD_NOW );
 
     PyRun_SimpleString("import sys");
     PyRun_SimpleString("import libros2_pylib as pylib");
@@ -153,10 +153,11 @@ void Ros2PythonModule::initModule() {
 void Ros2PythonModule::initNumpy() {
 #if PY_MAJOR_VERSION >= 3
 //    import_array();
-    if (_import_array() < 0) {
-        PyErr_Print();
-        PyErr_SetString(PyExc_ImportError, "numpy.core.multiarray failed to import");
-    }
+
+	if (_import_array() < 0) {
+		PyErr_Print();
+		PyErr_SetString(PyExc_ImportError, "numpy.core.multiarray failed to import");
+	}
 
 #else
     import_array();
