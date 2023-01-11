@@ -1,0 +1,30 @@
+<?xml version="1.0" ?>
+<Node>
+    <RequiredPlugin plugin="ros2_flow" />
+    <RequiredPlugin plugin="ros2_glfw" />
+    <RequiredPlugin plugin="ros2_imgui" />
+    <RequiredPlugin plugin="ros2_node-editor" />
+    <RequiredPlugin plugin="ros2_pylib" />
+    <RequiredPlugin plugin="ros2_pylib_data" />
+    <RequiredPlugin plugin="ros2_pylib_task" />
+    <DataNode name="DataNode94825450396232" template="ros2::python::DataScript" value="" />
+    <DataNode name="DataNode94825459535192" template="ros2::python::DataScript" value="" />
+    <DataNode name="DataNode94825459103680" template="ros2::flow::DataRTScheduler" value="32" />
+    <PyFile name="PyFile94825461516848" init="1" printLog="1" filename="/home/paul/dev/sources/sofaProject/icube-forge.unistra.fr/ros2/lib/ros2_pylib/ros2_pylib_task/scenes/script.py">
+        <OutputLink name="script" linked="DataNode94825450396232" />
+    </PyFile>
+    <PyFile name="PyFile94825461524128" init="1" printLog="1" filename="/home/paul/dev/sources/sofaProject/icube-forge.unistra.fr/ros2/lib/ros2_pylib/ros2_pylib_task/scenes/methods.py">
+        <OutputLink name="script" linked="DataNode94825459535192" />
+    </PyFile>
+    <PyExecute name="PyExecute94825465406912" init="0" printLog="1" executeOnScriptChange="1">
+        <InputLink name="scheduler" linked="~" />
+        <InputLink name="script" linked="DataNode94825459535192" />
+    </PyExecute>
+    <RTScheduler ellapsed="1000" name="RTScheduler94825465502520" init="0" printLog="1">
+        <OutputLink name="scheduler" linked="DataNode94825459103680" />
+    </RTScheduler>
+    <PyExecute name="PyExecute94825465560096" init="0" printLog="1" executeOnScriptChange="1">
+        <InputLink name="scheduler" linked="DataNode94825459103680" />
+        <InputLink name="script" linked="DataNode94825450396232" />
+    </PyExecute>
+</Node>
