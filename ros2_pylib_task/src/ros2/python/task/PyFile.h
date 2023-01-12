@@ -6,6 +6,7 @@
 #include <sys/stat.h>
 #include <ros2/python/Ros2Python.h>
 #include <ros2/python/data/DataScript.h>
+#include <ros2/flow/type/FileName.h>
 
 namespace ros2::python {
 
@@ -13,7 +14,7 @@ class PyFile : public ros2::flow::TaskNode {
 public:
 
 	flow::DataLinkOut<DataScript> d_script;
-	flow::Params<std::string> d_filename;
+	flow::Params<flow::Filename> d_filename;
 
 
     PyFile()
