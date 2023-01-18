@@ -1,16 +1,40 @@
 <?xml version="1.0" ?>
 <Node>
     <Context>
-        <GuiLocation viewLocation="-2563.11 -327.403 -1345.31 490.597" />
+        <GuiLocation viewLocation="-2673.12 184.809 -1455.31 1002.81" />
     </Context>
+    <DataNode name="DataString">
+        <DataNodeGui position="-2273 524" size="719 102" />
+    </DataNode>
     <DataNode name="DataNode94825450396232">
         <DataNodeGui position="-2228 204" size="326 40" />
     </DataNode>
     <DataNode name="DataNode94825459535192">
         <DataNodeGui position="-2228 -116" size="326 40" />
     </DataNode>
+    <DataNode name="DataDouble">
+        <DataNodeGui position="-2532 524" size="242 102" />
+    </DataNode>
+    <DataNode name="DataVecDouble">
+        <DataNodeGui position="-2020 364" size="474 118" />
+    </DataNode>
     <DataNode name="DataNode94825459103680">
         <DataNodeGui position="-2196 92" size="347 40" />
+    </DataNode>
+    <DataNode name="DataInt">
+        <DataNodeGui position="-2532 364" size="242 118" />
+    </DataNode>
+    <DataNode name="DataFloat">
+        <DataNodeGui position="-2276 364" size="242 118" />
+    </DataNode>
+    <DataNode name="DataBool">
+        <DataNodeGui position="-2532 652" size="242 134" />
+    </DataNode>
+    <DataNode name="DataUnsigned">
+        <DataNodeGui position="-2276 652" size="242 134" />
+    </DataNode>
+    <DataNode name="DataVectorInt">
+        <DataNodeGui position="-2002 652" size="432 134" />
     </DataNode>
     <PyFile name="PyFile94825461516848">
         <NodeTaskGui position="-2440 166" />

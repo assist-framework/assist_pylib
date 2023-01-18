@@ -95,7 +95,7 @@ public:
 
     static PyObject * returnError(std::string msg) {
         PyErr_SetString(PyExc_RuntimeError,msg.c_str());
-        return NULL;
+        return PyExc_RuntimeError;
     }
 
     template<class T>
@@ -142,6 +142,7 @@ public:
             return res;
         }
 
+		std::cout<<"I'm here"<<std::endl;
         unsigned i=0;
         ([&] {// Lambda loop over arguments
 //            const std::type_info & p = typeid(VArgs);

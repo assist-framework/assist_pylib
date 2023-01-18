@@ -71,7 +71,7 @@ PyObject * PyLibModule::ros2_list_plugins(PyObject */*self*/, PyObject */*args*/
 
 
 PyObject * PyLibModule::ros2_start(PyObject */*self*/, PyObject */*args*/)  {
-    std::cout << "Starting scheduler..."  << std::endl;
+    std::cout << "Starting scheduler in python..."  << std::endl;
     new std::thread([=]() {
         ros2::flow::helper::Scheduler::start();
     });

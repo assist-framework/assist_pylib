@@ -4,11 +4,63 @@ import libros2_pylib as pylib
 import libros2_pybinding_general as pybinding_general
 
 incr = 0
-pylib.start()
 CTX=pylib.root()
 
 def method():
-    global incr
+    global incr, CTX
 
-    print(CTX.get_data("DataNode94825459103680").get_value())
+    intVal = CTX.get_data("DataInt").get_value()
+    print("Current int value : " + str(intVal))
+    CTX.get_data("DataInt").set_value(intVal + 1)
+    print("Updated int value : " + str(CTX.get_data("DataInt").get_value()))
+    print(" ")
+
+    floatVal = CTX.get_data("DataFloat").get_value()
+    print("Current float value : " + str(floatVal))
+    CTX.get_data("DataFloat").set_value(floatVal + 0.1)
+    print("Updated float value : " + str(CTX.get_data("DataFloat").get_value()))
+    print(" ")
+
+    doubleVal = CTX.get_data("DataDouble").get_value()
+    print("Current double value : " + str(doubleVal))
+    CTX.get_data("DataDouble").set_value(doubleVal + 0.1)
+    print("Updated double value : " + str(CTX.get_data("DataDouble").get_value()))
+    print(" ")
+
+    stringVal = CTX.get_data("DataString").get_value()
+    print("Current string value : " + stringVal)
+    CTX.get_data("DataString").set_value(stringVal + " a")
+    print("Updated string value : " + str(CTX.get_data("DataString").get_value()))
+    print(" ")
+
+    boolVal = CTX.get_data("DataBool").get_value()
+    print("Current bool value : " + str(boolVal))
+    CTX.get_data("DataBool").set_value(not(boolVal))
+    print("Updated bool value : " + str(CTX.get_data("DataBool").get_value()))
+    print(" ")
+
+    unsignedVal = CTX.get_data("DataUnsigned").get_value()
+    print("Current unsigned value : " + str(unsignedVal))
+    # CTX.get_data("DataUnsigned").set_value((unsignedVal + 1))
+    # print("Updated unsigned value : " + str(CTX.get_data("DataUnsigned").get_value()))
+    # print(" ")
+
+    # vectorIntVal = CTX.get_data("DataVectorInt").get_value()
+    # print("Current vector int value : " + str(vectorIntVal))
+    # CTX.get_data("DataUnsigned").set_value((unsignedVal + 1))
+    # print("Updated vector int value : " + str(CTX.get_data("DataUnsigned").get_value()))
+    # print(" ")
+
+    # vectorDoubleVal = CTX.get_data("DataVecDouble").get_value()
+    # print("Current vector double value : " + str(vectorDoubleVal))
+    # CTX.get_data("DataVecDouble").set_value((vectorDoubleVal + 1))
+    # print("Updated vector double value : " + str(CTX.get_data("DataVecDouble").get_value()))
+    # print(" ")
+    print("-----------------------------------------------------------------")
+    print(" ")
+
+
+# print(CTX.get_data("DataNode94825459103680").set_value(10))
+
+    return
 

@@ -85,7 +85,7 @@ template<>
 inline char Ros2PythonType::getNpyChar<bool>() { return 'p'; }
 
 template<>
-inline char Ros2PythonType::getNpyChar<unsigned>() { return 'U'; }
+inline char Ros2PythonType::getNpyChar<unsigned>() { return 'I'; }
 
 template<>
 inline char Ros2PythonType::getNpyChar<unsigned long long>() { return 'K'; }
@@ -208,14 +208,16 @@ public:
     WrapperArgument(PyObject * obj)
     : m_pointer(NULL) {
         PyWrapper::SPtr wrapper = Ros2PythonModule::reinterpret_base(obj);
-        if (wrapper==NULL) {
+		std::cout<<"WrapperArgument 1 : "<<flow::helper::NameDecoder::decodeFullName(typeid(T))<<std::endl;
+
+		if (wrapper==NULL) {
             std::stringstream str_err;
             str_err << flow::helper::NameDecoder::decodeFullName(typeid(T)) <<
                        " is required but " << std::string(Py_TYPE(obj)->tp_name) << " is provided ";
             setError(str_err.str());
             return;
         }
-
+		std::cout<<"WrapperArgument 2 : "<<flow::helper::NameDecoder::decodeFullName(typeid(T))<<std::endl;
         m_pointer = std::dynamic_pointer_cast<TPyWrapper<T>>(wrapper);
 
         if (m_pointer==NULL) {
