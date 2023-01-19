@@ -41,26 +41,36 @@ def method():
 
     unsignedVal = CTX.get_data("DataUnsigned").get_value()
     print("Current unsigned value : " + str(unsignedVal))
-    # CTX.get_data("DataUnsigned").set_value((unsignedVal + 1))
-    # print("Updated unsigned value : " + str(CTX.get_data("DataUnsigned").get_value()))
-    # print(" ")
+    CTX.get_data("DataUnsigned").set_value((unsignedVal + 1))
+    print("Updated unsigned value : " + str(CTX.get_data("DataUnsigned").get_value()))
+    print(" ")
 
-    # vectorIntVal = CTX.get_data("DataVectorInt").get_value()
-    # print("Current vector int value : " + str(vectorIntVal))
-    # CTX.get_data("DataUnsigned").set_value((unsignedVal + 1))
-    # print("Updated vector int value : " + str(CTX.get_data("DataUnsigned").get_value()))
-    # print(" ")
+    vectorIntVal = CTX.get_data("DataVectorInt").get_value()
+    print("Current vector int value : " + str(vectorIntVal))
+    CTX.get_data("DataVectorInt").set_value(numpy.intc(numpy.append(vectorIntVal , -2)))
+    print("Updated vector int value : " + str(CTX.get_data("DataVectorInt").get_value()))
+    print(" ")
 
-    # vectorDoubleVal = CTX.get_data("DataVecDouble").get_value()
-    # print("Current vector double value : " + str(vectorDoubleVal))
-    # CTX.get_data("DataVecDouble").set_value((vectorDoubleVal + 1))
-    # print("Updated vector double value : " + str(CTX.get_data("DataVecDouble").get_value()))
-    # print(" ")
+    vectorUnsignedVal = CTX.get_data("DataVecUnsigned").get_value()
+    print("Current vector unsigned value : " + str(vectorUnsignedVal))
+    CTX.get_data("DataVecUnsigned").set_value(numpy.uintc(numpy.append(vectorUnsignedVal , 2)))
+    print("Updated vector unsigned value : " + str(CTX.get_data("DataVecUnsigned").get_value()))
+    print(" ")
+
+    vectorDoubleVal = CTX.get_data("DataVecDouble").get_value()
+    print("Current vector double value : " + str(vectorDoubleVal))
+    CTX.get_data("DataVecDouble").set_value(numpy.append(vectorDoubleVal , 2.1))
+    print("Updated vector double value : " + str(CTX.get_data("DataVecDouble").get_value()))
+    print(" ")
+
+    vectorFloatVal = CTX.get_data("DataVecFloat").get_value()
+    print("Current vector float value : " + str(vectorFloatVal))
+    CTX.get_data("DataVecFloat").set_value(numpy.single(numpy.append(vectorFloatVal , 2.1)))
+    print("Updated vector float value : " + str(CTX.get_data("DataVecFloat").get_value()))
+    print(" ")
     print("-----------------------------------------------------------------")
     print(" ")
 
-
-# print(CTX.get_data("DataNode94825459103680").set_value(10))
 
     return
 

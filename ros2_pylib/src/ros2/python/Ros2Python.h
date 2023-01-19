@@ -142,7 +142,6 @@ public:
             return res;
         }
 
-		std::cout<<"I'm here"<<std::endl;
         unsigned i=0;
         ([&] {// Lambda loop over arguments
 //            const std::type_info & p = typeid(VArgs);

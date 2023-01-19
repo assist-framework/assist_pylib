@@ -284,10 +284,18 @@ template<>
 inline PyArgument::UPtr ArgumentCreator<double>::create(PyObject * obj) {
     return PyArgument::UPtr(new SimpleArgument<double>(obj));
 }
+template<>
+inline PyArgument::UPtr ArgumentCreator<unsigned>::create(PyObject * obj) {
+    return PyArgument::UPtr(new SimpleArgument<unsigned>(obj));
+}
 
 template<>
 inline PyArgument::UPtr ArgumentCreator<int>::create(PyObject * obj) {
     return PyArgument::UPtr(new SimpleArgument<int>(obj));
+}
+template<>
+inline PyArgument::UPtr ArgumentCreator<float>::create(PyObject * obj) {
+    return PyArgument::UPtr(new SimpleArgument<float>(obj));
 }
 
 template<>

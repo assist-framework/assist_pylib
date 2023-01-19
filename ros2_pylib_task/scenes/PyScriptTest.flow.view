@@ -18,6 +18,12 @@
     <DataNode name="DataVecDouble">
         <DataNodeGui position="-2020 364" size="474 118" />
     </DataNode>
+    <DataNode name="DataVecUnsigned">
+        <DataNodeGui position="-1520 364" size="474 118" />
+    </DataNode>
+    <DataNode name="DataVecFloat">
+        <DataNodeGui position="-1520 524" size="474 118" />
+    </DataNode>
     <DataNode name="DataNode94825459103680">
         <DataNodeGui position="-2196 92" size="347 40" />
     </DataNode>

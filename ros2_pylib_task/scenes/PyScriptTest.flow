@@ -12,7 +12,9 @@
     <DataNode name="DataNode94825450396232" template="ros2::python::DataScript" value="" />
     <DataNode name="DataNode94825459535192" template="ros2::python::DataScript" value='' />
     <DataNode name="DataDouble" template="double" value="9.8" />
-    <DataNode name="DataVecDouble" template="std::vector&lt;double, std::allocator&lt;double&gt; &gt; " value="" />
+    <DataNode name="DataVecDouble" template="std::vector&lt;double, std::allocator&lt;double&gt; &gt; " value="1.0 1.2 1.5" />
+    <DataNode name="DataVecFloat" template="std::vector&lt;float, std::allocator&lt;float&gt; &gt; " value="156.259 0.2 1.0" />
+    <DataNode name="DataVecUnsigned" template="std::vector&lt;unsigned int, std::allocator&lt;unsigned int&gt; &gt; " value="1 2 6" />
     <DataNode name="DataNode94825459103680" template="ros2::flow::DataRTScheduler" value="98" />
     <DataNode name="DataInt" template="int" value="161" />
     <DataNode name="DataFloat" template="float" value="0" />
