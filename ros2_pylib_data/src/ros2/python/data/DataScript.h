@@ -21,7 +21,7 @@ public:
     }
 
     friend std::ostream& operator << ( std::ostream& out, const DataScript & d) {
-        out << d.m_script;
+//        out << d.m_script;
         return out;
     }
 
