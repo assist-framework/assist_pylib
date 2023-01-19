@@ -11,7 +11,7 @@ namespace ros2::python {
 class PyExecute : public ros2::flow::TaskNode {
 public:
 
-    flow::DataLinkIn<flow::DataRTScheduler> d_scheduler;
+    flow::DataLinkInOut<flow::DataRTScheduler> d_scheduler;
 	flow::DataLinkIn<DataScript> d_script;
 	flow::Params<bool> d_executeOnScriptChange;
 
