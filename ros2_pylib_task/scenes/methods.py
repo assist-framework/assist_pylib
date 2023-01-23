@@ -68,6 +68,12 @@ def method():
     CTX.get_data("DataVecFloat").set_value(numpy.single(numpy.append(vectorFloatVal , 2.1)))
     print("Updated vector float value : " + str(CTX.get_data("DataVecFloat").get_value()))
     print(" ")
+
+    vectorVec3dVal = CTX.get_data("DataVecVec3d").get_value()
+    print("Current vector Vec3d value : " + str(vectorVec3dVal))
+    # CTX.get_data("DataVecVec3d").set_value(numpy.single(numpy.append(vectorFloatVal)))
+    # print("Updated vector Vec3d value : " + str(CTX.get_data("DataVecVec3d").get_value()))
+    print(" ")
     print("-----------------------------------------------------------------")
     print(" ")
 
