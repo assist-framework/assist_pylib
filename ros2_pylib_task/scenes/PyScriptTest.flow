@@ -8,20 +8,22 @@
     <RequiredPlugin plugin="ros2_pylib" />
     <RequiredPlugin plugin="ros2_pylib_data" />
     <RequiredPlugin plugin="ros2_pylib_task" />
-    <DataNode name="DataString" template="std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; " value=" a a a a a a a a a a a a a a a a a a a a a a a a a a a" />
+    <DataNode name="DataString" template="std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; " value="a" />
     <DataNode name="DataNode94825450396232" template="ros2::python::DataScript" value="" />
     <DataNode name="DataNode94825459535192" template="ros2::python::DataScript" value="" />
-    <DataNode name="DataVecDouble" template="std::vector&lt;double, std::allocator&lt;double&gt; &gt; " value="1 1.2 1.5 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1" />
-    <DataNode name="DataVecFloat" template="std::vector&lt;float, std::allocator&lt;float&gt; &gt; " value="156.259 0.2 1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1" />
-    <DataNode name="DataVecUnsigned" template="std::vector&lt;unsigned int, std::allocator&lt;unsigned int&gt; &gt; " value="1 2 6 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2" />
-    <DataNode name="DataNode94825459103680" template="ros2::flow::DataRTScheduler" value="27" />
-    <DataNode name="DataInt" template="int" value="188" />
-    <DataNode name="DataFloat" template="float" value="2.7" />
-    <DataNode name="DataBool" template="bool" value="1" />
-    <DataNode name="DataUnsigned" template="unsigned int" value="27" />
-    <DataNode name="DataVectorInt" template="std::vector&lt;int, std::allocator&lt;int&gt; &gt; " value="-2 -2 -2 -2 -2 -2 -2 -2 -2 -2 -2 -2 -2 -2 -2 -2 -2 -2 -2 -2 -2 -2 -2 -2 -2 -2 -2" />
-    <DataNode name="DataDouble" template="double" value="12.5" />
+    <DataNode name="DataVecDouble" template="std::vector&lt;double, std::allocator&lt;double&gt; &gt; " value="1 1.2 1.5 1" />
+    <DataNode name="DataVecFloat" template="std::vector&lt;float, std::allocator&lt;float&gt; &gt; " value="156.259 0.2 1" />
+    <DataNode name="DataVecUnsigned" template="std::vector&lt;unsigned int, std::allocator&lt;unsigned int&gt; &gt; " value="1 2 6" />
+    <DataNode name="DataBool" template="bool" value="0" />
+    <DataNode name="DataUnsigned" template="unsigned int" value="114" />
+    <DataNode name="DataVectorInt" template="std::vector&lt;int, std::allocator&lt;int&gt; &gt; " value="-2 -2" />
+    <DataNode name="DataDouble" template="double" value="21.2" />
     <DataNode name="DataVecVec3d" template="std::vector&lt;ros2::flow::Vec&lt;3, double&gt;, std::allocator&lt;ros2::flow::Vec&lt;3, double&gt; &gt; &gt; " value="1 2 3 5 6 9" />
+    <DataNode name="DataNode94825459103680" template="ros2::flow::DataRTScheduler" value="13" />
+    <DataNode name="DataVec3d" template="ros2::flow::Vec&lt;3, double&gt; " value="6 0 0" />
+    <DataNode name="DataInt" template="int" value="275" />
+    <DataNode name="DataRigid" template="ros2::flow::Rigid&lt;3, double&gt; " value="0 0 0 0 0 0 1" />
+    <DataNode name="DataFloat" template="float" value="11.4" />
     <PyFile name="PyFile94825461516848" printLog="1" filename="script.py">
         <OutputLink name="script" linked="DataNode94825450396232" />
     </PyFile>

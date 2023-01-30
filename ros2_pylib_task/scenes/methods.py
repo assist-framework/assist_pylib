@@ -69,6 +69,20 @@ def method():
     print("Updated vector float value : " + str(CTX.get_data("DataVecFloat").get_value()))
     print(" ")
 
+    vector3dVal = CTX.get_data("DataVec3d").get_value()
+    print("Current vec3d value : " + str(vector3dVal))
+    vector3dVal[0] = vector3dVal[0] + 1;
+    CTX.get_data("DataVec3d").set_value(vector3dVal)
+    print("Updated vec3d value : " + str(CTX.get_data("DataVec3d").get_value()))
+    print(" ")
+
+    RigidVal = CTX.get_data("DataRigid").get_value()
+    print("Current Rigid value : " + str(RigidVal))
+    RigidVal[0] = RigidVal[0] + 1;
+    CTX.get_data("DataRigid").set_value(RigidVal)
+    print("Updated Rigid value : " + str(CTX.get_data("DataRigid").get_value()))
+    print(" ")
+
     vectorVec3dVal = CTX.get_data("DataVecVec3d").get_value()
     print("Current vector Vec3d value : " + str(vectorVec3dVal))
     CTX.get_data("DataVecVec3d").set_value(numpy.append(vectorVec3dVal,[1.1,2,3]))
