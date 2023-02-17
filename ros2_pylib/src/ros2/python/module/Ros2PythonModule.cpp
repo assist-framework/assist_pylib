@@ -73,7 +73,7 @@ static PyTypeObject PyRos2ObjectType = {
     .tp_new = PyType_GenericNew,                 /* tp_new */
 };
 
-PyTypeObject * getPyRos2ObjectType(PyWrapper::SPtr wrapper) {
+PyObject * getPyRos2ObjectType(PyWrapper::SPtr wrapper) {
     PyType_Slot my_slots[] = {
         { Py_tp_doc, wrapper->getTypeName() },
         { Py_tp_base, &PyRos2ObjectType },
@@ -88,7 +88,7 @@ PyTypeObject * getPyRos2ObjectType(PyWrapper::SPtr wrapper) {
         Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HEAPTYPE, my_slots
     };
 
-    return (PyTypeObject *) PyType_FromSpec(&spec);
+    return PyType_FromSpec(&spec);
 }
 
 
@@ -108,7 +108,7 @@ PyObject* Ros2PythonModule::createPyObject(PyWrapper::SPtr sptr) {
 #ifdef OLD_ATTTRO
     PyObject * pInst = PyObject_CallObject((PyObject *)&PyRos2ObjectType, NULL);
 #else
-    PyObject * pInst = PyObject_CallObject((PyObject *)getPyRos2ObjectType(sptr), NULL);
+    PyObject * pInst = PyObject_CallObject(getPyRos2ObjectType(sptr), NULL);
 #endif
     if (pInst==NULL) {
         return Ros2Python::returnError("PyObject_CallObject is null you have an untracted error");

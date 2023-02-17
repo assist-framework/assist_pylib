@@ -168,7 +168,7 @@ public:
 
     template<class T>
     static inline PyObject * makePyPtr(const T * obj) {
-        return Ros2PythonType::makePyPtr<T>((T*) obj);
+        return Ros2PythonType::makePyPtr<T>(const_cast<T*>(obj));
     }
 
     template<class T>
