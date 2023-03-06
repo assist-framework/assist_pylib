@@ -90,7 +90,12 @@ def method():
     print(" ")
     print("-----------------------------------------------------------------")
     print(" ")
+    
+def longChainMethod():
+    boolVal = CTX.get_data("DataBool").get_value()
+    print("Current bool value : " + str(boolVal))
+    CTX.get_data("DataBool").set_value(not(boolVal))
+    print("Updated bool value : " + str(CTX.get_data("DataBool").get_value()))
 
 
-    return
 

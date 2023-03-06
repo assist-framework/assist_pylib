@@ -1,0 +1,35 @@
+<?xml version="1.0" ?>
+<Node>
+    <Context>
+        <TimerScheduler timeIntegration="25" printLog="0" />
+        <MainViewDrawingContainer drawnItems="Node view" />
+        <GuiLocation viewLocation="-2866 -401.546 -719.333 865.121" />
+    </Context>
+    <DataNode name="DataBool">
+        <DataNodeGui position="-2628 380" size="242 134" />
+    </DataNode>
+    <DataNode name="DataNode94825459103680">
+        <DataNodeGui position="-2196 92" size="347 40" />
+    </DataNode>
+    <DataNode name="DataNode94642291281208">
+        <DataNodeGui position="-2244 -116" size="326 40" />
+    </DataNode>
+    <DataNode name="DataNode94642299391176">
+        <DataNodeGui position="-2200 204" size="326 40" />
+    </DataNode>
+    <PyFile name="PyFile94825461516848">
+        <NodeTaskGui position="-2440 166" />
+    </PyFile>
+    <PyFile name="PyFile94825461524128">
+        <NodeTaskGui position="-2440 -138" />
+    </PyFile>
+    <PyExecute name="PyExecute94825465406912">
+        <NodeTaskGui position="-1828 -218" />
+    </PyExecute>
+    <RTScheduler name="RTScheduler94825465502520">
+        <NodeTaskGui position="-2437 54" />
+    </RTScheduler>
+    <PyExecute name="PyExecute94825465560096">
+        <NodeTaskGui position="-1704.21 114.597" />
+    </PyExecute>
+</Node>

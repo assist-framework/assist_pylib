@@ -101,7 +101,7 @@ inline PyObject * Ros2PythonType::makePy<int>(const int & v) {
 template<>
 inline PyObject * Ros2PythonType::makePy<bool>(const bool & v) {
     if (v) Py_RETURN_TRUE;
-    else Py_RETURN_TRUE;
+    else Py_RETURN_FALSE;
 }
 
 
