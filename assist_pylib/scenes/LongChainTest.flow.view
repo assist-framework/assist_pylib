@@ -1,0 +1,140 @@
+<?xml version="1.0" ?>
+<Node>
+    <Context>
+        <TimerScheduler timeIntegration="2000" printLog="1" />
+        <MainViewDrawingContainer drawnItems="Node view" />
+        <GuiLocation viewLocation="-4403.11 -1348.08 2616.47 3049.24" />
+    </Context>
+    <DataNode name="DataNode94766519313168">
+        <DataNodeGui position="-740 1036" size="242 40" />
+    </DataNode>
+    <DataNode name="DataBool">
+        <DataNodeGui position="-2628 380" size="242 134" />
+    </DataNode>
+    <DataNode name="DataNode94825459103680">
+        <DataNodeGui position="-2196 92" size="347 40" />
+    </DataNode>
+    <DataNode name="DataNode94642291281208">
+        <DataNodeGui position="-2244 -116" size="326 40" />
+    </DataNode>
+    <DataNode name="DataNode94642299391176">
+        <DataNodeGui position="-2200 204" size="326 40" />
+    </DataNode>
+    <DataNode name="DataNode94623874603632">
+        <DataNodeGui position="-1908 412" size="242 118" />
+    </DataNode>
+    <DataNode name="DataNode94623874994272">
+        <DataNodeGui position="-516 492" size="242 40" />
+    </DataNode>
+    <DataNode name="DataNode94623875085520">
+        <DataNodeGui position="-1236 460" size="242 40" />
+    </DataNode>
+    <DataNode name="DataNode94079525373488">
+        <DataNodeGui position="757 492" size="242 40" />
+    </DataNode>
+    <DataNode name="DataNode94079525648368">
+        <DataNodeGui position="37 460" size="242 40" />
+    </DataNode>
+    <DataNode name="DataNode94766534743792">
+        <DataNodeGui position="533 1036" size="242 40" />
+    </DataNode>
+    <DataNode name="DataNode94766534779936">
+        <DataNodeGui position="-1460 1004" size="242 40" />
+    </DataNode>
+    <DataNode name="DataNode94766534793072">
+        <DataNodeGui position="-187 1004" size="242 40" />
+    </DataNode>
+    <DataNode name="DataNode94766534810240">
+        <DataNodeGui position="-2852 924" size="242 40" />
+    </DataNode>
+    <DataNode name="DataNode94766534813728">
+        <DataNodeGui position="-2132 956" size="242 40" />
+    </DataNode>
+    <DataNode name="DataNode94759099262000">
+        <DataNodeGui position="-1828 1660" size="242 40" />
+    </DataNode>
+    <DataNode name="DataNode94759099280080">
+        <DataNodeGui position="-555 1660" size="242 40" />
+    </DataNode>
+    <DataNode name="DataNode94759099283568">
+        <DataNodeGui position="-3220 1580" size="242 40" />
+    </DataNode>
+    <DataNode name="DataNode94759099303568">
+        <DataNodeGui position="165 1692" size="242 40" />
+    </DataNode>
+    <DataNode name="DataNode94759099376080">
+        <DataNodeGui position="-1108 1692" size="242 40" />
+    </DataNode>
+    <DataNode name="DataNode94759099379568">
+        <DataNodeGui position="-2500 1612" size="242 40" />
+    </DataNode>
+    <NotEngine name="NotEngine94623859489712">
+        <NodeTaskGui position="-838 507" />
+    </NotEngine>
+    <PyFile name="PyFile94825461516848">
+        <NodeTaskGui position="-2440 166" />
+    </PyFile>
+    <PyFile name="PyFile94825461524128">
+        <NodeTaskGui position="-2440 -138" />
+    </PyFile>
+    <PyExecute name="PyExecute94825465406912">
+        <NodeTaskGui position="-1828 -218" />
+    </PyExecute>
+    <RTScheduler name="RTScheduler94825465502520">
+        <NodeTaskGui position="-2437 54" />
+    </RTScheduler>
+    <PyExecute name="PyExecute94825465560096">
+        <NodeTaskGui position="-1704.21 114.597" />
+    </PyExecute>
+    <NotEngine name="NotEngine94248918513872">
+        <NodeTaskGui position="-2230.85 427.139" />
+    </NotEngine>
+    <NotEngine name="NotEngine94623874943360">
+        <NodeTaskGui position="-1548.13 479.017" />
+    </NotEngine>
+    <NotEngine name="NotEngine94623874990608">
+        <NodeTaskGui position="-156 559" />
+    </NotEngine>
+    <NotEngine name="NotEngine94079525650928">
+        <NodeTaskGui position="435 507" />
+    </NotEngine>
+    <NotEngine name="NotEngine94079525653664">
+        <NodeTaskGui position="1117 559" />
+    </NotEngine>
+    <NotEngine name="NotEngine94766534795632">
+        <NodeTaskGui position="-1062 1051" />
+    </NotEngine>
+    <NotEngine name="NotEngine94766534798368">
+        <NodeTaskGui position="-2455 971" />
+    </NotEngine>
+    <NotEngine name="NotEngine94766534801104">
+        <NodeTaskGui position="893 1103" />
+    </NotEngine>
+    <NotEngine name="NotEngine94766534803840">
+        <NodeTaskGui position="-1773 1023" />
+    </NotEngine>
+    <NotEngine name="NotEngine94766534806576">
+        <NodeTaskGui position="-380 1103" />
+    </NotEngine>
+    <NotEngine name="NotEngine94766534816288">
+        <NodeTaskGui position="211 1051" />
+    </NotEngine>
+    <NotEngine name="NotEngine94759099295056">
+        <NodeTaskGui position="-1430 1707" />
+    </NotEngine>
+    <NotEngine name="NotEngine94759099297792">
+        <NodeTaskGui position="-2823 1627" />
+    </NotEngine>
+    <NotEngine name="NotEngine94759099310432">
+        <NodeTaskGui position="-2141 1679" />
+    </NotEngine>
+    <NotEngine name="NotEngine94759099313168">
+        <NodeTaskGui position="-748 1759" />
+    </NotEngine>
+    <NotEngine name="NotEngine94759099315904">
+        <NodeTaskGui position="-157 1707" />
+    </NotEngine>
+    <NotEngine name="NotEngine94759099382128">
+        <NodeTaskGui position="525 1759" />
+    </NotEngine>
+</Node>

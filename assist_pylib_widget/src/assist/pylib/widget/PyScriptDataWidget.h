@@ -1,0 +1,55 @@
+#pragma once
+
+#include <assist/core/visual/WidgetData.h>
+#include <assist/core/model/DataNode.h>
+#include <assist/pylib/data/DataScript.h>
+#include <assist/core/model/Params.h>
+#include <imgui_internal.h>
+#include <GLFW/glfw3.h>
+
+namespace assist::pylib {
+
+
+
+class DataScriptWidget : public assist::core::visual::WidgetData {
+public:
+
+	DataScriptWidget(core::BaseDataContainer * p) : m_data(p) {}
+
+    void draw(float width, float height) override
+    {
+		if( height > 0 )
+		{
+			float originalPosy = ImGui::GetCursorPosY();
+			ImGui::SetCursorPosY(originalPosy + (height - ImGui::GetFontSize())/2 - 3);
+
+			ImGui::PushItemWidth(width);
+
+			ImGui::InputText(" ","Script visualization available only in the left pane",48,ImGuiInputTextFlags_ReadOnly);
+			ImGui::PopItemWidth();
+			ImGui::SetCursorPosY(originalPosy);
+
+			return;
+		}
+
+		core::DataNode<DataScript>* data = dynamic_cast<core::DataNode<DataScript> *>(m_data);
+		if(data == NULL) return;
+
+		int inputSize = std::max(500,(int) data->getValue().getScript().size()*2);
+		inputChar = new char[inputSize];
+		strcpy(inputChar,data->getValue().getScript().c_str());
+
+		if(ImGui::InputTextMultiline(" ",inputChar,inputSize, ImVec2(width,-1)))
+			data->beginEdit().setScript(std::string(inputChar));
+	}
+
+private:
+	char* inputChar;
+	core::BaseDataContainer * m_data;
+
+};
+
+
+
+}
+
