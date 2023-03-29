@@ -7,11 +7,11 @@
 #include <imgui_internal.h>
 #include <GLFW/glfw3.h>
 
-namespace assist::pylib {
+namespace assist::python {
 
 
 
-class DataScriptWidget : public assist::core::visual::WidgetData {
+class DataScriptWidget : public assist::visual::WidgetData {
 public:
 
 	DataScriptWidget(core::BaseDataContainer * p) : m_data(p) {}

@@ -13,7 +13,7 @@
 #include <dlfcn.h>
 
 
-namespace assist::pylib {
+namespace assist::python {
 
 class PyWrapper {
 public:

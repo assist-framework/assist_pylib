@@ -1,16 +1,18 @@
 <?xml version="1.0" ?>
 <Node>
     <Context>
-        <GuiLocation viewLocation="-2551.4 437.365 -1491.4 1149.36" />
+        <LeftPaneViewDrawingContainer drawnItems="Context" />
+        <MainViewDrawingContainer drawnItems="Node view" />
+        <GuiLocation viewLocation="-2674.29 384.365 -1368.5 1202.36" />
     </Context>
     <DataNode name="DataString">
         <DataNodeGui position="-2273 524" size="719 102" />
     </DataNode>
     <DataNode name="DataNode94825450396232">
-        <DataNodeGui position="-2228 204" size="326 40" />
+        <DataNodeGui position="-2228 204" size="340 40" />
     </DataNode>
     <DataNode name="DataNode94825459535192">
-        <DataNodeGui position="-2228 -116" size="326 40" />
+        <DataNodeGui position="-2228 -116" size="340 40" />
     </DataNode>
     <DataNode name="DataVecDouble">
         <DataNodeGui position="-2020 364" size="474 118" />
@@ -34,19 +36,19 @@
         <DataNodeGui position="-2532 524" size="242 102" />
     </DataNode>
     <DataNode name="DataVecVec3d">
-        <DataNodeGui position="-1540 668" size="761 134" />
+        <DataNodeGui position="-1540 668" size="789 134" />
     </DataNode>
     <DataNode name="DataNode94825459103680">
-        <DataNodeGui position="-2196 92" size="347 40" />
+        <DataNodeGui position="-2196 92" size="361 40" />
     </DataNode>
     <DataNode name="DataVec3d">
-        <DataNodeGui position="-2532 812" size="347 118" />
+        <DataNodeGui position="-2532 812" size="361 118" />
     </DataNode>
     <DataNode name="DataInt">
         <DataNodeGui position="-2532 364" size="242 118" />
     </DataNode>
     <DataNode name="DataRigid">
-        <DataNodeGui position="-2171 812" size="361 118" />
+        <DataNodeGui position="-2171 812" size="375 118" />
     </DataNode>
     <DataNode name="DataFloat">
         <DataNodeGui position="-2276 364" size="242 118" />

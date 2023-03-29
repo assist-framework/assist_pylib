@@ -6,7 +6,7 @@
 #include <assist/core/components/RTScheduler.h>
 //#include <assist/core/data/DataCallback.h>
 
-namespace assist::pylib {
+namespace assist::python {
 
 class PyExecute : public assist::core::TaskNode {
 public:

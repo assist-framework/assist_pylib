@@ -4,7 +4,7 @@
 //#include <assist/pylib/components/DataTerminal.h>
 //#include <assist/core/BaseObject.h>
 //
-//namespace assist::pylib {
+//namespace assist::python {
 //
 //class PyTerminal : public assist::core::BaseObject {
 //public:

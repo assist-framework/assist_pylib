@@ -8,7 +8,7 @@
 #include <vector>
 #include <assist/pylib/module/Ros2PythonModule.h>
 
-namespace assist::pylib {
+namespace assist::python {
 
 
 class Ros2PythonType {

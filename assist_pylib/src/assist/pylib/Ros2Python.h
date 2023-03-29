@@ -9,7 +9,7 @@
 #include <assist/core/model/Base.h>
 #include <cxxabi.h>
 
-namespace assist::pylib {
+namespace assist::python {
 
 class Ros2Python {
 public:

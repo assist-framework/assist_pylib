@@ -8,7 +8,7 @@
 #include <assist/pylib/data/DataScript.h>
 #include <assist/core/type/FileName.h>
 
-namespace assist::pylib {
+namespace assist::python {
 
 class PyFile : public assist::core::TaskNode {
 public:

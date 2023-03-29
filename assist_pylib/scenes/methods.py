@@ -1,7 +1,7 @@
 import sys
 import numpy
-import libros2_pylib as pylib
-import libros2_pybinding_general as pybinding_general
+import libassist_pylib as pylib
+import libassist_pybinding_general as pybinding_general
 
 incr = 0
 CTX=pylib.root()

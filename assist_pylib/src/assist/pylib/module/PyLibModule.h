@@ -2,7 +2,7 @@
 
 #include <assist/pylib/Ros2Python.h>
 
-namespace assist::pylib {
+namespace assist::python {
 
 
 class PyLibModule {

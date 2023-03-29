@@ -5,7 +5,7 @@
 #include <fstream>
 #include <string>
 
-namespace assist::pylib {
+namespace assist::python {
 
 class DataScript {
 public:

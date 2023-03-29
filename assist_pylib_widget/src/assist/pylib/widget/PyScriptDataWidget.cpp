@@ -1,9 +1,9 @@
 #include <assist/pylib/widget/PyScriptDataWidget.h>
 #include <assist/core/visual/WidgetFactory.h>
 
-namespace assist::pylib {
+namespace assist::python {
 
-int imageWidgets = core::visual::WidgetFactory::RegisterClass()
+int imageWidgets = visual::WidgetFactory::RegisterClass()
 .add<core::DataNode<DataScript>, DataScriptWidget >()
         ;
 

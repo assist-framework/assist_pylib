@@ -18,7 +18,7 @@
 #define DEBUG_PRINT(A)
 //#define DEBUG_PRINT(A) std::cout << A << std::endl;
 
-namespace assist::pylib {
+namespace assist::python {
 
 //Python object containing a ros2base sptr and the map of binding functions avalaible
 typedef struct {

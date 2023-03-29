@@ -5,7 +5,7 @@
 #include <assist/core/helper/Scheduler.h>
 #include <thread>
 
-namespace assist::pylib {
+namespace assist::python {
 
 PyObject * PyLibModule::ros2_root(PyObject */*self*/, PyObject */*args*/) {
     assist::core::Context * root = assist::core::Context::getRootContext();

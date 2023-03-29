@@ -2,7 +2,7 @@
 #include <mutex>
 #include <assist/core/helper/Scheduler.h>
 #include <assist/core/helper/PluginRepository.h>
-namespace assist::pylib {
+namespace assist::python {
 
 
 
