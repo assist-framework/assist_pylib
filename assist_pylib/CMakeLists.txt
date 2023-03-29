@@ -16,13 +16,18 @@ file(GLOB_RECURSE SOURCE_FILES
     "src/*.cpp"
 )
 
+file(GLOB_RECURSE SCENE_FILES
+    "scenes/*.flow"
+    "scenes/*.flow.view"
+)
+
 find_package(PythonInterp 3 REQUIRED)
 find_package(PythonLibs 3 REQUIRED)
 find_package(assist_core REQUIRED )
 
 include_directories(${PYTHON_INCLUDE_DIRS})
 
-add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
+add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES} ${SCENE_FILES})
 target_link_libraries(${PROJECT_NAME} assist_core ${PYTHON_LIBRARIES} )
 #target_link_options(${PROJECT_NAME} PUBLIC "LINKER:-export-dynamic")
 create_package()
