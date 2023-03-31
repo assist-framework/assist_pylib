@@ -3,7 +3,7 @@
     <RequiredPlugin plugin="ros2_flow" />
     <RequiredPlugin plugin="ros2_sofa_data" />
     <RequiredPlugin plugin="ros2_sofa_task" />
-    <DataNode name="SofaSimulation" saveValue="1" loadValue="1" template="ros2::sofaplugin::DataSofaSimulation" value="" />
+    <DataNode name="SofaSimulation" saveValue="1" loadValue="1" template="assist::sofaplugin::DataSofaSimulation" value="" />
     <SofaSimulationLoader name="SofaSimulationLoader" printLog="1" filename="../../../../../../gitlab.inria.fr/mimesis/sperry/scenes/NewCollisionAlgorithm/StandAloneOnGel.scn">
         <OutputLink name="simulation" linked="SofaSimulation" />
     </SofaSimulationLoader>
