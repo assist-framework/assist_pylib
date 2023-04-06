@@ -5,6 +5,7 @@
 #include <assist/core/model/TaskNode.h>
 #include <assist/core/components/RTScheduler.h>
 //#include <assist/core/data/DataCallback.h>
+#include <assist/core/model/TaskPolicy.h>
 
 namespace assist::python {
 
@@ -20,11 +21,20 @@ public:
     , d_script(initLink(&d_script,"script","Script data"))
 	, d_executeOnScriptChange(initParams(&d_executeOnScriptChange, true, "executeOnScriptChange","Execute when the script is changed"))
 	{
-        d_script.addOption(core::LinkOption::REQUIRED);
-        if(!d_executeOnScriptChange.getValue())
-			d_script.addOption(core::LinkOption::NO_CALLBACK);
 
-		d_executeOnScriptChange.addCallback([=]{ d_script.setOption(core::LinkOption::REQUIRED | (core::LinkOption::NO_CALLBACK * !d_executeOnScriptChange.getValue()));});
+        m_task =  installTask({&d_scheduler }, std::bind(&PyExecute::execute,this))
+                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseDataLink*>{&d_script});
+
+        if(d_executeOnScriptChange.getValue())
+            m_task.registerInput(&d_script);
+
+		d_executeOnScriptChange.addCallback([&]
+        {
+            if(d_executeOnScriptChange.getValue())
+                m_task.registerInput(&d_script);
+            else
+                m_task.unregisterInput(&d_script);
+        });
 
     }
 
@@ -32,6 +42,9 @@ public:
 	{
 		d_script.getValue().execute();
 	}
+
+    core::TaskNode::LocalTask::SPtr m_task;
+
 };
 
 }

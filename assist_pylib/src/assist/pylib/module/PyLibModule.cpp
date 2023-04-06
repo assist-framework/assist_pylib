@@ -24,23 +24,23 @@ PyObject * PyLibModule::ros2_load_plugin(PyObject */*self*/, PyObject * args) {
     return Ros2Python::returnNone();
 }
 
-PyObject * PyLibModule::ros2_load_gl(PyObject */*self*/, PyObject * args) {
-    auto pargs = Ros2Python::parseArguments<bool>(args);
-    if (! pargs->isValid()) return Ros2Python::returnError(pargs->error());
-
-    bool val = *pargs->get<0>();
-
-    assist::core::helper::PluginRepository::load_gl_plugins(val);
-    return Ros2Python::returnNone();
-}
-
-PyObject * PyLibModule::ros2_load_qt(PyObject */*self*/, PyObject * args) {
-    auto pargs = Ros2Python::parseArguments<bool>(args);
-    bool val = *pargs->get<0>();
-
-    assist::core::helper::PluginRepository::load_qt_plugins(val);
-    return Ros2Python::returnNone();
-}
+//PyObject * PyLibModule::ros2_load_gl(PyObject */*self*/, PyObject * args) {
+//    auto pargs = Ros2Python::parseArguments<bool>(args);
+//    if (! pargs->isValid()) return Ros2Python::returnError(pargs->error());
+//
+//    bool val = *pargs->get<0>();
+//
+//    assist::core::helper::PluginRepository::load_gl_plugins(val);
+//    return Ros2Python::returnNone();
+//}
+//
+//PyObject * PyLibModule::ros2_load_qt(PyObject */*self*/, PyObject * args) {
+//    auto pargs = Ros2Python::parseArguments<bool>(args);
+//    bool val = *pargs->get<0>();
+//
+//    assist::core::helper::PluginRepository::load_qt_plugins(val);
+//    return Ros2Python::returnNone();
+//}
 
 //PyObject * ros2_load_scene(PyObject */*self*/, PyObject * args) {
 //    assist::core::Context * root = assist::core::Context::getRootContext();

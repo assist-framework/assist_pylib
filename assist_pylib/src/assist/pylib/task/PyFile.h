@@ -7,6 +7,7 @@
 #include <assist/pylib/Ros2Python.h>
 #include <assist/pylib/data/DataScript.h>
 #include <assist/core/type/FileName.h>
+#include <assist/core/model/TaskPolicy.h>
 
 namespace assist::python {
 
@@ -21,8 +22,11 @@ public:
 	: d_script(initLink(&d_script,"script","Filename of the script"))
 	, d_filename(initParams(&d_filename,"filename","Filename of the script"))
 	{
-		d_script.addOption(core::LinkOption::REQUIRED);
-		d_filename.addCallback(std::bind(&PyFile::execute,this));
+
+        m_task =  installTask({ }, std::bind(&PyFile::execute,this))
+                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseDataLink*>{&d_script});
+
+		d_filename.addCallback([&](){m_task.execute();});
 	}
 
 	virtual void init()
@@ -32,8 +36,6 @@ public:
 
 	virtual void execute ()
 	{
-		if(!d_script.isSatisfied()) return;
-
 		std::ifstream fp(d_filename.getValue().c_str());
 
 		if (! fp.is_open()) {
@@ -53,6 +55,8 @@ public:
 
 protected:
     struct stat m_attr;
+    core::TaskNode::LocalTask::SPtr m_task;
+
 //    QTimer m_timer;
 
 };
