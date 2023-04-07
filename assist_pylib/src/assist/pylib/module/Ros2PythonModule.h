@@ -121,7 +121,7 @@ protected:
         unsigned id=0;
         for (auto it=map.cbegin();it!=map.cend();it++) {
             m_methods[id].ml_name = strdup(it->first.c_str());
-            m_methods[id].ml_meth = (PyCFunction)it->second.command;
+            m_methods[id].ml_meth = (PyCFunction) (void*)it->second.command;
             m_methods[id].ml_flags = METH_VARARGS|METH_KEYWORDS;
             m_methods[id].ml_doc = strdup(it->second.help.c_str());
             id++;

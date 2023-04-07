@@ -6,13 +6,13 @@ namespace assist::python {
 
 
 
-static void initPlugin(void) __attribute__((constructor));
-static void initPlugin(void) {
-    std::filesystem::path filepath(assist::core::helper::PluginRepository::getPluginDirPath() + "/libros2_sofa_data.so");
+//static void initPlugin(void) __attribute__((constructor));
+//static void initPlugin(void) {
+//    std::filesystem::path filepath(assist::core::helper::PluginRepository::getPluginDirPath() + "/libros2_sofa_data.so");
 
-    if (filepath.empty()) return;
+//    if (filepath.empty()) return;
 
-    core::helper::PluginRepository::load_plugin(filepath);
-}
+//    core::helper::PluginRepository::load_plugin(filepath);
+//}
 
 }

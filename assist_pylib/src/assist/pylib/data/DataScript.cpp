@@ -1,5 +1,3 @@
-#pragma once
-
 #include <assist/pylib/data/DataScript.h>
 #include <assist/core/ObjectFactory.h>
 

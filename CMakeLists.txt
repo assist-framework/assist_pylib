@@ -1,7 +1,4 @@
-add_subdirectory(assist_pylib)
+add_cmake_plugin(lib/assist_pylib/assist_pylib)
+add_cmake_plugin(lib/assist_pylib/assist_pylib_widget)
 
-find_package(assist_imgui QUIET)
-if(assist_imgui_FOUND)
-    add_subdirectory(assist_pylib_widget)
-endif()
 
