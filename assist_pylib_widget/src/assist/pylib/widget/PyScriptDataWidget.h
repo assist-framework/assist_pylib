@@ -25,7 +25,7 @@ public:
 
 			ImGui::PushItemWidth(width);
 
-			ImGui::InputText(" ","Script visualization available only in the left pane",48,ImGuiInputTextFlags_ReadOnly);
+            ImGui::InputText(" ","Script visualization available only in the left pane",48,ImGuiInputTextFlags_ReadOnly);
 			ImGui::PopItemWidth();
 			ImGui::SetCursorPosY(originalPosy);
 
