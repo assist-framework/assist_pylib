@@ -24,7 +24,7 @@ public:
 	{
 
         m_task =  installTask({ }, std::bind(&PyFile::execute,this))
-                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseDataLink*>{&d_script});
+                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_script});
 
 		d_filename.addCallback([&](){m_task.execute();});
 	}

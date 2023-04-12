@@ -23,7 +23,7 @@ public:
 	{
 
         m_task =  installTask({&d_scheduler }, std::bind(&PyExecute::execute,this))
-                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseDataLink*>{&d_script});
+                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_script});
 
         if(d_executeOnScriptChange.getValue())
             m_task.registerInput(&d_script);
