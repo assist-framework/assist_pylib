@@ -93,7 +93,7 @@ PyObject * getPyRos2ObjectType(PyWrapper::SPtr wrapper) {
 
 
 
-PyMODINIT_FUNC PyInit_libros2_pylib(void) {
+PyMODINIT_FUNC PyInit_libassist_pylib(void) {
     if (PyType_Ready(&PyRos2ObjectType) < 0) return NULL;
 
     PyObject* m_ros2Object = PyModule_Create(PyLibModule::getModule());
@@ -135,17 +135,17 @@ PyWrapper::SPtr Ros2PythonModule::reinterpret_base(PyObject * self) {
 }
 
 void Ros2PythonModule::initModule() {
-    wchar_t name[] = L"libros2_pylib";
+    wchar_t name[] = L"libassist_pylib";
     Py_SetProgramName(name);
 
-    PyImport_AppendInittab("libros2_pylib", &PyInit_libros2_pylib);
+    PyImport_AppendInittab("libassist_pylib", &PyInit_libassist_pylib);
     Py_Initialize();
 
     //solve the unlinked to dynamic lib of python
     dlopen("libpython3.10.so.1.0", RTLD_GLOBAL | RTLD_NOW );
 
     PyRun_SimpleString("import sys");
-    PyRun_SimpleString("import libros2_pylib as pylib");
+    PyRun_SimpleString("import libassist_pylib as pylib");
 
     initNumpy();
 }
