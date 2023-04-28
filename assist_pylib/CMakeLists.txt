@@ -4,6 +4,7 @@ project(assist_pylib)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_FIND_LIBRARY_SUFFIXES ".so" ".a")
 add_compile_options(-Wall -Wextra -Wpedantic)
+set(CMAKE_CXX_FLAGS -Wl,--no-as-needed)
 
 include_directories(src/)
 
@@ -28,6 +29,6 @@ find_package(assist_core REQUIRED )
 include_directories(${PYTHON_INCLUDE_DIRS})
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES} ${SCENE_FILES})
-target_link_libraries(${PROJECT_NAME} assist_core ${PYTHON_LIBRARIES} )
+target_link_libraries(${PROJECT_NAME} assist_core ${PYTHON_LIBRARIES})
 #target_link_options(${PROJECT_NAME} PUBLIC "LINKER:-export-dynamic")
 create_package()

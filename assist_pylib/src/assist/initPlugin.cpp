@@ -9,6 +9,9 @@ namespace assist::python {
 
 static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
+    //solve the unlinked to dynamic lib of python
+    dlopen("libpython3.10.so.1.0", RTLD_GLOBAL | RTLD_NOW );
+
 	if (! Py_IsInitialized())
 		Ros2PythonModule::initModule();
 

@@ -92,6 +92,8 @@ public:
 
     static void getCommands(const std::type_info& p, PyWrapper::MapCommand::Map & res);
 
+    static void listPyCommands();
+
 private:
     static FactoryType & getFactory() {
         static FactoryType * s_factory = NULL;

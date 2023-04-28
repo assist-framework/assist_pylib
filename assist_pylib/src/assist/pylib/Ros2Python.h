@@ -72,6 +72,10 @@ public:
         return pReturn;
     }
 
+    static void listPyCommands() {
+        Ros2PythonModule::listPyCommands();
+    }
+
     static void executeCommand(const std::string & command) {
         PyErr_Clear();
         PyRun_SimpleString(command.c_str());

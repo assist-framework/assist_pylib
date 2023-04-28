@@ -8,17 +8,14 @@
 #include <assist/pylib/module/PyLibModule.h>
 #include <assist/core/helper/FileRepository.h>
 
-//#define OLD_ATTTRO
-
-
-
 #define QUOTE(x) Q(x)
 #define Q(x) #x
 
 #define DEBUG_PRINT(A)
-//#define DEBUG_PRINT(A) std::cout << A << std::endl;
 
 namespace assist::python {
+
+static PyObject* s_assistModule = NULL;
 
 //Python object containing a ros2base sptr and the map of binding functions avalaible
 typedef struct {
@@ -91,17 +88,15 @@ PyObject * getPyRos2ObjectType(PyWrapper::SPtr wrapper) {
     return PyType_FromSpec(&spec);
 }
 
-
-
 PyMODINIT_FUNC PyInit_libassist_pylib(void) {
     if (PyType_Ready(&PyRos2ObjectType) < 0) return NULL;
 
-    PyObject* m_ros2Object = PyModule_Create(PyLibModule::getModule());
-    if (m_ros2Object == NULL) return NULL;
+    s_assistModule = PyModule_Create(PyLibModule::getModule());
+    if (s_assistModule == NULL) return NULL;
 
-    PyModule_AddObject(m_ros2Object, "Ros2Object", (PyObject *)&PyRos2ObjectType);
+    PyModule_AddObject(s_assistModule, "Ros2Object", (PyObject *)&PyRos2ObjectType);
 
-    return m_ros2Object;
+    return s_assistModule;
 }
 
 PyObject* Ros2PythonModule::createPyObject(PyWrapper::SPtr sptr) {
@@ -141,13 +136,27 @@ void Ros2PythonModule::initModule() {
     PyImport_AppendInittab("libassist_pylib", &PyInit_libassist_pylib);
     Py_Initialize();
 
-    //solve the unlinked to dynamic lib of python
-    dlopen("libpython3.10.so.1.0", RTLD_GLOBAL | RTLD_NOW );
-
     PyRun_SimpleString("import sys");
     PyRun_SimpleString("import libassist_pylib as pylib");
 
     initNumpy();
+}
+
+void Ros2PythonModule::listPyCommands() {
+
+    PyObject *pModuleTest = PyImport_ImportModule("__main__"); // new reference
+    PyObject *const pDict = PyModule_GetDict(pModuleTest); // borrowed
+
+    // find functions
+    std::cout << "Functions of testModule:\n";
+    PyObject *pKey = nullptr, *pValue = nullptr;
+    for (Py_ssize_t i = 0; PyDict_Next(pDict, &i, &pKey, &pValue);) {
+        const char *key = PyUnicode_AsUTF8(pKey);
+        if (PyFunction_Check(pValue)) {
+            std::cout << "function '" << key << "'\n";
+        }
+    }
+    Py_DECREF(pModuleTest);
 }
 
 void Ros2PythonModule::initNumpy() {
@@ -185,9 +194,6 @@ void Ros2PythonModule::getCommands(const std::type_info& p, PyWrapper::MapComman
         }
     }
 }
-
-
-
 
 //This buffer is needed for the upcast function but we don't really use it. We just need that it has sufficient size
 //I choose 32 int but I don't really know which size is necessary

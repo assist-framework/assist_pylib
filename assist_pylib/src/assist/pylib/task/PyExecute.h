@@ -38,9 +38,10 @@ public:
 
     }
 
-	virtual void execute()
-	{
-		d_script.getValue().execute();
+    virtual void execute() {
+        std::cout << "==============" << std::endl;
+        assist::python::Ros2Python::executeCommand(d_script.getValue().getScript());
+        assist::python::Ros2Python::listPyCommands();
 	}
 
     core::TaskNode::LocalTask::SPtr m_task;
