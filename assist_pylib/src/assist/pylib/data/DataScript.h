@@ -52,10 +52,6 @@ public:
         s = ltrim(rtrim(s));
     }
 
-    void execute() const {
-        Ros2Python::executeCommand(m_script);
-    }
-
 private:
     std::string m_script;
 };

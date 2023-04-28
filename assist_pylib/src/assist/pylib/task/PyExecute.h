@@ -14,28 +14,12 @@ public:
 
     core::Signal d_signal;
 	core::DataLinkIn<DataScript> d_script;
-	core::Params<bool> d_executeOnScriptChange;
 
 	PyExecute()
     : d_signal(initLink(&d_signal,"signal","Signal To trigger"))
-    , d_script(initLink(&d_script,"script","Script data"))
-	, d_executeOnScriptChange(initParams(&d_executeOnScriptChange, true, "executeOnScriptChange","Execute when the script is changed"))
-	{
-
-        m_task =  installTask({&d_signal }, std::bind(&PyExecute::execute,this))
+    , d_script(initLink(&d_script,"script","Script data")) {
+        installTask({&d_signal }, std::bind(&PyExecute::execute,this))
         .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_script});
-
-        if(d_executeOnScriptChange.getValue())
-            m_task.registerInput(&d_script);
-
-		d_executeOnScriptChange.addCallback([&]
-        {
-            if(d_executeOnScriptChange.getValue())
-                m_task.registerInput(&d_script);
-            else
-                m_task.unregisterInput(&d_script);
-        });
-
     }
 
     virtual void execute() {
@@ -43,8 +27,6 @@ public:
         assist::python::Ros2Python::executeCommand(d_script.getValue().getScript());
         assist::python::Ros2Python::listPyCommands();
 	}
-
-    core::TaskNode::LocalTask::SPtr m_task;
 
 };
 
