@@ -28,27 +28,18 @@ public:
 
     DataPyFunction()
     : d_module(initParams(&d_module,std::string("__main__"), "module","Filename of the script"))
-    , d_function(initParams(&d_function,"function","Filename of the script"))	{
-//        d_function.addCallback([&](){
-//            std::cout << "Function changed " << d_function.getValue() << std::endl;;
-//        });
-	}
+    , d_function(initParams(&d_function,"function","Filename of the script")) {}
 
     void setFunction(assist::python::ModuleCommand c) {
-        m_function = c;
-        d_function.setValue(m_function.toString());
+        d_function.setValue(c.toString());
     }
 
     std::string getFunctionName() const {
         return d_function.getValue();
     }
 
-    const assist::python::ModuleCommand & getFunction() const {
-        if (! m_function.isValid()) {
-            m_function = Ros2Python::getPyFunction(d_function.getValue().c_str(),d_module.getValue().c_str());
-        }
-
-        return m_function;
+    assist::python::ModuleCommand getFunction() const {
+        return Ros2Python::getPyFunction(d_function.getValue().c_str(),d_module.getValue().c_str());
     }
 
     const std::string & getModule() const {
@@ -59,8 +50,6 @@ public:
         d_module.setValue(m);
     }
 
-private:
-    mutable assist::python::ModuleCommand m_function;
 };
 
 }
