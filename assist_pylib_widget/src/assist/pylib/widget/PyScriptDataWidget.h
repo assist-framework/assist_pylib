@@ -18,7 +18,7 @@ public:
     : m_data(p) {}
 
     void draw(float width, float height) override {
-        if(ImGui::InputTextMultiline(" ",(char*) m_data->getValue().getScript().c_str(),m_data->getValue().getScript().size(), ImVec2(width,-1), ImGuiInputTextFlags_ReadOnly))
+        if(ImGui::InputTextMultiline(" ",(char*) m_data->getValue().getScript().c_str(),m_data->getValue().getScript().size(), ImVec2(width,height), ImGuiInputTextFlags_ReadOnly))
             m_data->beginEdit().setScript(m_data->getValue().getScript().c_str());
 	}
 
