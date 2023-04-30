@@ -75,6 +75,21 @@ public:
     virtual bool isEq(const std::type_info & p) = 0;
 };
 
+class ModuleCommand {
+public:
+    ModuleCommand();
+    ModuleCommand(const char*, PyObject *f);
+    virtual ~ModuleCommand() {}
+    const char * toString() const { return m_name.c_str(); }
+    bool isValid() const { return m_function!=NULL; }
+    PyObject* execute(PyObject* args = NULL) const;
+    inline bool operator==(const ModuleCommand & m) { return m_function == m.m_function; }
+
+private:
+    std::string m_name;
+    PyObject * m_function;
+};
+
 class Ros2PythonModule {
 public:
 
@@ -92,7 +107,7 @@ public:
 
     static void getCommands(const std::type_info& p, PyWrapper::MapCommand::Map & res);
 
-    static void listPyCommands();
+    static std::vector<ModuleCommand> listPyCommands(const char * module);
 
 private:
     static FactoryType & getFactory() {

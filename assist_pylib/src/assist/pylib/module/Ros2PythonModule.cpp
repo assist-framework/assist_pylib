@@ -142,21 +142,43 @@ void Ros2PythonModule::initModule() {
     initNumpy();
 }
 
-void Ros2PythonModule::listPyCommands() {
+ModuleCommand::ModuleCommand()
+: m_function(NULL){}
 
-    PyObject *pModuleTest = PyImport_ImportModule("__main__"); // new reference
+ModuleCommand::ModuleCommand(const char * name,PyObject *f)
+: m_name(name)
+, m_function(f){}
+
+PyObject* ModuleCommand::execute(PyObject* args) const {
+    if (m_function==NULL) return NULL;
+
+    if (args == NULL) {
+        PyObject * res = PyObject_CallNoArgs(m_function);
+
+        PyRun_SimpleString("sys.stdout.flush()");
+        PyRun_SimpleString("sys.stderr.flush()");
+
+        return res;
+    } else {
+        std::cerr << "No implementation of execute with arguments" << std::endl;
+        return NULL;
+    }
+}
+
+std::vector<ModuleCommand> Ros2PythonModule::listPyCommands(const char * module) {
+    PyObject *pModuleTest = PyImport_ImportModule(module); // new reference
     PyObject *const pDict = PyModule_GetDict(pModuleTest); // borrowed
 
-    // find functions
-    std::cout << "Functions of testModule:\n";
     PyObject *pKey = nullptr, *pValue = nullptr;
+    std::vector<ModuleCommand> res;
     for (Py_ssize_t i = 0; PyDict_Next(pDict, &i, &pKey, &pValue);) {
-        const char *key = PyUnicode_AsUTF8(pKey);
         if (PyFunction_Check(pValue)) {
-            std::cout << "function '" << key << "'\n";
+            res.push_back(ModuleCommand(PyUnicode_AsUTF8(pKey),pValue));
         }
     }
     Py_DECREF(pModuleTest);
+
+    return res;
 }
 
 void Ros2PythonModule::initNumpy() {

@@ -72,8 +72,23 @@ public:
         return pReturn;
     }
 
-    static void listPyCommands() {
-        Ros2PythonModule::listPyCommands();
+    static ModuleCommand getPyFunction(const char * fctName, const char * module) {
+        PyObject *pName = PyUnicode_FromString(module);
+        if (pName == NULL) return ModuleCommand();
+
+        PyObject *pModule = PyImport_Import(pName);
+        Py_XDECREF(pName);
+        if (pModule == NULL) return ModuleCommand();
+
+        PyObject * pFunc = PyObject_GetAttrString(pModule, fctName);
+        Py_XDECREF(pModule);
+        if (pFunc == NULL) return ModuleCommand();
+
+        return ModuleCommand(fctName,pFunc);
+    }
+
+    static std::vector<ModuleCommand> listPyCommands(const char * module) {
+        return Ros2PythonModule::listPyCommands(module);
     }
 
     static void executeCommand(const std::string & command) {
