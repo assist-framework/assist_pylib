@@ -7,6 +7,7 @@
 #include <assist/pylib/Ros2Python.h>
 #include <assist/core/type/FileName.h>
 #include <assist/core/model/TaskPolicy.h>
+#include <assist/pylib/LinkFactory.h>
 
 namespace assist::python {
 
@@ -36,7 +37,8 @@ public:
         m_types.push_back(type);
     }
 
-    void delType(unsigned i) {
+    void delIndex(unsigned i) {
+        if (i>=m_types.size()) return;
         m_types.erase(m_types.begin()+i);
     }
 
@@ -48,103 +50,123 @@ private:
     std::vector<std::string> m_types;
 };
 
-class DataPyFunction : public core::ParametricContainer {
+class DataPyFunction {
 public:
 
-    core::Params<std::string> d_module;
-    core::Params<std::string> d_function;
-
     friend std::istream& operator >> ( std::istream& in, DataPyFunction & d) {
-        d.d_function.setValue(std::string(std::istreambuf_iterator<char>(in), {}));
+        std::getline(in, d.m_module, ':');
+        std::getline(in, d.m_function);
         return in;
     }
 
     friend std::ostream& operator << ( std::ostream& out, const DataPyFunction & d) {
-        out << d.d_function.getValue();
+        out << d.m_module << ":" << d.m_function;
         return out;
     }
 
     DataPyFunction()
-    : d_module(initParams(&d_module,std::string("__main__"), "module","Filename of the script"))
-    , d_function(initParams(&d_function,"function","Filename of the script")) {}
+    : m_module("__main__") {}
 
-    void setFunction(assist::python::ModuleCommand c) {
-        d_function.setValue(c.toString());
+    void setFunction(const char * m) {
+        m_function = std::string(m);
     }
 
-    std::string getFunctionName() const {
-        return d_function.getValue();
+    const std::string & getFunctionName() const {
+        return m_function;
     }
 
-    assist::python::ModuleCommand getFunction() const {
-        return Ros2Python::getPyFunction(d_function.getValue().c_str(),d_module.getValue().c_str());
-    }
+//    assist::python::ModuleCommand getFunction() const {
+//        return Ros2Python::getPyFunction(d_function.getValue().c_str(),d_module.getValue().c_str());
+//    }
 
     const std::string & getModule() const {
-        return d_module.getValue();
+        return m_module;
     }
 
     void setModule(const char * m) {
-        d_module.setValue(m);
+        m_module = std::string(m);
     }
 
+private:
+    std::string m_function;
+    std::string m_module;
 };
 
 class PyExecuteFunction : public assist::core::TaskNode {
 public:
 
     Signal d_signal;
+    Params<DataPyFunction> d_function;
     Params<PyFunctionArgument> p_in_args;
     Params<PyFunctionArgument> p_inout_args;
     Params<PyFunctionArgument> p_out_args;
 
-//    Params<DataPyFunction> d_function;
 
     PyExecuteFunction()
     : d_signal(initLink(&d_signal,"signal","Filename of the script"))
+    , d_function(initParams(&d_function,"function","Link to funciton"))
     , p_in_args(initParams(&p_in_args,"input","types of input params"))
     , p_inout_args(initParams(&p_inout_args,"inout","types of inout params"))
-    , p_out_args(initParams(&p_out_args,"ouput","types of output params"))
-//    , d_function(initParams(&d_function,"function","Link to funciton"))
-    {
-//        installTask({ &d_signal }, std::bind(&PyExecuteFunction::execute,this))
-//        .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_function});
+    , p_out_args(initParams(&p_out_args,"ouput","types of output params")) {
+        installTask({ &d_signal }, std::bind(&PyExecuteFunction::execute,this))
+        .addPolicy<core::TaskPolicy_AllInputRequired>();
 
-        p_in_args.addCallback([&](){
-            auto it=getInputLinks().cbegin();
-            unsigned i=0;
-            while (it!=getInputLinks().cend() && i<p_in_args.getValue().getTypes().size()) {
-                std::cout << "IN LOOP" << std::endl;
-                bool same_type = core::helper::NameDecoder::decodeFullName((*it)->getTypeInfo()) == p_in_args.getValue().getTypes()[i];
-                std::cout << core::helper::NameDecoder::decodeFullName((*it)->getTypeInfo()) << " vs "  << p_in_args.getValue().getTypes()[i] << " ==> " << same_type << std::endl;
-                if (!same_type) break;
-                it++;
-                i++;
-            }
-            std::cout << "CREATE AT INDEX" << i << std::endl;
+        p_in_args.addCallback(std::bind(&PyExecuteFunction::update_input,this));
+        p_inout_args.addCallback(std::bind(&PyExecuteFunction::update_inoutput,this));
+        p_out_args.addCallback(std::bind(&PyExecuteFunction::update_output,this));
+    }
 
-            std::vector<core::BaseDataLinkIn*> m_to_delete;
-            for (;it!=getInputLinks().cend();it++)
-                m_to_delete.push_back(*it);
+    void execute ()	{
+        auto func = Ros2Python::getPyFunction(d_function.getValue().getFunctionName().c_str(),
+                                              d_function.getValue().getModule().c_str());
 
-            std::cout << "TO DELETE INPUT = " << m_to_delete.size() << std::endl;
-            for (unsigned i=0;i<m_to_delete.size();i++)
-                unregisterInputLink(m_to_delete[i]);
+        func.execute();
+    }
 
-            for (;i<p_in_args.getValue().getTypes().size();i++) {
-                std::cout << "CREATE " << p_in_args.getValue().getTypes()[i] << std::endl;
+    inline void update_input() {
+        auto it=getInputLinks().cbegin();
+        unsigned i=0;
+        while (it!=getInputLinks().cend() && i<p_in_args.getValue().getTypes().size()) {
+            std::cout << "IN LOOP" << std::endl;
+            bool same_type = core::helper::NameDecoder::decodeFullName((*it)->getTypeInfo()) == p_in_args.getValue().getTypes()[i];
+            std::cout << core::helper::NameDecoder::decodeFullName((*it)->getTypeInfo()) << " vs "  << p_in_args.getValue().getTypes()[i] << " ==> " << same_type << std::endl;
+            if (!same_type) break;
+            it++;
+            i++;
+        }
+        std::cout << "CREATE AT INDEX" << i << std::endl;
 
-            }
+        std::vector<core::BaseDataLinkIn*> m_to_delete;
+        for (;it!=getInputLinks().cend();it++)
+            m_to_delete.push_back(*it);
+
+        std::cout << "TO DELETE INPUT = " << m_to_delete.size() << std::endl;
+        for (unsigned i=0;i<m_to_delete.size();i++)
+            unregisterInputLink(m_to_delete[i]);
+
+        for (;i<p_in_args.getValue().getTypes().size();i++) {
+            std::string args_name("Args");
+            args_name+=std::to_string(i);
+            std::cout << "CREATE " << p_in_args.getValue().getTypes()[i] << std::endl;
+            assist::core::LinkFactory::create_link_in(p_in_args.getValue().getTypes()[i].c_str(),
+                                                      args_name.c_str(),
+                                                      p_in_args.getValue().getTypes()[i].c_str(),
+                                                      this);
+        }
 
 
 //            for (unsigned i=p_in_args.getValue().getTypes().size();i++) {
 
 //            }
-        });
     }
 
-    void execute ()	{
-//        d_function.getValue().getFunction().execute();
+
+    inline void update_inoutput() {
+
+    }
+
+    inline void update_output() {
+
     }
 };
 

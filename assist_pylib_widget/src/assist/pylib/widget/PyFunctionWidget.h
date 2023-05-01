@@ -26,11 +26,13 @@ public:
             m_data->endEdit();
         }
 
+        if (m_data->getValue().getModule().empty()) return;
+
         if (ImGui::BeginCombo("Function", m_data->getValue().getFunctionName().c_str())) {
             std::vector<assist::python::ModuleCommand> functions = assist::python::Ros2Python::listPyCommands(m_data->getValue().getModule().c_str());
             for (unsigned n = 0; n < functions.size(); n++) {
                 if (ImGui::Selectable(functions[n].toString(), functions[n].toString() == m_data->getValue().getFunctionName())) {
-                    m_data->beginEdit().setFunction(functions[n]);
+                    m_data->beginEdit().setFunction(functions[n].toString());
                     m_data->endEdit();
                 }
             }
@@ -71,26 +73,17 @@ public:
 
     void draw(float /*width*/, float /*height*/) override {
         if (ImGui::BeginCombo("Add Input", " ")) {
-            std::vector<const core::ClassEntry *> data_registered;
-            const core::ObjectFactory::EntryMap & map = core::ObjectFactory::getInstance()->getEntries();
+            const core::LinkFactory::EntryMap & map = core::LinkFactory::getEntries();
             for (auto it=map.cbegin();it!=map.cend();it++) {
-                for (auto it2=it->second.cbegin();it2!=it->second.cend();it2++) {
-                    const core::ClassEntry & entry = it2->second;
-                    if (entry._classname=="DataNode")
-                        data_registered.push_back(&entry);
+                for (auto it_template=it->second.cbegin();it_template!=it->second.cend();it_template++) {
+                    std::string name = it_template->second._classname.c_str();
+
+                    if (ImGui::Selectable(name.c_str(), false)) {
+                        m_data->beginEdit().addType(name.c_str());
+                        m_data->endEdit();
+                    }
                 }
             }
-
-            for (unsigned n = 0; n < data_registered.size(); n++) {
-                const std::string & templateName = data_registered[n]->_templateName;
-                if (ImGui::Selectable(templateName.c_str(), false)) {
-                    std::cout << "HERE2" << std::endl;
-                    m_data->beginEdit().addType(templateName);
-                    m_data->endEdit();
-                }
-            }
-
-
 
             ImGui::EndCombo();
         }
@@ -99,8 +92,7 @@ public:
         for (unsigned n = 0; n < m_data->getValue().getTypes().size(); n++) {
             const std::string & type_i = m_data->getValue().getTypes()[n];
             if (ImGui::Button(type_i.c_str())) {
-                std::cout << "HERE" << std::endl;
-                m_data->beginEdit().delType(n);
+                m_data->beginEdit().delIndex(n);
                 m_data->endEdit();
             }
         }
