@@ -14,7 +14,6 @@ namespace assist::core {
 
 class DataFactory {
     friend class Context;
-    friend class DataRegisterFactory;
 
     class DataClassEntry {
     public:
@@ -137,6 +136,46 @@ public:
                                                                                 owner));
     }
 
+
+    template<class T>
+    static core::BaseDataNode * create_data() {
+        return new DataNode<T>();
+    }
+
+    template<class T>
+    static core::BaseDataLinkIn * create_link_in(const core::BaseLink::InitLink & init) {
+        return new DataLinkIn<T>(init);
+    }
+
+    template<class T>
+    static core::BaseDataLinkOut * create_link_out(const core::BaseLink::InitLink & init) {
+        return new DataLinkOut<T>(init);
+    }
+
+    template<class T>
+    static core::BaseDataLinkInOut * create_link_inout(const core::BaseLink::InitLink & init) {
+        return new DataLinkInOut<T>(init);
+    }
+
+    template<class T>
+    static core::BaseDataLinkContainer * create_data_out(const core::BaseDataLinkContainer::InitData & init) {
+        return new DataOut<T>(init);
+    }
+
+    template<class RealObject>
+    inline void add() {
+        std::string name = core::helper::NameDecoder::decodeClassName(typeid(RealObject));
+        std::string name_space = core::helper::NameDecoder::decodeNamespaceName(typeid(RealObject));
+        std::string templateName = core::helper::NameDecoder::decodeTemplateName(typeid(RealObject));
+
+        DataFactory::getInstance()->addEntry(name,name_space,templateName,
+                                             &create_data<RealObject>,
+                                             &create_link_in<RealObject>,
+                                             &create_link_out<RealObject>,
+                                             &create_link_inout<RealObject>,
+                                             &create_data_out<RealObject>);
+    }
+
 private:
     void addEntry(const std::string & class_name,const std::string & name_space,const std::string & templateName,
                   DataClassEntry::CreatFunc_BaseDataNode creatorFunc_data,
@@ -183,44 +222,9 @@ public:
 
     DataRegisterFactory(const std::string& /*description*/) {}
 
-    template<class T>
-    static core::BaseDataNode * create_data() {
-        return new DataNode<T>();
-    }
-
-    template<class T>
-    static core::BaseDataLinkIn * create_link_in(const core::BaseLink::InitLink & init) {
-        return new DataLinkIn<T>(init);
-    }
-
-    template<class T>
-    static core::BaseDataLinkOut * create_link_out(const core::BaseLink::InitLink & init) {
-        return new DataLinkOut<T>(init);
-    }
-
-    template<class T>
-    static core::BaseDataLinkInOut * create_link_inout(const core::BaseLink::InitLink & init) {
-        return new DataLinkInOut<T>(init);
-    }
-
-    template<class T>
-    static core::BaseDataLinkContainer * create_data_out(const core::BaseDataLinkContainer::InitData & init) {
-        return new DataOut<T>(init);
-    }
-
     template<class RealObject>
     DataRegisterFactory& add() {
-        std::string name = core::helper::NameDecoder::decodeClassName(typeid(RealObject));
-        std::string name_space = core::helper::NameDecoder::decodeNamespaceName(typeid(RealObject));
-        std::string templateName = core::helper::NameDecoder::decodeTemplateName(typeid(RealObject));
-
-        DataFactory::getInstance()->addEntry(name,name_space,templateName,
-                                             &create_data<RealObject>,
-                                             &create_link_in<RealObject>,
-                                             &create_link_out<RealObject>,
-                                             &create_link_inout<RealObject>,
-                                             &create_data_out<RealObject>);
-
+        DataFactory::getInstance()->add<RealObject>();
         return *this;
     }
 
