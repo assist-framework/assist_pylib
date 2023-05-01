@@ -7,7 +7,7 @@
 #include <assist/pylib/Ros2Python.h>
 #include <assist/core/type/FileName.h>
 #include <assist/core/model/TaskPolicy.h>
-#include <assist/pylib/LinkFactory.h>
+#include <assist/core/DataFactory.h>
 
 namespace assist::python {
 
@@ -75,10 +75,6 @@ public:
         return m_function;
     }
 
-//    assist::python::ModuleCommand getFunction() const {
-//        return Ros2Python::getPyFunction(d_function.getValue().c_str(),d_module.getValue().c_str());
-//    }
-
     const std::string & getModule() const {
         return m_module;
     }
@@ -100,7 +96,6 @@ public:
     Params<PyFunctionArgument> p_in_args;
     Params<PyFunctionArgument> p_inout_args;
     Params<PyFunctionArgument> p_out_args;
-
 
     PyExecuteFunction()
     : d_signal(initLink(&d_signal,"signal","Filename of the script"))
@@ -148,10 +143,12 @@ public:
             std::string args_name("Args");
             args_name+=std::to_string(i);
             std::cout << "CREATE " << p_in_args.getValue().getTypes()[i] << std::endl;
-            assist::core::LinkFactory::create_link_in(p_in_args.getValue().getTypes()[i].c_str(),
-                                                      args_name.c_str(),
-                                                      p_in_args.getValue().getTypes()[i].c_str(),
-                                                      this);
+            core::BaseObjectDescription args;
+            args.className=p_in_args.getValue().getTypes()[i].c_str();
+            args.setAttribute("name",args_name.c_str());
+            args.setAttribute("help",p_in_args.getValue().getTypes()[i].c_str());
+
+            assist::core::DataFactory::create_link_in(&args,this);
         }
 
 

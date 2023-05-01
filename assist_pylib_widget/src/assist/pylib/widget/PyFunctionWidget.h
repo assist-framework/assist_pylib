@@ -73,7 +73,7 @@ public:
 
     void draw(float /*width*/, float /*height*/) override {
         if (ImGui::BeginCombo("Add Input", " ")) {
-            const core::LinkFactory::EntryMap & map = core::LinkFactory::getEntries();
+            const core::DataFactory::EntryMap & map = core::DataFactory::getEntries();
             for (auto it=map.cbegin();it!=map.cend();it++) {
                 for (auto it_template=it->second.cbegin();it_template!=it->second.cend();it_template++) {
                     std::string name = it_template->second._classname.c_str();
