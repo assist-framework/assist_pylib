@@ -7,7 +7,9 @@
 #include <assist/pylib/Ros2Python.h>
 #include <assist/core/type/FileName.h>
 #include <assist/core/model/TaskPolicy.h>
-#include <assist/core/DataFactory.h>
+//#include <assist/core/DataFactory.h>
+#include <assist/core/factory/LinkFactory.h>
+//#include <assist/core/TaskFactory.h>
 
 namespace assist::python {
 
@@ -118,6 +120,28 @@ public:
         func.execute();
     }
 
+    /// Decode the template name (removing namespaces and class name)
+    std::string decodeClassName(std::string realname) {
+        size_t ntemplate = realname.find_first_of('<');
+        if (ntemplate!=std::string::npos) {
+            realname = realname.substr(0,ntemplate);
+        }
+
+        size_t npos = realname.find_last_of(':');
+        if (npos==std::string::npos) return realname;
+        else return realname.substr(npos+1,realname.size());
+    }
+
+    /// Decode the template name (removing namespaces and class name)
+    std::string decodeTemplateName(std::string realname) {
+        size_t ntemplate = realname.find_first_of('<');
+        if (ntemplate!=std::string::npos) {
+            return realname.substr(ntemplate,realname.size()-1);
+        }
+
+        return "";
+    }
+
     inline void update_input() {
         auto it=getInputLinks().cbegin();
         unsigned i=0;
@@ -144,11 +168,13 @@ public:
             args_name+=std::to_string(i);
             std::cout << "CREATE " << p_in_args.getValue().getTypes()[i] << std::endl;
             core::BaseObjectDescription args;
-            args.className=p_in_args.getValue().getTypes()[i].c_str();
+            args.className=decodeClassName(p_in_args.getValue().getTypes()[i]);
+            args.templateName=decodeTemplateName(p_in_args.getValue().getTypes()[i]);
+
             args.setAttribute("name",args_name.c_str());
             args.setAttribute("help",p_in_args.getValue().getTypes()[i].c_str());
 
-            assist::core::DataFactory::create_link_in(&args,this);
+            assist::core::factory::LinkFactory::create_link_in(&args,this);
         }
 
 

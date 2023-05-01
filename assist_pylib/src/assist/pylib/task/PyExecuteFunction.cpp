@@ -5,6 +5,6 @@
 namespace assist::python {
 
 int PyExecuteFunctionClass = core::RegisterObject("Component to load a python file in the python interpretor")
-.add<PyExecuteFunction>();
+.add_task<PyExecuteFunction>();
 
 }
