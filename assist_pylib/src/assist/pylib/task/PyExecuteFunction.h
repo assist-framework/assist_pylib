@@ -20,7 +20,7 @@ public:
         std::string tempVal;
         d.m_types.clear();
 
-        while(std::getline(in, tempVal, ',')) {
+        while(std::getline(in, tempVal, ':')) {
             d.m_types.push_back(tempVal.substr(tempVal.find_first_not_of(" ")));
         }
         return in;
@@ -30,7 +30,7 @@ public:
         for (unsigned i=0;i<d.m_types.size();i++) {
             out << d.m_types[i] ;
             if(i<(d.m_types.size()-1))
-                out << ", ";
+                out << ":";
         }
         return out;
     }
@@ -134,9 +134,10 @@ public:
 
     /// Decode the template name (removing namespaces and class name)
     std::string decodeTemplateName(std::string realname) {
-        size_t ntemplate = realname.find_first_of('<');
-        if (ntemplate!=std::string::npos) {
-            return realname.substr(ntemplate,realname.size()-1);
+        size_t ntemplate_begin = realname.find_first_of('<');
+        size_t ntemplate_end = realname.find_last_of('>');
+        if (ntemplate_begin!=std::string::npos && ntemplate_end!=std::string::npos) {
+            return realname.substr(ntemplate_begin+1,ntemplate_end-ntemplate_begin-1);
         }
 
         return "";
@@ -146,27 +147,27 @@ public:
         auto it=getInputLinks().cbegin();
         unsigned i=0;
         while (it!=getInputLinks().cend() && i<p_in_args.getValue().getTypes().size()) {
-            std::cout << "IN LOOP" << std::endl;
             bool same_type = core::helper::NameDecoder::decodeFullName((*it)->getTypeInfo()) == p_in_args.getValue().getTypes()[i];
-            std::cout << core::helper::NameDecoder::decodeFullName((*it)->getTypeInfo()) << " vs "  << p_in_args.getValue().getTypes()[i] << " ==> " << same_type << std::endl;
             if (!same_type) break;
+
+            std::string args_name("in_");
+            args_name+=std::to_string(i);
+            (*it)->setName(args_name.c_str());
+
             it++;
             i++;
         }
-        std::cout << "CREATE AT INDEX" << i << std::endl;
 
         std::vector<core::BaseDataLinkIn*> m_to_delete;
         for (;it!=getInputLinks().cend();it++)
             m_to_delete.push_back(*it);
 
-        std::cout << "TO DELETE INPUT = " << m_to_delete.size() << std::endl;
         for (unsigned i=0;i<m_to_delete.size();i++)
             unregisterInputLink(m_to_delete[i]);
 
         for (;i<p_in_args.getValue().getTypes().size();i++) {
-            std::string args_name("Args");
+            std::string args_name("in_");
             args_name+=std::to_string(i);
-            std::cout << "CREATE " << p_in_args.getValue().getTypes()[i] << std::endl;
             core::BaseObjectDescription args;
             args.className=decodeClassName(p_in_args.getValue().getTypes()[i]);
             args.templateName=decodeTemplateName(p_in_args.getValue().getTypes()[i]);
@@ -185,11 +186,76 @@ public:
 
 
     inline void update_inoutput() {
+        auto it=getInOutputLinks().cbegin();
+        unsigned i=0;
+        while (it!=getInOutputLinks().cend() && i<p_inout_args.getValue().getTypes().size()) {
+            bool same_type = core::helper::NameDecoder::decodeFullName((*it)->getTypeInfo()) == p_inout_args.getValue().getTypes()[i];
+            if (!same_type) break;
+
+            std::string args_name("inout_");
+            args_name+=std::to_string(i);
+            (*it)->setName(args_name.c_str());
+
+            it++;
+            i++;
+        }
+
+        std::vector<core::BaseDataLinkInOut*> m_to_delete;
+        for (;it!=getInOutputLinks().cend();it++)
+            m_to_delete.push_back(*it);
+
+        for (unsigned i=0;i<m_to_delete.size();i++)
+            unregisterInOutputLink(m_to_delete[i]);
+
+        for (;i<p_inout_args.getValue().getTypes().size();i++) {
+            std::string args_name("inout_");
+            args_name+=std::to_string(i);
+            core::BaseObjectDescription args;
+            args.className=decodeClassName(p_inout_args.getValue().getTypes()[i]);
+            args.templateName=decodeTemplateName(p_inout_args.getValue().getTypes()[i]);
+
+            args.setAttribute("name",args_name.c_str());
+            args.setAttribute("help",p_inout_args.getValue().getTypes()[i].c_str());
+
+            assist::core::factory::LinkFactory::create_link_inout(&args,this);
+        }
 
     }
 
     inline void update_output() {
+        auto it=getOutputLinks().cbegin();
+        unsigned i=0;
+        while (it!=getOutputLinks().cend() && i<p_out_args.getValue().getTypes().size()) {
+            bool same_type = core::helper::NameDecoder::decodeFullName((*it)->getTypeInfo()) == p_out_args.getValue().getTypes()[i];
+            if (!same_type) break;
 
+            std::string args_name("out_");
+            args_name+=std::to_string(i);
+            (*it)->setName(args_name.c_str());
+
+            it++;
+            i++;
+        }
+
+        std::vector<core::BaseDataLinkOut*> m_to_delete;
+        for (;it!=getOutputLinks().cend();it++)
+            m_to_delete.push_back(*it);
+
+        for (unsigned i=0;i<m_to_delete.size();i++)
+            unregisterOutputLink(m_to_delete[i]);
+
+        for (;i<p_out_args.getValue().getTypes().size();i++) {
+            std::string args_name("out_");
+            args_name+=std::to_string(i);
+            core::BaseObjectDescription args;
+            args.className=decodeClassName(p_out_args.getValue().getTypes()[i]);
+            args.templateName=decodeTemplateName(p_out_args.getValue().getTypes()[i]);
+
+            args.setAttribute("name",args_name.c_str());
+            args.setAttribute("help",p_out_args.getValue().getTypes()[i].c_str());
+
+            assist::core::factory::LinkFactory::create_link_out(&args,this);
+        }
     }
 };
 
