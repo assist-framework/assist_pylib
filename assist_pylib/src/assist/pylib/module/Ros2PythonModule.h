@@ -82,7 +82,7 @@ public:
     virtual ~ModuleCommand() {}
     const char * toString() const { return m_name.c_str(); }
     bool isValid() const { return m_function!=NULL; }
-    PyObject* execute(const char *format, std::vector<PyObject *> args) const;
+    PyObject* execute(std::vector<PyObject *> &args) const;
     inline bool operator==(const ModuleCommand & m) { return m_function == m.m_function; }
 
 private:

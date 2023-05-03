@@ -130,21 +130,15 @@ public:
         return getMap().size();
     }
 
-    static const Ros2PythonTypeFactory & get(const std::type_info& info) {
-        auto it = getMap().find(info.hash_code());
-        if (it==getMap().cend()) return getDefault();
-        else return it->second;
-    }
+    static const Ros2PythonTypeFactory & get(const std::type_info& info);
 
-    inline PyObject * makePy(void * data) { return m_MakePyFUNC(data); }
+    inline PyObject * makePy(void * data) const { return m_MakePyFUNC(data); }
 
-    inline bool getPy(PyObject *obj,void * data) { return m_GetPyFUNC(obj,data); }
+    inline bool getPy(PyObject *obj,void * data) const { return m_GetPyFUNC(obj,data); }
 
-    inline NPY_TYPES getNpyType() { return m_GetNpyType(); }
+    inline NPY_TYPES getNpyType() const { return m_GetNpyType(); }
 
-    inline char getNpyChar() { return m_GetNpyChar(); }
-
-
+    inline char getNpyChar() const { return m_GetNpyChar(); }
 
 private:
     GetPyFUNC m_GetPyFUNC;

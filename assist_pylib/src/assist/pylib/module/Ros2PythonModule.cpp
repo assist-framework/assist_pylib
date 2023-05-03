@@ -149,10 +149,10 @@ ModuleCommand::ModuleCommand(const char * name,PyObject *f)
 : m_name(name)
 , m_function(f){}
 
-PyObject* ModuleCommand::execute(const char * format, std::vector<PyObject*> args) const {
+PyObject* ModuleCommand::execute(std::vector<PyObject*> & args) const {
     if (m_function==NULL) return NULL;
 
-    if (std::string(format).empty()) {
+    if (args.empty()) {
         PyObject * res = PyObject_CallNoArgs(m_function);
 
         PyRun_SimpleString("sys.stdout.flush()");
@@ -160,8 +160,13 @@ PyObject* ModuleCommand::execute(const char * format, std::vector<PyObject*> arg
 
         return res;
     } else {
-        PyObject * res = PyObject_CallFunction(m_function,format,args.data());
-//        PyObject * res = PyObject_CallFunction(m_function);
+        PyObject * tuple_args = PyTuple_New(args.size());
+        for (unsigned i=0;i<args.size();i++) {
+            PyTuple_SetItem(tuple_args,i,args[i]);
+        }
+        PyObject * res = PyObject_Call(m_function,tuple_args,NULL);
+
+        Py_DECREF(tuple_args);
 
         PyRun_SimpleString("sys.stdout.flush()");
         PyRun_SimpleString("sys.stderr.flush()");

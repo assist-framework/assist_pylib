@@ -119,17 +119,12 @@ public:
                                               d_function.getValue().getModule().c_str());
 
         std::vector<PyObject *> list_args;
-        std::string format;
         for (auto it=getInputLinks().cbegin();it!=getInputLinks().cend();it++) {
-            auto arg = Ros2PythonTypeFactory::get((*it)->getTypeInfo());
+            PyObject * arg = Ros2PythonTypeFactory::get((*it)->getTypeInfo()).makePy((*it)->getValueVoid());
 
-            if (arg.getNpyChar()) {
-                format.push_back(arg.getNpyChar());
-                list_args.push_back(arg.makePy((*it)->getValueVoid()));
-            }
+            if (arg) list_args.push_back(arg);
         }
-//        std::cout << "FORMAT = " << format << std::endl;
-        func.execute(format.c_str(),list_args);
+        func.execute(list_args);
     }
 
     /// Decode the template name (removing namespaces and class name)
