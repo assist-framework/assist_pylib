@@ -2,20 +2,93 @@
 
 namespace assist::python {
 
-class RegisterPyTypeConversion {
+static std::map<std::size_t, Ros2PythonTypeConv::SPtr> s_map_py_typconv;
+
+//static NPY_TYPES default_getNpyType() { return NPY_OBJECT; }
+//static char default_getNpyChar() { return 'O'; }
+//static bool default_getPy(PyObject * /*obj*/,void * /*val*/) { return false; }
+//static PyObject * default_makePy(const void * obj) {
+//    return Ros2PythonModule::createPyObject(PyWrapperInfo(typeid(PyWrapperInfo)),obj); }
+
+
+class Ros2PythonTypeConvInFactory : public Ros2PythonTypeConv {
 public:
+    typedef bool (*GetPyFUNC)(...);
+    typedef PyObject* (*MakePyFUNC)(...);
+    typedef NPY_TYPES (*GetNpyType)();
+    typedef char (*GetNpyChar)();
 
-    RegisterPyTypeConversion(const std::string& /*description*/) {}
+    Ros2PythonTypeConvInFactory(GetPyFUNC getPyFUNC,MakePyFUNC makePyFUNC,GetNpyType getNpyType,GetNpyChar getNpyChar)
+    : m_GetPyFUNC(getPyFUNC)
+    , m_MakePyFUNC(makePyFUNC)
+    , m_GetNpyType(getNpyType)
+    , m_GetNpyChar(getNpyChar) {}
 
-    template<class RealObject>
-    RegisterPyTypeConversion& add() {
-        Ros2PythonTypeFactory::add_factory<RealObject>();
-        return *this;
+    inline PyObject * makePy(void * data) const override { return m_MakePyFUNC(data); }
+
+    inline bool getPy(PyObject *obj,void * data) const override { return m_GetPyFUNC(obj,data); }
+
+    inline NPY_TYPES getNpyType() const override { return m_GetNpyType(); }
+
+    inline char getNpyChar() const override { return m_GetNpyChar(); }
+
+private:
+    GetPyFUNC m_GetPyFUNC;
+    MakePyFUNC m_MakePyFUNC;
+    GetNpyType m_GetNpyType;
+    GetNpyChar m_GetNpyChar;
+};
+
+class Ros2PythonTypeConvDefault : public Ros2PythonTypeConv {
+public:
+    Ros2PythonTypeConvDefault(const std::type_info& info)
+    : m_info(info) {}
+
+    inline PyObject * makePy(void * data) const override {
+        return Ros2PythonModule::createPyObject(PyWrapper::SPtr(new PyWrapperInfo(m_info,data)));
     }
 
-    operator int() { return 0; }
+    inline bool getPy(PyObject *obj,void * data) const override {
+        std::cerr << "NOT IMPLEMENTER" << std::endl;
+        return false;
+    }
 
+    inline NPY_TYPES getNpyType() const override { return NPY_OBJECT; }
+
+    inline char getNpyChar() const override { return 'O'; }
+
+private:
+    const std::type_info& m_info;
 };
+
+class DefaultRos2PythonTypeFactory : public Ros2PythonTypeFactory {
+public:
+
+    DefaultRos2PythonTypeFactory(const std::type_info& info) : m_info(info) {}
+
+
+
+private:
+    const std::type_info& m_info;
+};
+
+
+void Ros2PythonTypeFactory::addIntenral(const std::type_info& info,
+                                        GetPyFUNC getPyFUNC,
+                                        MakePyFUNC makePyFUNC,
+                                        GetNpyType getNpyType,
+                                        GetNpyChar getNpyChar) {
+
+    s_map_py_typconv[info.hash_code()] = Ros2PythonTypeConv::SPtr(new Ros2PythonTypeConvInFactory(getPyFUNC,makePyFUNC,getNpyType,getNpyChar));
+
+}
+
+Ros2PythonTypeConv::SPtr Ros2PythonTypeFactory::get(const std::type_info& info) {
+    auto it = s_map_py_typconv.find(info.hash_code());
+    if (it==s_map_py_typconv.cend()) return Ros2PythonTypeConv::SPtr(new Ros2PythonTypeConvDefault(info));
+    else return it->second;
+}
+
 
 static int typ_conv_int = RegisterPyTypeConversion("RegisterPyTypeConversion")
 .add<int>()
@@ -24,36 +97,5 @@ static int typ_conv_int = RegisterPyTypeConversion("RegisterPyTypeConversion")
 .add<unsigned>()
 .add<bool>()
 .add<std::string>();
-
-static NPY_TYPES default_getNpyType() { return NPY_OBJECT; }
-static char default_getNpyChar() { return 'O'; }
-static bool default_getPy(PyObject * /*obj*/,void * /*val*/) { return false; }
-static PyObject * default_makePy(const void * /*obj*/) { return NULL; }
-
-std::map<std::size_t, Ros2PythonTypeFactory> & Ros2PythonTypeFactory::getMap() {
-    static std::map<std::size_t, Ros2PythonTypeFactory> * s_map = NULL;
-    if (s_map == NULL) {
-        s_map = new std::map<std::size_t, Ros2PythonTypeFactory>();
-    }
-    return *s_map;
-}
-
-const Ros2PythonTypeFactory & Ros2PythonTypeFactory::getDefault() {
-    static Ros2PythonTypeFactory * s_default = NULL;
-    if (s_default == NULL) {
-        s_default = new Ros2PythonTypeFactory((GetPyFUNC) &default_getPy,
-                                              (MakePyFUNC) &default_makePy,
-                                              (GetNpyType) &default_getNpyType,
-                                              (GetNpyChar) &default_getNpyChar);
-    }
-
-    return *s_default;
-}
-
-const Ros2PythonTypeFactory & Ros2PythonTypeFactory::get(const std::type_info& info) {
-    auto it = getMap().find(info.hash_code());
-    if (it==getMap().cend()) return getDefault();
-    else return it->second;
-}
 
 }

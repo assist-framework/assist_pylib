@@ -106,6 +106,19 @@ public:
     static bool getPy(PyObject * args,PyArrayObject** val) { return PyArg_Parse(args, "O!", val); }
 };
 
+class Ros2PythonTypeConv {
+public:
+    typedef std::shared_ptr<Ros2PythonTypeConv> SPtr;
+
+    virtual PyObject * makePy(void * data) const = 0;
+
+    virtual bool getPy(PyObject *obj,void * data) const = 0;
+
+    virtual NPY_TYPES getNpyType() const = 0;
+
+    virtual char getNpyChar() const = 0;
+};
+
 class Ros2PythonTypeFactory {
 public:
     typedef bool (*GetPyFUNC)(...);
@@ -113,42 +126,40 @@ public:
     typedef NPY_TYPES (*GetNpyType)();
     typedef char (*GetNpyChar)();
 
-    Ros2PythonTypeFactory() {}
-
-    Ros2PythonTypeFactory(GetPyFUNC getPyFUNC,MakePyFUNC makePyFUNC,GetNpyType getNpyType,GetNpyChar getNpyChar)
-    : m_GetPyFUNC(getPyFUNC)
-    , m_MakePyFUNC(makePyFUNC)
-    , m_GetNpyType(getNpyType)
-    , m_GetNpyChar(getNpyChar) {}
-
     template<class T>
-    static inline int add_factory() {
-        getMap()[typeid(T).hash_code()] = Ros2PythonTypeFactory((GetPyFUNC) &Ros2PythonTypeConversion<T>::getPy,
-                                                                (MakePyFUNC) &Ros2PythonTypeConversion<T>::makePy,
-                                                                (GetNpyType) &Ros2PythonTypeConversion<T>::getNpyType,
-                                                                (GetNpyChar) &Ros2PythonTypeConversion<T>::getNpyChar);
-        return getMap().size();
+    static inline int add() {
+        addIntenral(typeid(T),
+                    (GetPyFUNC) &Ros2PythonTypeConversion<T>::getPy,
+                    (MakePyFUNC) &Ros2PythonTypeConversion<T>::makePy,
+                    (GetNpyType) &Ros2PythonTypeConversion<T>::getNpyType,
+                    (GetNpyChar) &Ros2PythonTypeConversion<T>::getNpyChar);
+
+        return 0;
     }
 
-    static const Ros2PythonTypeFactory & get(const std::type_info& info);
-
-    inline PyObject * makePy(void * data) const { return m_MakePyFUNC(data); }
-
-    inline bool getPy(PyObject *obj,void * data) const { return m_GetPyFUNC(obj,data); }
-
-    inline NPY_TYPES getNpyType() const { return m_GetNpyType(); }
-
-    inline char getNpyChar() const { return m_GetNpyChar(); }
+    static Ros2PythonTypeConv::SPtr get(const std::type_info& info);
 
 private:
-    GetPyFUNC m_GetPyFUNC;
-    MakePyFUNC m_MakePyFUNC;
-    GetNpyType m_GetNpyType;
-    GetNpyChar m_GetNpyChar;
 
-    static std::map<std::size_t, Ros2PythonTypeFactory> & getMap();
-    static const Ros2PythonTypeFactory & getDefault();
+    static void addIntenral(const std::type_info& info,
+                            GetPyFUNC getPyFUNC,
+                            MakePyFUNC makePyFUNC,
+                            GetNpyType getNpyType,
+                            GetNpyChar getNpyChar);
+};
 
+class RegisterPyTypeConversion {
+public:
+
+    RegisterPyTypeConversion(const std::string& /*description*/) {}
+
+    template<class RealObject>
+    RegisterPyTypeConversion& add() {
+        Ros2PythonTypeFactory::add<RealObject>();
+        return *this;
+    }
+
+    operator int() { return 0; }
 
 };
 

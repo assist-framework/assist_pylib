@@ -120,7 +120,7 @@ public:
 
         std::vector<PyObject *> list_args;
         for (auto it=getInputLinks().cbegin();it!=getInputLinks().cend();it++) {
-            PyObject * arg = Ros2PythonTypeFactory::get((*it)->getTypeInfo()).makePy((*it)->getValueVoid());
+            PyObject * arg = Ros2PythonTypeFactory::get((*it)->getTypeInfo())->makePy((*it)->getValueVoid());
 
             if (arg) list_args.push_back(arg);
         }
