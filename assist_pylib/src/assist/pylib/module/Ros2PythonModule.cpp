@@ -149,10 +149,10 @@ ModuleCommand::ModuleCommand(const char * name,PyObject *f)
 : m_name(name)
 , m_function(f){}
 
-PyObject* ModuleCommand::execute(PyObject* args) const {
+PyObject* ModuleCommand::execute(const char * format, std::vector<PyObject*> args) const {
     if (m_function==NULL) return NULL;
 
-    if (args == NULL) {
+    if (std::string(format).empty()) {
         PyObject * res = PyObject_CallNoArgs(m_function);
 
         PyRun_SimpleString("sys.stdout.flush()");
@@ -160,8 +160,13 @@ PyObject* ModuleCommand::execute(PyObject* args) const {
 
         return res;
     } else {
-        std::cerr << "No implementation of execute with arguments" << std::endl;
-        return NULL;
+        PyObject * res = PyObject_CallFunction(m_function,format,args.data());
+//        PyObject * res = PyObject_CallFunction(m_function);
+
+        PyRun_SimpleString("sys.stdout.flush()");
+        PyRun_SimpleString("sys.stderr.flush()");
+
+        return res;
     }
 }
 

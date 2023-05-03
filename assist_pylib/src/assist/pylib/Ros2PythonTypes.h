@@ -10,22 +10,177 @@
 
 namespace assist::python {
 
+template<class T>
+class Ros2PythonTypeConversion;
+
+template<>
+class Ros2PythonTypeConversion<float> {
+public:
+    static NPY_TYPES getNpyType(){ return NPY_FLOAT; }
+    static PyObject * makePy(const float * v) { return Py_BuildValue("f",*v); }
+    static char getNpyChar() { return 'f'; }
+    static bool getPy(PyObject * args,float * val) { return PyArg_Parse(args, "f", val); }
+};
+
+template<>
+class Ros2PythonTypeConversion<double> {
+public:
+    static NPY_TYPES getNpyType(){ return NPY_DOUBLE; }
+    static PyObject * makePy(const double * v) { return Py_BuildValue("d",*v); }
+    static char getNpyChar() { return 'f'; }
+    static bool getPy(PyObject * args,double * val) { return PyArg_Parse(args, "d", val); }
+};
+
+template<>
+class Ros2PythonTypeConversion<int> {
+public:
+    static NPY_TYPES getNpyType(){ return NPY_INT; }
+    static PyObject * makePy(const int * v) { return Py_BuildValue("i",*v); }
+    static char getNpyChar() { return 'i'; }
+    static bool getPy(PyObject * args,int * val) { return PyArg_Parse(args, "i", val); }
+};
+
+template<>
+class Ros2PythonTypeConversion<char> {
+public:
+    static NPY_TYPES getNpyType(){ return (NPY_TYPES)26; }
+    static PyObject * makePy(const char * v) { return Py_BuildValue("c",*v); }
+    static char getNpyChar() { return 'c'; }
+    static bool getPy(PyObject * args,char * val) { return PyArg_Parse(args, "c", val); }
+};
+
+//template<>
+//class Ros2PythonTypeConversion<unsigned char> {
+//public:
+//    static NPY_TYPES getNpyType(){ return NPY_UBYTE; }
+//    static PyObject * makePy(const unsigned char * v) { return Py_BuildValue("c",*v); }
+//    static char getNpyChar() { return 'c'; }
+//    static bool getPy(PyObject * args,unsigned char * val) { return PyArg_Parse(args, "c", val); }
+//};
+
+template<>
+class Ros2PythonTypeConversion<unsigned> {
+public:
+    static NPY_TYPES getNpyType(){ return NPY_UINT; }
+    static PyObject * makePy(const unsigned * v) { return Py_BuildValue("I",*v); }
+    static char getNpyChar() { return 'I'; }
+    static bool getPy(PyObject * args,unsigned * val) { return PyArg_Parse(args, "I", val); }
+};
+
+template<>
+class Ros2PythonTypeConversion<bool> {
+public:
+    static NPY_TYPES getNpyType(){ return NPY_BOOL; }
+    static PyObject * makePy(const bool * v) {
+        if (v) Py_RETURN_TRUE;
+        else Py_RETURN_FALSE;
+    }
+    static char getNpyChar() { return 'p'; }
+    static bool getPy(PyObject * args,bool * val) { return PyArg_Parse(args, "p", &val); }
+};
+
+template<>
+class Ros2PythonTypeConversion<std::string> {
+public:
+    static NPY_TYPES getNpyType(){ return NPY_STRING; }
+    static PyObject * makePy(const std::string * v) { return Py_BuildValue("s",*v); }
+    static char getNpyChar() { return 's'; }
+    static bool getPy(PyObject * args,std::string * val) { return PyArg_Parse(args, "s", val); }
+};
+
+template<>
+class Ros2PythonTypeConversion<unsigned long long> {
+public:
+    static NPY_TYPES getNpyType(){ return NPY_ULONGLONG; }
+    static PyObject * makePy(const unsigned long long * v) { return Py_BuildValue("K",*v); }
+    static char getNpyChar() { return 'K'; }
+    static bool getPy(PyObject * args,unsigned long long * val) { return PyArg_Parse(args, "K", val); }
+};
+
+template<>
+class Ros2PythonTypeConversion<PyArrayObject*> {
+public:
+    static NPY_TYPES getNpyType(){ return NPY_OBJECT; }
+    static PyObject * makePy(const PyArrayObject** v) { return Py_BuildValue("O!",*v); }
+    static char getNpyChar() { return 'O'; }
+    static bool getPy(PyObject * args,PyArrayObject** val) { return PyArg_Parse(args, "O!", val); }
+};
+
+class Ros2PythonTypeFactory {
+public:
+    typedef bool (*GetPyFUNC)(...);
+    typedef PyObject* (*MakePyFUNC)(...);
+    typedef NPY_TYPES (*GetNpyType)();
+    typedef char (*GetNpyChar)();
+
+    Ros2PythonTypeFactory() {}
+
+    Ros2PythonTypeFactory(GetPyFUNC getPyFUNC,MakePyFUNC makePyFUNC,GetNpyType getNpyType,GetNpyChar getNpyChar)
+    : m_GetPyFUNC(getPyFUNC)
+    , m_MakePyFUNC(makePyFUNC)
+    , m_GetNpyType(getNpyType)
+    , m_GetNpyChar(getNpyChar) {}
+
+    template<class T>
+    static inline int add_factory() {
+        getMap()[typeid(T).hash_code()] = Ros2PythonTypeFactory((GetPyFUNC) &Ros2PythonTypeConversion<T>::getPy,
+                                                                (MakePyFUNC) &Ros2PythonTypeConversion<T>::makePy,
+                                                                (GetNpyType) &Ros2PythonTypeConversion<T>::getNpyType,
+                                                                (GetNpyChar) &Ros2PythonTypeConversion<T>::getNpyChar);
+        return getMap().size();
+    }
+
+    static const Ros2PythonTypeFactory & get(const std::type_info& info) {
+        auto it = getMap().find(info.hash_code());
+        if (it==getMap().cend()) return getDefault();
+        else return it->second;
+    }
+
+    inline PyObject * makePy(void * data) { return m_MakePyFUNC(data); }
+
+    inline bool getPy(PyObject *obj,void * data) { return m_GetPyFUNC(obj,data); }
+
+    inline NPY_TYPES getNpyType() { return m_GetNpyType(); }
+
+    inline char getNpyChar() { return m_GetNpyChar(); }
+
+
+
+private:
+    GetPyFUNC m_GetPyFUNC;
+    MakePyFUNC m_MakePyFUNC;
+    GetNpyType m_GetNpyType;
+    GetNpyChar m_GetNpyChar;
+
+    static std::map<std::size_t, Ros2PythonTypeFactory> & getMap();
+    static const Ros2PythonTypeFactory & getDefault();
+
+
+};
 
 class Ros2PythonType {
 public:
 
-    template<class T>
-    static inline NPY_TYPES getNpyType() { return NPY_VOID; }
 
     template<class T>
-    static inline char getNpyChar() { return 0; }
+    static inline NPY_TYPES getNpyType() {
+        return Ros2PythonTypeConversion<T>::getNpyType();
+    }
 
     template<class T>
-    static inline bool getPy(T & val, PyObject * obj) { return false; }
+    static inline char getNpyChar() {
+        return Ros2PythonTypeConversion<T>::getNpyChar();
+    }
 
-    //simple type
     template<class T>
-    static inline PyObject * makePy(const T & obj);
+    static inline bool getPy(T & val, PyObject * obj) {
+        return Ros2PythonTypeConversion<T>::getPy(obj,&val);
+    }
+
+    template<class T>
+    static inline PyObject * makePy(const T & obj) {
+        return Ros2PythonTypeConversion<T>::makePy(&obj);
+    }
 
     //ptr type
     template<class T>
@@ -51,125 +206,8 @@ public:
     }
 };
 
-template<>
-inline NPY_TYPES Ros2PythonType::getNpyType<float>() { return NPY_FLOAT; }
-
-template<>
-inline NPY_TYPES Ros2PythonType::getNpyType<double>() { return NPY_DOUBLE; }
-
-template<>
-inline NPY_TYPES Ros2PythonType::getNpyType<int>() { return NPY_INT; }
-
-template<>
-inline NPY_TYPES Ros2PythonType::getNpyType<char>() { return (NPY_TYPES)26; /*NPY_CHAR;*/ }
-
-template<>
-inline NPY_TYPES Ros2PythonType::getNpyType<unsigned char>() { return NPY_UBYTE; }
-
-template<>
-inline NPY_TYPES Ros2PythonType::getNpyType<unsigned int>() { return NPY_UINT; }
-
-template<>
-inline char Ros2PythonType::getNpyChar<float>() { return 'f'; }
-
-template<>
-inline char Ros2PythonType::getNpyChar<double>() { return 'd'; }
-
-template<>
-inline char Ros2PythonType::getNpyChar<char>() { return 'c'; }
-
-template<>
-inline char Ros2PythonType::getNpyChar<int>() { return 'i'; }
-
-template<>
-inline char Ros2PythonType::getNpyChar<bool>() { return 'p'; }
-
-template<>
-inline char Ros2PythonType::getNpyChar<unsigned>() { return 'I'; }
-
-template<>
-inline char Ros2PythonType::getNpyChar<unsigned long long>() { return 'K'; }
-
-template<>
-inline char Ros2PythonType::getNpyChar<std::string>() { return 's'; }
-
-template<>
-inline PyObject * Ros2PythonType::makePy<int>(const int & v) {
-    return Py_BuildValue("i",v);
-}
-
-template<>
-inline PyObject * Ros2PythonType::makePy<bool>(const bool & v) {
-    if (v) Py_RETURN_TRUE;
-    else Py_RETURN_FALSE;
-}
 
 
-
-template<>
-inline PyObject * Ros2PythonType::makePy<unsigned>(const unsigned & v) {
-    return Py_BuildValue("I",v);
-}
-
-template<>
-inline PyObject * Ros2PythonType::makePy<double>(const double & v) {
-    return Py_BuildValue("d",v);
-}
-
-template<>
-inline PyObject * Ros2PythonType::makePy<unsigned long long>(const unsigned long long & v) {
-    return Py_BuildValue("K",v);
-}
-
-template<>
-inline PyObject * Ros2PythonType::makePy<float>(const float & v) {
-    return Py_BuildValue("f",v);
-}
-
-template<>
-inline PyObject * Ros2PythonType::makePy<std::string>(const std::string & v) {
-    return Py_BuildValue("s",v.c_str());
-}
-
-
-template<>
-inline bool Ros2PythonType::getPy<unsigned>(unsigned & val, PyObject * args) {
-    return PyArg_Parse(args, "I", &val);
-}
-
-
-template<>
-inline bool Ros2PythonType::getPy<int>(int & val, PyObject * args) {
-    return PyArg_Parse(args, "i", &val);
-}
-
-template<>
-inline bool Ros2PythonType::getPy<bool>(bool & val, PyObject * args) {
-    return PyArg_Parse(args, "p", &val);
-}
-
-template<>
-inline bool Ros2PythonType::getPy<double>(double & val, PyObject * args) {
-    return PyArg_Parse(args, "d", &val);
-}
-
-template<>
-inline bool Ros2PythonType::getPy<float>(float & val, PyObject * args) {
-    return PyArg_Parse(args, "f", &val);
-}
-
-template<>
-inline bool Ros2PythonType::getPy<std::string>(std::string & val, PyObject * args) {
-    char * tmp;
-    if(!PyArg_Parse(args, "s", &tmp)) return false;
-    val = std::string(tmp);
-    return true;
-}
-
-template<>
-inline bool Ros2PythonType::getPy<PyArrayObject*>(PyArrayObject* & val, PyObject * args) {
-    return PyArg_Parse(args, "O!", &PyArray_Type, &val);
-}
 
 
 

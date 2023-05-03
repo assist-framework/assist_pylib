@@ -106,7 +106,8 @@ public:
     , p_inout_args(initParams(&p_inout_args,"inout","types of inout params"))
     , p_out_args(initParams(&p_out_args,"ouput","types of output params")) {
         installTask({ &d_signal }, std::bind(&PyExecuteFunction::execute,this))
-        .addPolicy<core::TaskPolicy_AllInputRequired>();
+        .addPolicy<core::TaskPolicy_AllNodeInputRequired>()
+        .addPolicy<core::TaskPolicy_OnModification>();
 
         p_in_args.addCallback(std::bind(&PyExecuteFunction::update_input,this));
         p_inout_args.addCallback(std::bind(&PyExecuteFunction::update_inoutput,this));
@@ -117,7 +118,18 @@ public:
         auto func = Ros2Python::getPyFunction(d_function.getValue().getFunctionName().c_str(),
                                               d_function.getValue().getModule().c_str());
 
-        func.execute();
+        std::vector<PyObject *> list_args;
+        std::string format;
+        for (auto it=getInputLinks().cbegin();it!=getInputLinks().cend();it++) {
+            auto arg = Ros2PythonTypeFactory::get((*it)->getTypeInfo());
+
+            if (arg.getNpyChar()) {
+                format.push_back(arg.getNpyChar());
+                list_args.push_back(arg.makePy((*it)->getValueVoid()));
+            }
+        }
+//        std::cout << "FORMAT = " << format << std::endl;
+        func.execute(format.c_str(),list_args);
     }
 
     /// Decode the template name (removing namespaces and class name)
