@@ -76,16 +76,21 @@ public:
         else Py_RETURN_FALSE;
     }
     static char getNpyChar() { return 'p'; }
-    static bool getPy(PyObject * args,bool * val) { return PyArg_Parse(args, "p", &val); }
+    static bool getPy(PyObject * args,bool * val) { return PyArg_Parse(args, "p", val); }
 };
 
 template<>
 class Ros2PythonTypeConversion<std::string> {
 public:
     static NPY_TYPES getNpyType(){ return NPY_STRING; }
-    static PyObject * makePy(const std::string * v) { return Py_BuildValue("s",*v); }
+    static PyObject * makePy(const std::string * v) { return Py_BuildValue("s",v->c_str()); }
     static char getNpyChar() { return 's'; }
-    static bool getPy(PyObject * args,std::string * val) { return PyArg_Parse(args, "s", val); }
+    static bool getPy(PyObject * args,std::string * val) {
+        char * tmp;
+        if(!PyArg_Parse(args, "s", &tmp)) return false;
+        *val = std::string(tmp);
+        return true;
+    }
 };
 
 template<>
