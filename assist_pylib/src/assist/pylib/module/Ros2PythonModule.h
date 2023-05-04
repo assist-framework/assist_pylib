@@ -85,7 +85,7 @@ public:
     bool isValid() const { return m_function!=NULL; }
     PyObject* execute(PyObject * args = NULL) const;
     inline bool operator==(const ModuleCommand & m) { return m_function == m.m_function; }
-    unsigned getNbArguments();
+    int getNbArguments();
 
 private:
     std::string m_name;

@@ -142,14 +142,24 @@ void Ros2PythonModule::initModule() {
     initNumpy();
 }
 
-unsigned ModuleCommand::getNbArguments() {
-    PyObject *pName, *pInspect, *argspec_tuple, *arglist;
-    unsigned size = 0;
+int ModuleCommand::getNbArguments() {
+    int size = -1;
 
-    pName = PyUnicode_FromString("inspect");
-    pInspect = PyImport_Import(pName);
-    Py_DECREF(pName);
+#ifdef INSPECT // This is unsable for the moment !
+    static PyObject *pInspect = NULL;
+    if (pInspect == NULL) {
+        std::cout << "Python : loading inspect" << std::endl;
+        PyObject *pName = PyUnicode_FromString("inspect");
+        if (pName) {
+            pInspect = PyImport_Import(pName);
+            Py_DECREF(pName);
+        }
 
+        if (!pInspect) std::cerr << "Cannot load inspect" << std::endl;
+    }
+
+
+    PyObject *pName, *argspec_tuple, *arglist;
     if (pInspect) {
         pName = PyUnicode_FromString("getargspec");
         if (pName) {
@@ -167,7 +177,7 @@ unsigned ModuleCommand::getNbArguments() {
             }
         }
     }
-
+#endif
     return size;
 }
 

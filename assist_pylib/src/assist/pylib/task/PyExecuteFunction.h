@@ -142,7 +142,8 @@ public:
         auto func = Ros2Python::getPyFunction(d_function.getValue().getFunctionName().c_str(),
                                               d_function.getValue().getModule().c_str());
 
-        if (func.getNbArguments() != getInputLinks().size()) {
+        int nbArgs = func.getNbArguments();
+        if (nbArgs!=-1 && nbArgs != (int) getInputLinks().size()) {
             std::cerr << "Wrong number of arguments pythonfunc has = " << func.getNbArguments() << " and assist component has = " << getInputLinks().size() << std::endl;
             return;
         }
