@@ -114,30 +114,6 @@ public:
         p_out_args.addCallback(std::bind(&PyExecuteFunction::update_output,this));
     }
 
-    core::BaseDataLinkIn * getInArg(unsigned i) {
-        std::string arg_name = std::string("in_") + std::to_string(i);
-
-        for (auto it=getInputLinks().cbegin();it!=getInputLinks().cend();it++) {
-            if ((*it)->getName() == arg_name)
-                return *it;
-        }
-
-        std::cerr << "Cannot find in argument named" << arg_name << std::endl;
-        return NULL;
-    }
-
-    core::BaseDataLinkOut * getOutArg(unsigned i) {
-        std::string arg_name = std::string("out_") + std::to_string(i);
-
-        for (auto it=getOutputLinks().cbegin();it!=getOutputLinks().cend();it++) {
-            if ((*it)->getName() == arg_name)
-                return *it;
-        }
-
-        std::cerr << "Cannot find out argument named" << arg_name << std::endl;
-        return NULL;
-    }
-
     void execute ()	{
         auto func = Ros2Python::getPyFunction(d_function.getValue().getFunctionName().c_str(),
                                               d_function.getValue().getModule().c_str());
@@ -156,7 +132,7 @@ public:
             bool error = false;
             PyObject * tuple_args = PyTuple_New(nargs);
             for (unsigned i=0;i<nargs;i++) {
-                core::BaseDataLinkIn * arg_i = getInArg(i);
+                core::BaseDataLinkIn * arg_i = m_in_args[i];
                 if (arg_i) {
                     PyObject * arg = Ros2PythonTypeFactory::get(arg_i->getTypeInfo())->makePy(arg_i->getValueVoid());
                     PyTuple_SetItem(tuple_args,i,arg);
@@ -184,8 +160,8 @@ public:
                     return; //no return
 
                 std::cerr << "The function has returned arguments but the component has no output" << std::endl;
-            } else if (getOutputLinks().size()==1) {
-                core::BaseDataLinkOut * arg_res = (*getOutputLinks().begin());
+            } else if (m_out_args.size()==1) {
+                core::BaseDataLinkOut * arg_res = m_out_args[0];
                 if (!arg_res->isConnected()) {
                     std::cerr << "The output is not connected" << std::endl;
                     return;
@@ -196,7 +172,7 @@ public:
                 } else {
                     std::cerr << "Wrong return type the out is " << arg_res->getTypeInfo().name() << " but in python I don't know " << std::endl;
                 }
-            } else if (getOutputLinks().size()>1) {
+            } else if (m_out_args.size()>1) {
 #ifdef MULTIPLE_ARGUMENT_SUPPORT
                 std::string parse;
                 bool error = false;
@@ -251,120 +227,76 @@ public:
         return "";
     }
 
+    inline core::BaseDataLinkIn * createLinkIn(unsigned i) {
+        std::string args_name("in_");
+        args_name+=std::to_string(i);
+        core::BaseObjectDescription args;
+        args.className=decodeClassName(p_in_args.getValue().getTypes()[i]);
+        args.templateName=decodeTemplateName(p_in_args.getValue().getTypes()[i]);
+
+        args.setAttribute("name",args_name.c_str());
+        args.setAttribute("help",p_in_args.getValue().getTypes()[i].c_str());
+
+        return assist::core::factory::LinkFactory::create_link_in(&args,this);
+    }
+
     inline void update_input() {
-        auto it=getInputLinks().cbegin();
-        unsigned i=0;
-        while (it!=getInputLinks().cend() && i<p_in_args.getValue().getTypes().size()) {
-            bool same_type = core::helper::NameDecoder::decodeFullName((*it)->getTypeInfo()) == p_in_args.getValue().getTypes()[i];
-            if (!same_type) break;
-
-            std::string args_name("in_");
-            args_name+=std::to_string(i);
-            (*it)->setName(args_name.c_str());
-
-            it++;
-            i++;
+        for (unsigned i=p_in_args.getValue().getTypes().size();i<m_in_args.size();i++) {
+            if (m_in_args[i])
+                unregisterInputLink(m_in_args[i]);
         }
 
-        std::vector<core::BaseDataLinkIn*> m_to_delete;
-        for (;it!=getInputLinks().cend();it++)
-            m_to_delete.push_back(*it);
+        m_in_args.resize(p_in_args.getValue().getTypes().size(),NULL);
 
-        for (unsigned i=0;i<m_to_delete.size();i++)
-            unregisterInputLink(m_to_delete[i]);
-
-        for (;i<p_in_args.getValue().getTypes().size();i++) {
-            std::string args_name("in_");
-            args_name+=std::to_string(i);
-            core::BaseObjectDescription args;
-            args.className=decodeClassName(p_in_args.getValue().getTypes()[i]);
-            args.templateName=decodeTemplateName(p_in_args.getValue().getTypes()[i]);
-
-            args.setAttribute("name",args_name.c_str());
-            args.setAttribute("help",p_in_args.getValue().getTypes()[i].c_str());
-
-            assist::core::factory::LinkFactory::create_link_in(&args,this);
+        for (unsigned i=0;i<m_in_args.size();i++) {
+            if (m_in_args[i]==NULL)
+                m_in_args[i] = createLinkIn(i);
+            else if (core::helper::NameDecoder::decodeFullName(m_in_args[i]->getTypeInfo()) != p_in_args.getValue().getTypes()[i]) {
+                unregisterInputLink(m_in_args[i]);
+                m_in_args[i] = createLinkIn(i);
+            } else {
+                m_in_args[i]->setName((std::string("in_") + std::to_string(i)).c_str());
+            }
         }
-
-
-//            for (unsigned i=p_in_args.getValue().getTypes().size();i++) {
-
-//            }
     }
 
 
-//    inline void update_inoutput() {
-//        auto it=getInOutputLinks().cbegin();
-//        unsigned i=0;
-//        while (it!=getInOutputLinks().cend() && i<p_inout_args.getValue().getTypes().size()) {
-//            bool same_type = core::helper::NameDecoder::decodeFullName((*it)->getTypeInfo()) == p_inout_args.getValue().getTypes()[i];
-//            if (!same_type) break;
+    inline core::BaseDataLinkOut * createLinkOut(unsigned i) {
+        std::string args_name("out_");
+        args_name+=std::to_string(i);
+        core::BaseObjectDescription args;
+        args.className=decodeClassName(p_in_args.getValue().getTypes()[i]);
+        args.templateName=decodeTemplateName(p_in_args.getValue().getTypes()[i]);
 
-//            std::string args_name("inout_");
-//            args_name+=std::to_string(i);
-//            (*it)->setName(args_name.c_str());
+        args.setAttribute("name",args_name.c_str());
+        args.setAttribute("help",p_in_args.getValue().getTypes()[i].c_str());
 
-//            it++;
-//            i++;
-//        }
-
-//        std::vector<core::BaseDataLinkInOut*> m_to_delete;
-//        for (;it!=getInOutputLinks().cend();it++)
-//            m_to_delete.push_back(*it);
-
-//        for (unsigned i=0;i<m_to_delete.size();i++)
-//            unregisterInOutputLink(m_to_delete[i]);
-
-//        for (;i<p_inout_args.getValue().getTypes().size();i++) {
-//            std::string args_name("inout_");
-//            args_name+=std::to_string(i);
-//            core::BaseObjectDescription args;
-//            args.className=decodeClassName(p_inout_args.getValue().getTypes()[i]);
-//            args.templateName=decodeTemplateName(p_inout_args.getValue().getTypes()[i]);
-
-//            args.setAttribute("name",args_name.c_str());
-//            args.setAttribute("help",p_inout_args.getValue().getTypes()[i].c_str());
-
-//            assist::core::factory::LinkFactory::create_link_inout(&args,this);
-//        }
-
-//    }
+        return assist::core::factory::LinkFactory::create_link_out(&args,this);
+    }
 
     inline void update_output() {
-        auto it=getOutputLinks().cbegin();
-        unsigned i=0;
-        while (it!=getOutputLinks().cend() && i<p_out_args.getValue().getTypes().size()) {
-            bool same_type = core::helper::NameDecoder::decodeFullName((*it)->getTypeInfo()) == p_out_args.getValue().getTypes()[i];
-            if (!same_type) break;
-
-            std::string args_name("out_");
-            args_name+=std::to_string(i);
-            (*it)->setName(args_name.c_str());
-
-            it++;
-            i++;
+        for (unsigned i=p_out_args.getValue().getTypes().size();i<m_out_args.size();i++) {
+            if (m_out_args[i])
+                unregisterOutputLink(m_out_args[i]);
         }
 
-        std::vector<core::BaseDataLinkOut*> m_to_delete;
-        for (;it!=getOutputLinks().cend();it++)
-            m_to_delete.push_back(*it);
+        m_out_args.resize(p_out_args.getValue().getTypes().size(),NULL);
 
-        for (unsigned i=0;i<m_to_delete.size();i++)
-            unregisterOutputLink(m_to_delete[i]);
-
-        for (;i<p_out_args.getValue().getTypes().size();i++) {
-            std::string args_name("out_");
-            args_name+=std::to_string(i);
-            core::BaseObjectDescription args;
-            args.className=decodeClassName(p_out_args.getValue().getTypes()[i]);
-            args.templateName=decodeTemplateName(p_out_args.getValue().getTypes()[i]);
-
-            args.setAttribute("name",args_name.c_str());
-            args.setAttribute("help",p_out_args.getValue().getTypes()[i].c_str());
-
-            assist::core::factory::LinkFactory::create_link_out(&args,this);
+        for (unsigned i=0;i<m_out_args.size();i++) {
+            if (m_out_args[i]==NULL)
+                m_out_args[i] = createLinkOut(i);
+            else if (core::helper::NameDecoder::decodeFullName(m_out_args[i]->getTypeInfo()) != p_in_args.getValue().getTypes()[i]) {
+                unregisterOutputLink(m_out_args[i]);
+                m_out_args[i] = createLinkOut(i);
+            } else {
+                m_out_args[i]->setName((std::string("out_") + std::to_string(i)).c_str());
+            }
         }
     }
+
+private:
+    std::vector<core::BaseDataLinkIn*> m_in_args;
+    std::vector<core::BaseDataLinkOut*> m_out_args;
 };
 
 }
