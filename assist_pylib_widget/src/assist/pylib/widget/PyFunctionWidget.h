@@ -15,11 +15,12 @@ class PyFunctionWidget : public assist::visual::WidgetData {
 public:
 
     PyFunctionWidget(core::BaseTDataContainer<DataPyFunction> * p)
-    : m_data(p) {
+    : WidgetData(p)
+    , m_data(p) {
         m_buf.resize(500);
     }
 
-    void draw(float /*width*/, float /*height*/) override {
+    void internal_draw(float /*width*/, float /*height*/) override {
         strncpy(m_buf.data(),m_data->getValue().getModule().c_str(),m_buf.size());
         if (ImGui::InputText("Module", m_buf.data(), m_buf.size(), ImGuiInputTextFlags_EnterReturnsTrue)) {
             m_data->beginEdit().setModule(m_buf.data());
@@ -69,9 +70,10 @@ class PyArgumentWidget : public assist::visual::WidgetData {
 public:
 
     PyArgumentWidget(core::BaseTDataContainer<PyFunctionArgument> * p)
-    : m_data(p) {}
+    : WidgetData(p)
+    , m_data(p) {}
 
-    void draw(float /*width*/, float /*height*/) override {
+    void internal_draw(float /*width*/, float /*height*/) override {
         if (ImGui::BeginCombo("Add Input", " ")) {
             const core::factory::LinkFactory::EntryMap & map = core::factory::LinkFactory::getEntries();
             for (auto it=map.cbegin();it!=map.cend();it++) {
