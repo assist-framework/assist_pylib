@@ -72,6 +72,8 @@ public:
         return pReturn;
     }
 
+
+
     static ModuleCommand getPyFunction(const char * fctName, const char * module) {
         PyObject *pName = PyUnicode_FromString(module);
         if (pName == NULL) return ModuleCommand();

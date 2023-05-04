@@ -96,35 +96,135 @@ public:
     Signal d_signal;
     Params<DataPyFunction> d_function;
     Params<PyFunctionArgument> p_in_args;
-    Params<PyFunctionArgument> p_inout_args;
+//    Params<PyFunctionArgument> p_inout_args;
     Params<PyFunctionArgument> p_out_args;
 
     PyExecuteFunction()
     : d_signal(initLink(&d_signal,"signal","Filename of the script"))
     , d_function(initParams(&d_function,"function","Link to funciton"))
     , p_in_args(initParams(&p_in_args,"input","types of input params"))
-    , p_inout_args(initParams(&p_inout_args,"inout","types of inout params"))
+//    , p_inout_args(initParams(&p_inout_args,"inout","types of inout params"))
     , p_out_args(initParams(&p_out_args,"ouput","types of output params")) {
         installTask({ &d_signal }, std::bind(&PyExecuteFunction::execute,this))
         .addPolicy<core::TaskPolicy_AllNodeInputRequired>()
         .addPolicy<core::TaskPolicy_OnModification>();
 
         p_in_args.addCallback(std::bind(&PyExecuteFunction::update_input,this));
-        p_inout_args.addCallback(std::bind(&PyExecuteFunction::update_inoutput,this));
+//        p_inout_args.addCallback(std::bind(&PyExecuteFunction::update_inoutput,this));
         p_out_args.addCallback(std::bind(&PyExecuteFunction::update_output,this));
+    }
+
+    core::BaseDataLinkIn * getInArg(unsigned i) {
+        std::string arg_name = std::string("in_") + std::to_string(i);
+
+        for (auto it=getInputLinks().cbegin();it!=getInputLinks().cend();it++) {
+            if ((*it)->getName() == arg_name)
+                return *it;
+        }
+
+        std::cerr << "Cannot find in argument named" << arg_name << std::endl;
+        return NULL;
+    }
+
+    core::BaseDataLinkOut * getOutArg(unsigned i) {
+        std::string arg_name = std::string("out_") + std::to_string(i);
+
+        for (auto it=getOutputLinks().cbegin();it!=getOutputLinks().cend();it++) {
+            if ((*it)->getName() == arg_name)
+                return *it;
+        }
+
+        std::cerr << "Cannot find out argument named" << arg_name << std::endl;
+        return NULL;
     }
 
     void execute ()	{
         auto func = Ros2Python::getPyFunction(d_function.getValue().getFunctionName().c_str(),
                                               d_function.getValue().getModule().c_str());
 
-        std::vector<PyObject *> list_args;
-        for (auto it=getInputLinks().cbegin();it!=getInputLinks().cend();it++) {
-            PyObject * arg = Ros2PythonTypeFactory::get((*it)->getTypeInfo())->makePy((*it)->getValueVoid());
-
-            if (arg) list_args.push_back(arg);
+        if (func.getNbArguments() != getInputLinks().size()) {
+            std::cerr << "Wrong number of arguments pythonfunc has = " << func.getNbArguments() << " and assist component has = " << getInputLinks().size() << std::endl;
+            return;
         }
-        func.execute(list_args);
+
+        PyObject * res = NULL;
+
+        if (getInputLinks().size()) {
+            unsigned nargs = getInputLinks().size();
+
+            bool error = false;
+            PyObject * tuple_args = PyTuple_New(nargs);
+            for (unsigned i=0;i<nargs;i++) {
+                core::BaseDataLinkIn * arg_i = getInArg(i);
+                if (arg_i) {
+                    PyObject * arg = Ros2PythonTypeFactory::get(arg_i->getTypeInfo())->makePy(arg_i->getValueVoid());
+                    PyTuple_SetItem(tuple_args,i,arg);
+                } else {
+                    std::cerr << "Argument " << i << " cannot be found " << std::endl;
+                    error = true;
+                }
+            }
+
+            if (!error)
+                res = func.execute(tuple_args);
+
+            for (unsigned i=0;i<nargs;i++) {
+                PyObject * argi = PyTuple_GetItem(tuple_args,i);
+                if (argi) Py_DECREF(argi);
+            }
+            Py_DECREF(tuple_args);
+        } else {
+            res = func.execute();
+        }
+
+        if (res) {
+            if (getOutputLinks().size()==0) {
+                if (res == Ros2Python::returnNone())
+                    return; //no return
+
+                std::cerr << "The function has returned arguments but the component has no output" << std::endl;
+            } else if (getOutputLinks().size()==1) {
+                core::BaseDataLinkOut * arg_res = (*getOutputLinks().begin());
+                if (!arg_res->isConnected()) {
+                    std::cerr << "The output is not connected" << std::endl;
+                    return;
+                }
+
+                if (Ros2PythonTypeFactory::get(arg_res->getTypeInfo())->getPy(res,arg_res->getLinked()->getValueVoid())) {
+                    arg_res->getLinked()->notify_listeners();
+                } else {
+                    std::cerr << "Wrong return type the out is " << arg_res->getTypeInfo().name() << " but in python I don't know " << std::endl;
+                }
+            } else if (getOutputLinks().size()>1) {
+#ifdef MULTIPLE_ARGUMENT_SUPPORT
+                std::string parse;
+                bool error = false;
+                for (unsigned i=0;i<getOutputLinks().size();i++) {
+                    core::BaseDataLinkOut * arg_i = getOutArg(i);
+                    if (arg_i) parse += Ros2PythonTypeFactory::get(arg_i->getTypeInfo())->getNpyChar();
+                    else {
+                        std::cerr << "Argument " << i << " cannot be found " << std::endl;
+                        error = true;
+                    }
+                }
+
+                if (! error) {
+                    std::vector<PyObject *> res_args;
+                    res_args.resize(parse.size());
+
+                    if (PyArg_ParseTuple(res, parse.c_str(), res_args.data())) {
+
+                    } else {
+                        std::cerr << "Cannot parse return argument with string " << parse << std::endl;
+                    }
+                }
+#else
+                std::cerr << "Multiple return argument is not yet supported " << std::endl;
+#endif
+            }
+
+            Py_DECREF(res);
+        }
     }
 
     /// Decode the template name (removing namespaces and class name)
@@ -192,42 +292,42 @@ public:
     }
 
 
-    inline void update_inoutput() {
-        auto it=getInOutputLinks().cbegin();
-        unsigned i=0;
-        while (it!=getInOutputLinks().cend() && i<p_inout_args.getValue().getTypes().size()) {
-            bool same_type = core::helper::NameDecoder::decodeFullName((*it)->getTypeInfo()) == p_inout_args.getValue().getTypes()[i];
-            if (!same_type) break;
+//    inline void update_inoutput() {
+//        auto it=getInOutputLinks().cbegin();
+//        unsigned i=0;
+//        while (it!=getInOutputLinks().cend() && i<p_inout_args.getValue().getTypes().size()) {
+//            bool same_type = core::helper::NameDecoder::decodeFullName((*it)->getTypeInfo()) == p_inout_args.getValue().getTypes()[i];
+//            if (!same_type) break;
 
-            std::string args_name("inout_");
-            args_name+=std::to_string(i);
-            (*it)->setName(args_name.c_str());
+//            std::string args_name("inout_");
+//            args_name+=std::to_string(i);
+//            (*it)->setName(args_name.c_str());
 
-            it++;
-            i++;
-        }
+//            it++;
+//            i++;
+//        }
 
-        std::vector<core::BaseDataLinkInOut*> m_to_delete;
-        for (;it!=getInOutputLinks().cend();it++)
-            m_to_delete.push_back(*it);
+//        std::vector<core::BaseDataLinkInOut*> m_to_delete;
+//        for (;it!=getInOutputLinks().cend();it++)
+//            m_to_delete.push_back(*it);
 
-        for (unsigned i=0;i<m_to_delete.size();i++)
-            unregisterInOutputLink(m_to_delete[i]);
+//        for (unsigned i=0;i<m_to_delete.size();i++)
+//            unregisterInOutputLink(m_to_delete[i]);
 
-        for (;i<p_inout_args.getValue().getTypes().size();i++) {
-            std::string args_name("inout_");
-            args_name+=std::to_string(i);
-            core::BaseObjectDescription args;
-            args.className=decodeClassName(p_inout_args.getValue().getTypes()[i]);
-            args.templateName=decodeTemplateName(p_inout_args.getValue().getTypes()[i]);
+//        for (;i<p_inout_args.getValue().getTypes().size();i++) {
+//            std::string args_name("inout_");
+//            args_name+=std::to_string(i);
+//            core::BaseObjectDescription args;
+//            args.className=decodeClassName(p_inout_args.getValue().getTypes()[i]);
+//            args.templateName=decodeTemplateName(p_inout_args.getValue().getTypes()[i]);
 
-            args.setAttribute("name",args_name.c_str());
-            args.setAttribute("help",p_inout_args.getValue().getTypes()[i].c_str());
+//            args.setAttribute("name",args_name.c_str());
+//            args.setAttribute("help",p_inout_args.getValue().getTypes()[i].c_str());
 
-            assist::core::factory::LinkFactory::create_link_inout(&args,this);
-        }
+//            assist::core::factory::LinkFactory::create_link_inout(&args,this);
+//        }
 
-    }
+//    }
 
     inline void update_output() {
         auto it=getOutputLinks().cbegin();

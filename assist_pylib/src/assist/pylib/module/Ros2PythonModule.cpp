@@ -142,37 +142,53 @@ void Ros2PythonModule::initModule() {
     initNumpy();
 }
 
+unsigned ModuleCommand::getNbArguments() {
+    PyObject *pName, *pInspect, *argspec_tuple, *arglist;
+    unsigned size = 0;
+
+    pName = PyUnicode_FromString("inspect");
+    pInspect = PyImport_Import(pName);
+    Py_DECREF(pName);
+
+    if (pInspect) {
+        pName = PyUnicode_FromString("getargspec");
+        if (pName) {
+            argspec_tuple = PyObject_CallMethodObjArgs(pInspect, pName, m_function, NULL);
+            Py_DECREF(pName);
+
+            if (argspec_tuple) {
+                arglist = PyTuple_GetItem(argspec_tuple, 0);
+
+                if (arglist) {
+                    size = PyObject_Size(arglist)
+                        + (PyTuple_GetItem(argspec_tuple, 1) == Py_None ? 0 : 1)
+                        + (PyTuple_GetItem(argspec_tuple, 2) == Py_None ? 0 : 1);  // Haven't actually tested this, but it should work
+                }
+            }
+        }
+    }
+
+    return size;
+}
+
 ModuleCommand::ModuleCommand()
 : m_function(NULL){}
 
-ModuleCommand::ModuleCommand(const char * name,PyObject *f)
+ModuleCommand::ModuleCommand(const char * name, PyObject *f)
 : m_name(name)
-, m_function(f){}
+, m_function(f) {}
 
-PyObject* ModuleCommand::execute(std::vector<PyObject*> & args) const {
+PyObject* ModuleCommand::execute(PyObject* args) const {
     if (m_function==NULL) return NULL;
 
-    if (args.empty()) {
-        PyObject * res = PyObject_CallNoArgs(m_function);
+    PyObject * res = NULL;
+    if (args) res = PyObject_Call(m_function,args,NULL);
+    else res = PyObject_CallNoArgs(m_function);
 
-        PyRun_SimpleString("sys.stdout.flush()");
-        PyRun_SimpleString("sys.stderr.flush()");
+    PyRun_SimpleString("sys.stdout.flush()");
+    PyRun_SimpleString("sys.stderr.flush()");
 
-        return res;
-    } else {
-        PyObject * tuple_args = PyTuple_New(args.size());
-        for (unsigned i=0;i<args.size();i++) {
-            PyTuple_SetItem(tuple_args,i,args[i]);
-        }
-        PyObject * res = PyObject_Call(m_function,tuple_args,NULL);
-
-        Py_DECREF(tuple_args);
-
-        PyRun_SimpleString("sys.stdout.flush()");
-        PyRun_SimpleString("sys.stderr.flush()");
-
-        return res;
-    }
+    return res;
 }
 
 std::vector<ModuleCommand> Ros2PythonModule::listPyCommands(const char * module) {
