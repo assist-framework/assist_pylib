@@ -48,7 +48,7 @@ public:
         return Ros2PythonModule::createPyObject(PyWrapper::SPtr(new PyWrapperInfo(m_info,data)));
     }
 
-    inline bool getPy(PyObject *obj,void * data) const override {
+    inline bool getPy(PyObject */*obj*/,void * /*data*/) const override {
         std::cerr << "NOT IMPLEMENTER" << std::endl;
         return false;
     }

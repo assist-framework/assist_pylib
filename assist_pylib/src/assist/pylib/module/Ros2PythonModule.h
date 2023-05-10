@@ -210,9 +210,8 @@ class TPyWrapperNew : public TPyWrapper<T> {
 public:
 
     TPyWrapperNew(T * obj)
-
-    : m_object(obj)
-    , TPyWrapper<T>(typeid(T)){}
+    : TPyWrapper<T>(typeid(T))
+    , m_object(obj) {}
 
     virtual ~TPyWrapperNew() {
         delete m_object;
