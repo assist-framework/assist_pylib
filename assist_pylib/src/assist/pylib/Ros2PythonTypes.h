@@ -102,6 +102,7 @@ public:
     static bool getPy(PyObject * args,unsigned long long * val) { return PyArg_Parse(args, "K", val); }
 };
 
+
 template<>
 class Ros2PythonTypeConversion<PyArrayObject*> {
 public:
@@ -110,6 +111,37 @@ public:
     static char getNpyChar() { return 'O'; }
     static bool getPy(PyObject * args,PyArrayObject** val) { return PyArg_Parse(args, "O!", val); }
 };
+
+
+
+template<>
+class Ros2PythonTypeConversion< std::vector<double> > {
+public:
+	static NPY_TYPES getNpyType(){ return NPY_OBJECT; }
+	static PyObject * makePy(const std::vector<double> * vec)
+	{
+		_import_array();
+
+		const int ND{ 1 };
+		npy_intp npysize = vec->size();
+
+		PyObject * obj = PyArray_SimpleNew(ND,&npysize,Ros2PythonTypeConversion<double>::getNpyType());
+		void * pyData = PyArray_DATA((PyArrayObject*) obj);
+
+		memcpy(pyData,vec->data(),vec->size()*sizeof(double));
+
+		return obj;
+	}
+
+	static char getNpyChar() { return 'O'; }
+	static bool getPy(PyObject * args,const std::vector<double> * vec)
+	{
+
+
+		return false;
+	}
+};
+
 
 class Ros2PythonTypeConv {
 public:
@@ -358,6 +390,11 @@ inline PyArgument::UPtr ArgumentCreator<bool>::create(PyObject * obj) {
 
 template<>
 inline PyArgument::UPtr ArgumentCreator<PyArrayObject>::create(PyObject * obj) {
+    return PyArgument::UPtr(new ArrayArgument(obj));
+}
+
+template<>
+inline PyArgument::UPtr ArgumentCreator<std::vector<double>>::create(PyObject * obj) {
     return PyArgument::UPtr(new ArrayArgument(obj));
 }
 

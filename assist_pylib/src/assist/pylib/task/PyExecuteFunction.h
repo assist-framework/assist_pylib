@@ -103,14 +103,12 @@ public:
     : d_signal(initLink(&d_signal,"signal","Filename of the script"))
     , d_function(initParams(&d_function,"function","Link to funciton"))
     , p_in_args(initParams(&p_in_args,"input","types of input params"))
-//    , p_inout_args(initParams(&p_inout_args,"inout","types of inout params"))
     , p_out_args(initParams(&p_out_args,"ouput","types of output params")) {
         installTask({ &d_signal }, std::bind(&PyExecuteFunction::execute,this))
         .addPolicy<core::TaskPolicy_AllNodeInputRequired>()
         .addPolicy<core::TaskPolicy_OnModification>();
 
         p_in_args.addCallback(std::bind(&PyExecuteFunction::update_input,this));
-//        p_inout_args.addCallback(std::bind(&PyExecuteFunction::update_inoutput,this));
         p_out_args.addCallback(std::bind(&PyExecuteFunction::update_output,this));
     }
 
@@ -149,27 +147,34 @@ public:
                 PyObject * argi = PyTuple_GetItem(tuple_args,i);
                 if (argi) Py_DECREF(argi);
             }
-            Py_DECREF(tuple_args);
+//            Py_DECREF(tuple_args);
         } else {
             res = func.execute();
         }
 
         if (res) {
-            if (getOutputLinks().size()==0) {
+            if (getOutputLinks().size()==0)
+			{
                 if (res == Ros2Python::returnNone())
                     return; //no return
 
                 std::cerr << "The function has returned arguments but the component has no output" << std::endl;
-            } else if (m_out_args.size()==1) {
+            }
+			else if (m_out_args.size()==1)
+			{
                 core::BaseDataLinkOut * arg_res = m_out_args[0];
-                if (!arg_res->isConnected()) {
+                if (!arg_res->isConnected())
+				{
                     std::cerr << "The output is not connected" << std::endl;
                     return;
                 }
 
-                if (Ros2PythonTypeFactory::get(arg_res->getTypeInfo())->getPy(res,arg_res->getLinked()->getValueVoid())) {
+                if (Ros2PythonTypeFactory::get(arg_res->getTypeInfo())->getPy(res,arg_res->getLinked()->getValueVoid()))
+				{
                     arg_res->getLinked()->notify_listeners();
-                } else {
+                }
+				else
+				{
                     std::cerr << "Wrong return type the out is " << arg_res->getTypeInfo().name() << " but in python I don't know " << std::endl;
                 }
             } else if (m_out_args.size()>1) {
