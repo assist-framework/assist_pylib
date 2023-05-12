@@ -265,11 +265,11 @@ public:
         std::string args_name("out_");
         args_name+=std::to_string(i);
         core::BaseObjectDescription args;
-        args.className=decodeClassName(p_in_args.getValue().getTypes()[i]);
-        args.templateName=decodeTemplateName(p_in_args.getValue().getTypes()[i]);
+        args.className=decodeClassName(p_out_args.getValue().getTypes()[i]);
+        args.templateName=decodeTemplateName(p_out_args.getValue().getTypes()[i]);
 
         args.setAttribute("name",args_name.c_str());
-        args.setAttribute("help",p_in_args.getValue().getTypes()[i].c_str());
+        args.setAttribute("help",p_out_args.getValue().getTypes()[i].c_str());
 
         return assist::core::factory::LinkFactory::create_link_out(&args,this);
     }
@@ -285,7 +285,7 @@ public:
         for (unsigned i=0;i<m_out_args.size();i++) {
             if (m_out_args[i]==NULL)
                 m_out_args[i] = createLinkOut(i);
-            else if (core::helper::NameDecoder::decodeFullName(m_out_args[i]->getTypeInfo()) != p_in_args.getValue().getTypes()[i]) {
+            else if (core::helper::NameDecoder::decodeFullName(m_out_args[i]->getTypeInfo()) != p_out_args.getValue().getTypes()[i]) {
                 unregisterOutputLink(m_out_args[i]);
                 m_out_args[i] = createLinkOut(i);
             } else {
