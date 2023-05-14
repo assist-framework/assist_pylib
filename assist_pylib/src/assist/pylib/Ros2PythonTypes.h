@@ -134,7 +134,7 @@ public:
 	}
 
 	static char getNpyChar() { return 'O'; }
-	static bool getPy(PyObject * args,const std::vector<double> * vec)
+    static bool getPy(PyObject * /*args*/,const std::vector<double> * /*vec*/)
 	{
 
 
