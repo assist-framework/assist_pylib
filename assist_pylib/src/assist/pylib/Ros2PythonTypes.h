@@ -126,10 +126,14 @@ public:
         _import_array();
         const int ND{ 1 };
         npy_intp npysize = vec->size();
+//        std::cout << "npysize   size :" << vec->size() << std::endl;
 
         PyObject * obj = PyArray_SimpleNew(ND,&npysize,Ros2PythonTypeConversion<double>::getNpyType());
         void * pyData = PyArray_DATA((PyArrayObject*) obj);
-
+//        std::cout << "obj   size :" << sizeof(obj) << std::endl;
+//        std::cout << "data vec[0]:" << vec[0] << std::endl;
+//        std::cout << "data vec[1]:" << vec[1] << std::endl;
+//        std::cout << "data vec[2]:" << vec[2] << std::endl;
         memcpy(pyData,vec->data(),vec->size()*sizeof(double));
         return obj;
     }
@@ -145,31 +149,26 @@ public:
 
 
 template<>
-class Ros2PythonTypeConversion<assist::core::Vec<3, double>> {
+class Ros2PythonTypeConversion<Vec3d> {
 public:
     static NPY_TYPES getNpyType(){ return NPY_OBJECT; }
-    static PyObject * makePy(const assist::core::Vec<3, double> * vec)
+    static PyObject * makePy(Vec3d * vec)
     {
         _import_array();
-
         const int ND{ 1 };
         npy_intp npysize = vec->size();
-
-        NPY_TYPES type = Ros2PythonTypeConversion<assist::core::Vec<3, double>>::getNpyType();
+        NPY_TYPES type = Ros2PythonTypeConversion<double>::getNpyType();
         PyObject * obj = PyArray_SimpleNew(ND,&npysize,type);
         void * pyData = PyArray_DATA((PyArrayObject*) obj);
-        std::cout << "makePy3d:"   << sizeof(vec) << std::endl;
-        std::cout << "vec->data()" << vec[0] << std::endl;
-        std::cout << "Vec3d size " << sizeof(assist::core::Vec<3, double>) << std::endl;
-        std::cout << "obj   size " << sizeof(obj) << std::endl;
 
-        memcpy(pyData,vec->data(),sizeof(assist::core::Vec<3, double>));
+        memcpy(pyData,vec->data(),vec->size()*sizeof(double));
+
         return obj;
 
     }
 
     static char getNpyChar() { return 'O'; }
-    static bool getPy(PyObject * /*args*/,const assist::core::Vec<3, double> * /*vec*/)
+    static bool getPy(PyObject * /*args*/,const Vec3d * /*vec*/)
     {
         return false;
     }
@@ -177,26 +176,30 @@ public:
 
 
 template<>
-class Ros2PythonTypeConversion<std::vector<assist::core::Rigid<3,double>>> {
+class Ros2PythonTypeConversion<std::vector<Rigid3d>> {
 public:
     static NPY_TYPES getNpyType(){ return NPY_OBJECT; }
-    static PyObject * makePy(const std::vector<assist::core::Rigid<3, double>>* vec)
+    static PyObject * makePy(const std::vector<Rigid3d>* vec)
     {
         std::cout << "makePy_VecorRigid3d" << std::endl;
         _import_array();
 
-        const int ND{ 1 };
-        npy_intp npysize = vec->size();
-        NPY_TYPES type = Ros2PythonTypeConversion<std::vector<assist::core::Rigid<3, double>>>::getNpyType();
-        PyObject * obj = PyArray_SimpleNew(ND,&npysize,type);
+        constexpr unsigned rigid_size = sizeof(Rigid3d);
+        const int ND{ 2 };
+        npy_intp npysize[2] ={(npy_intp) vec->size() , (npy_intp) rigid_size };
+
+        NPY_TYPES type = Ros2PythonTypeConversion<std::vector<Rigid3d>>::getNpyType();
+        PyObject * obj = PyArray_SimpleNew(ND,npysize,type);
         void * pyData = PyArray_DATA((PyArrayObject*) obj);
-        memcpy(pyData,vec ,vec->size()*sizeof(assist::core::Rigid<3,double>));
+
+        std::cout << "vec rigid size :" << vec->size() * rigid_size << std::endl;
+        memcpy(pyData, vec->data() ,vec->size()*sizeof(Rigid3d));
         return obj;
 
     }
 
     static char getNpyChar() { return 'O'; }
-    static bool getPy(PyObject * /*args*/,const std::vector<assist::core::Rigid<3, double>> * /*vec*/)
+    static bool getPy(PyObject * /*args*/,const std::vector<Rigid3d> * /*vec*/)
     {
         return false;
     }
@@ -458,17 +461,12 @@ inline PyArgument::UPtr ArgumentCreator<std::vector<double>>::create(PyObject * 
 }
 
 template<>
-inline PyArgument::UPtr ArgumentCreator<assist::core::Vec<3, double>>::create(PyObject * obj) {
+inline PyArgument::UPtr ArgumentCreator<Vec3d>::create(PyObject * obj) {
     return PyArgument::UPtr(new ArrayArgument(obj));
 }
 
 template<>
-inline PyArgument::UPtr ArgumentCreator<assist::core::Rigid<3, double>>::create(PyObject * obj) {
-    return PyArgument::UPtr(new ArrayArgument(obj));
-}
-
-template<>
-inline PyArgument::UPtr ArgumentCreator<std::vector<assist::core::Rigid<3, double>>>::create(PyObject * obj) {
+inline PyArgument::UPtr ArgumentCreator<std::vector<Rigid3d>>::create(PyObject * obj) {
     return PyArgument::UPtr(new ArrayArgument(obj));
 }
 
