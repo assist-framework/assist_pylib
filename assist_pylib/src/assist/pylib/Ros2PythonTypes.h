@@ -188,12 +188,12 @@ public:
         const int ND{ 2 };
         npy_intp npysize[2] ={(npy_intp) vec->size() , (npy_intp) rigid_size };
 
-        NPY_TYPES type = Ros2PythonTypeConversion<std::vector<Rigid3d>>::getNpyType();
+        NPY_TYPES type = Ros2PythonTypeConversion<double>::getNpyType();
         PyObject * obj = PyArray_SimpleNew(ND,npysize,type);
         void * pyData = PyArray_DATA((PyArrayObject*) obj);
 
         std::cout << "vec rigid size :" << vec->size() * rigid_size << std::endl;
-        memcpy(pyData, vec->data() ,vec->size()*sizeof(Rigid3d));
+        memcpy(pyData, vec->data(), vec->size()*rigid_size);
         return obj;
 
     }
