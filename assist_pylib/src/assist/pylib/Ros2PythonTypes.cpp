@@ -97,6 +97,7 @@ static int typ_conv_int = RegisterPyTypeConversion("RegisterPyTypeConversion")
 .add<unsigned>()
 .add<bool>()
 .add<std::vector<double> >()
-.add<std::string>();
-
+.add<std::string>()
+.add<assist::core::Vec<3,double>>()
+.add<std::vector<assist::core::Rigid<3,double>>>();
 }
