@@ -16,14 +16,30 @@ namespace assist::python {
 class PyFunctionArgument {
 public:
 
-    friend std::istream& operator >> ( std::istream& in, PyFunctionArgument & d) {
+    friend std::istream& operator >> ( std::istream& in, PyFunctionArgument & d) {        
         std::string tempVal;
+        std::string inStream;
+        std::string delimiter = ">:";
+
+        std::getline(in,inStream);
         d.m_types.clear();
 
-        while(std::getline(in, tempVal, ':')) {
-            d.m_types.push_back(tempVal.substr(tempVal.find_first_not_of(" ")));
+        //Fix the error of delemiter ":" in vector
+        size_t pos = 0;
+        std::string token;
+        while ((pos = inStream.find(delimiter)) != std::string::npos) {
+            token = inStream.substr(0, pos) + ">";
+            inStream.erase(0, pos + delimiter.length());
+            d.m_types.push_back(token.substr(token.find_first_not_of(" ")));
         }
+        if (inStream.length() > 0)
+            d.m_types.push_back(inStream.substr(inStream.find_first_not_of(" ")));
+
+//        while(std::getline(in, tempVal, ':')) {
+//            d.m_types.push_back(tempVal.substr(tempVal.find_first_not_of(" ")));
+//        }
         return in;
+
     }
 
     friend std::ostream& operator << ( std::ostream& out, const PyFunctionArgument & d) {

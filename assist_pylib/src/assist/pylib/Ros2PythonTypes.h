@@ -121,19 +121,12 @@ class Ros2PythonTypeConversion< std::vector<double> > {
 public:
     static NPY_TYPES getNpyType(){ return NPY_OBJECT; }
     static PyObject * makePy(const std::vector<double> * vec)
-    {
-        std::cout << "makePy double" << std::endl;
+    {        
         _import_array();
         const int ND{ 1 };
         npy_intp npysize = vec->size();
-//        std::cout << "npysize   size :" << vec->size() << std::endl;
-
         PyObject * obj = PyArray_SimpleNew(ND,&npysize,Ros2PythonTypeConversion<double>::getNpyType());
         void * pyData = PyArray_DATA((PyArrayObject*) obj);
-//        std::cout << "obj   size :" << sizeof(obj) << std::endl;
-//        std::cout << "data vec[0]:" << vec[0] << std::endl;
-//        std::cout << "data vec[1]:" << vec[1] << std::endl;
-//        std::cout << "data vec[2]:" << vec[2] << std::endl;
         memcpy(pyData,vec->data(),vec->size()*sizeof(double));
         return obj;
     }
@@ -162,7 +155,6 @@ public:
         void * pyData = PyArray_DATA((PyArrayObject*) obj);
 
         memcpy(pyData,vec->data(),vec->size()*sizeof(double));
-
         return obj;
 
     }
@@ -181,7 +173,6 @@ public:
     static NPY_TYPES getNpyType(){ return NPY_OBJECT; }
     static PyObject * makePy(const std::vector<Rigid3d>* vec)
     {
-        std::cout << "makePy_VecorRigid3d" << std::endl;
         _import_array();
 
         constexpr unsigned rigid_size = sizeof(Rigid3d);
@@ -192,7 +183,6 @@ public:
         PyObject * obj = PyArray_SimpleNew(ND,npysize,type);
         void * pyData = PyArray_DATA((PyArrayObject*) obj);
 
-        std::cout << "vec rigid size :" << vec->size() * rigid_size << std::endl;
         memcpy(pyData, vec->data(), vec->size()*rigid_size);
         return obj;
 
