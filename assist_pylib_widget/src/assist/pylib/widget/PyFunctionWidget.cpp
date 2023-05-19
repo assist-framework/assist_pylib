@@ -4,8 +4,8 @@
 namespace assist::python {
 
 int PyFunctionWidgetClass = visual::WidgetFactory::RegisterClass()
-.add<DataPyFunction, PyFunctionWidget >()
-.add<PyFunctionArgument, PyArgumentWidget >()
+.add_widget<DataPyFunction, PyFunctionWidget >()
+.add_widget<PyFunctionArgument, PyArgumentWidget >()
 ;
 
 }
