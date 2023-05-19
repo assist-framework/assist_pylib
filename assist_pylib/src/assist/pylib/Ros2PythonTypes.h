@@ -176,8 +176,9 @@ public:
         _import_array();
 
         constexpr unsigned rigid_size = sizeof(Rigid3d);
+
         const int ND{ 2 };
-        npy_intp npysize[2] ={(npy_intp) vec->size() , (npy_intp) rigid_size };
+        npy_intp npysize[2] ={(npy_intp) vec->size() , (npy_intp) rigid_size / sizeof(double)};
 
         NPY_TYPES type = Ros2PythonTypeConversion<double>::getNpyType();
         PyObject * obj = PyArray_SimpleNew(ND,npysize,type);
@@ -452,6 +453,11 @@ inline PyArgument::UPtr ArgumentCreator<std::vector<double>>::create(PyObject * 
 
 template<>
 inline PyArgument::UPtr ArgumentCreator<Vec3d>::create(PyObject * obj) {
+    return PyArgument::UPtr(new ArrayArgument(obj));
+}
+
+template<>
+inline PyArgument::UPtr ArgumentCreator<Rigid3d>::create(PyObject * obj) {
     return PyArgument::UPtr(new ArrayArgument(obj));
 }
 
