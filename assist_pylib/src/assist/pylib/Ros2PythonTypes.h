@@ -197,6 +197,35 @@ public:
 };
 
 
+template<>
+class Ros2PythonTypeConversion<std::vector<Vec3d>> {
+public:
+    static NPY_TYPES getNpyType(){ return NPY_OBJECT; }
+    static PyObject * makePy(const std::vector<Vec3d>* vec)
+    {
+        _import_array();
+
+        constexpr unsigned vec3d_size = sizeof(Vec3d);
+
+        const int ND{ 2 };
+        npy_intp npysize[2] ={(npy_intp) vec->size() , (npy_intp) vec3d_size / sizeof(double)};
+
+        NPY_TYPES type = Ros2PythonTypeConversion<double>::getNpyType();
+        PyObject * obj = PyArray_SimpleNew(ND,npysize,type);
+        void * pyData = PyArray_DATA((PyArrayObject*) obj);
+
+        memcpy(pyData, vec->data(), vec->size()*vec3d_size);
+        return obj;
+
+    }
+
+    static char getNpyChar() { return 'O'; }
+    static bool getPy(PyObject * /*args*/,const std::vector<Vec3d> * /*vec*/)
+    {
+        return false;
+    }
+};
+
 class Ros2PythonTypeConv {
 public:
     typedef std::shared_ptr<Ros2PythonTypeConv> SPtr;
@@ -463,6 +492,11 @@ inline PyArgument::UPtr ArgumentCreator<Rigid3d>::create(PyObject * obj) {
 
 template<>
 inline PyArgument::UPtr ArgumentCreator<std::vector<Rigid3d>>::create(PyObject * obj) {
+    return PyArgument::UPtr(new ArrayArgument(obj));
+}
+
+template<>
+inline PyArgument::UPtr ArgumentCreator<std::vector<Vec3d>>::create(PyObject * obj) {
     return PyArgument::UPtr(new ArrayArgument(obj));
 }
 
