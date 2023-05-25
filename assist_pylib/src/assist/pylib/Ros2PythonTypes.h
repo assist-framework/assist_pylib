@@ -172,41 +172,25 @@ public:
     }
 
     static char getNpyChar() { return 'O'; }
-    static bool getPy(PyObject * args, const Vec3d * vec)
+    static bool getPy(PyObject * args, Vec3d * vec)
     {
-        std::cout << "HERE WE GOOOOO" << std::endl;
-        return PyArg_Parse(args, "O!", vec);
+        PyArrayObject * array = (PyArrayObject*) args;
+
+        NPY_TYPES type = (NPY_TYPES) PyArray_TYPE(array);
+        if (type != Ros2PythonTypeConversion<double>::getNpyType()) {
+            std::stringstream err;
+            err << "Type " << type << " is incompatible with std::vector<double>";
+            return false;
+        }
+
+        unsigned totalSize = PyArray_SIZE(array);
+        void * data = PyArray_DATA(array);
+
+        memcpy(vec->data(),data,totalSize*sizeof(double));
+
+        return true;
     }
-//    static bool getPy(PyObject * args,const Vec3d * /*vec*/)
-//    {
-//         PyArg_Parse(args, "O!", val)
-//        _import_array();
 
-////        auto pargs = Ros2Python::parseArguments<PyArrayObject>(args);
-////        if (!pargs->isValid()) return Ros2Python::returnError(pargs->error());
-
-////        PyArrayObject * array = pargs->get<0>();
-
-//        NPY_TYPES type = (NPY_TYPES) PyArray_TYPE(args);
-//        if (type != Ros2PythonType::getNpyType<T>()) {
-//            std::stringstream err;
-//            err << "Type " << type << " is incompatible with the vector" << flow::helper::NameDecoder::decodeFullName(typeid(T));
-//            return Ros2Python::returnError(err.str());
-//        }
-
-//        std::vector<T> * vec = Ros2Python::reinterpret_self<std::vector<T>>(self);
-//        if (vec==NULL) return Ros2Python::returnError("The calling object is not a vec<T>");
-
-//        unsigned totalSize = PyArray_SIZE(array);
-//        vec->resize(totalSize);
-
-//        void * data = PyArray_DATA(array);
-
-//        memcpy(vec->data(),data,totalSize*sizeof(T));
-
-//        return Ros2Python::returnNone();
-
-//    }
 };
 
 
@@ -232,23 +216,7 @@ public:
     static bool getPy(PyObject * args, PyArrayObject** vec)
     {
         std::cout << "HERE WE GOOOOO RIGID3D" << std::endl;
-//        int ret = PyArg_Parse(args, "O!", vec);
-//        std::cout << "Return: " << ret << std::endl;
-//        PyArrayObject * array = vec[0];
-//        NPY_TYPES type = Ros2PythonTypeConversion<double>::getNpyType();
-
-//        std::cout << vec;
-//        std::vector<T> * vec = Ros2Python::reinterpret_self<std::vector<T>>(self);
-//        if (vec==NULL) return Ros2Python::returnError("The calling object is not a vec<T>");
-
-//        unsigned totalSize = PyArray_SIZE(array);
-//        vec->resize(totalSize);
-
-//        void * data = PyArray_DATA(array);
-
-//        memcpy(vec->data(),data,totalSize*sizeof(T));
-
-//        return Ros2Python::returnNone();
+        int ret = PyArg_Parse(args, "O!", vec);
 
         return false;
     }
@@ -310,46 +278,7 @@ public:
     static char getNpyChar() { return 'O'; }
     static bool getPy(PyObject * args, const std::vector<Vec3d> * /*vec*/)
     {
-//        std::cout << "HERE WE GOOOOO" << std::endl;
-//        PyArrayObject array = args;
-////        auto pargs = Ros2Python::parseArguments<PyArrayObject>(args);
-////                    if (!pargs->isValid()) return Ros2Python::returnError(pargs->error());
-//        auto pargs = parseArguments<PyArrayObject>(args);
-//        if (!pargs->isValid()) return Ros2Python::returnError(pargs->error());
 
-//        PyArrayObject * array = pargs->get<0>();
-
-//        NPY_TYPES type = (NPY_TYPES) PyArray_TYPE(array);
-//        if (type != Ros2PythonType::getNpyType<typename T::Real>()) {
-//         std::stringstream err;
-//         err << "Type " << type << " is incompatible with " << core::helper::NameDecoder::decodeFullName(typeid(typename T::Real));
-//         return Ros2Python::returnError(err.str());
-//        }
-
-//        assist::core::BaseDataNode * data_base = Ros2Python::reinterpret_self<core::BaseDataNode>(self);
-
-//        //Passing directly to a reinterpret_cast doesn't work properly, the resulting point is misplaced.
-//        assist::core::DataNode<T > * flowData = dynamic_cast<assist::core::DataNode<T>* >(data_base);
-//        if (flowData == NULL) return Ros2Python::returnError(std::string("Cannot cast the data as ") +
-//                                                          core::helper::NameDecoder::decodeFullName(typeid(assist::core::DataNode<std::vector<T> >)));
-
-//        T& vec = flowData->beginEdit();
-
-//        unsigned totalSize = PyArray_SIZE(array);
-//        if(totalSize!=T::total_size) return Ros2Python::returnError(std::string("The vector length is different than ") +
-//                                                                std::to_string(T::total_size) + std::string(" and thus cannot be pushed in ") +
-//                                                                core::helper::NameDecoder::decodeFullName(typeid(T)));
-
-
-//        void * data = PyArray_DATA(array);
-
-//        memcpy(vec.data(),data,T::total_size*sizeof(typename T::Real));
-
-//        flowData->endEdit();
-
-//        return Ros2Python::returnNone();
-
-//        NPY_TYPES type = (NPY_TYPES) PyArray_TYPE(array);
         return false;
     }
 };
