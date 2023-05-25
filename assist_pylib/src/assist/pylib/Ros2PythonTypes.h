@@ -132,11 +132,23 @@ public:
     }
 
     static char getNpyChar() { return 'O'; }
-    static bool getPy(PyObject * /*args*/,const std::vector<double> * /*vec*/)
+    static bool getPy(PyObject * args,std::vector<double> * vec)
     {
+        PyArrayObject * array = (PyArrayObject*) args;
 
+        NPY_TYPES type = (NPY_TYPES) PyArray_TYPE(array);
+        if (type != Ros2PythonTypeConversion<double>::getNpyType()) {
+            std::stringstream err;
+            err << "Type " << type << " is incompatible with std::vector<double>";
+            return false;
+        }
 
-        return false;
+        unsigned totalSize = PyArray_SIZE(array);
+        void * data = PyArray_DATA(array);
+        vec->resize(totalSize);
+        memcpy(vec->data(),data,totalSize*sizeof(double));
+
+        return true;
     }
 };
 
@@ -160,7 +172,7 @@ public:
     }
 
     static char getNpyChar() { return 'O'; }
-    static bool getPy(PyObject * args, const Vec3d vec)
+    static bool getPy(PyObject * args, const Vec3d * vec)
     {
         std::cout << "HERE WE GOOOOO" << std::endl;
         return PyArg_Parse(args, "O!", vec);
