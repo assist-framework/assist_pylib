@@ -273,7 +273,7 @@ public:
         }
 
         unsigned totalSize = PyArray_SIZE(array);
-//        constexpr unsigned rigid_size = sizeof(Rigid3d);
+        vec->resize(totalSize/(sizeof(Rigid3d)/sizeof(double)));
         void * data = PyArray_DATA(array);
 
         memcpy(vec->data(),data,totalSize*sizeof(double));
@@ -307,23 +307,21 @@ public:
 
     static char getNpyChar() { return 'O'; }
     static bool getPy(PyObject * args, std::vector<Vec3d> * vec)
-    {
-
+    {        
         PyArrayObject * array = (PyArrayObject*) args;
-
         NPY_TYPES type = (NPY_TYPES) PyArray_TYPE(array);
         if (type != Ros2PythonTypeConversion<double>::getNpyType()) {
             std::stringstream err;
+            std::cout << "Type " << type << " is incompatible with std::vector<Vec3d>";
             err << "Type " << type << " is incompatible with std::vector<Vec3d>";
+
             return false;
         }
 
         unsigned totalSize = PyArray_SIZE(array);
-//        constexpr unsigned rigid_size = sizeof(Rigid3d);
+        vec->resize(totalSize/(sizeof(Vec3d)/sizeof(double)));
         void * data = PyArray_DATA(array);
-
         memcpy(vec->data(),data,totalSize*sizeof(double));
-
         return true;
     }
 
