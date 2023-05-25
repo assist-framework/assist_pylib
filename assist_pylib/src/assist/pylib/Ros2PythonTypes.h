@@ -213,13 +213,27 @@ public:
     }
 
     static char getNpyChar() { return 'O'; }
-    static bool getPy(PyObject * args, PyArrayObject** vec)
+    static bool getPy(PyObject * args, Rigid3d* vec)
     {
-        std::cout << "HERE WE GOOOOO RIGID3D" << std::endl;
-        int ret = PyArg_Parse(args, "O!", vec);
+        PyArrayObject * array = (PyArrayObject*) args;
 
-        return false;
+        NPY_TYPES type = (NPY_TYPES) PyArray_TYPE(array);
+        if (type != Ros2PythonTypeConversion<double>::getNpyType()) {
+            std::stringstream err;
+            err << "Type " << type << " is incompatible with Rigid3d";
+            return false;
+        }
+
+        unsigned totalSize = PyArray_SIZE(array);
+        void * data = PyArray_DATA(array);
+
+        memcpy(vec->data(),data,totalSize*sizeof(double));
+
+        return true;
     }
+
+
+
 };
 
 template<>
@@ -245,12 +259,28 @@ public:
     }
 //PyArrayObject** val) { return PyArg_Parse(args, "O!", val); }
     static char getNpyChar() { return 'O'; }
-    static bool getPy(PyObject * args,PyArrayObject** val  /*vec*/)
+
+
+    static bool getPy(PyObject * args, std::vector<Rigid3d> * vec)
     {
-        std::cout << "HERE WE GOOOOO" << std::endl;
-        return PyArg_Parse(args, "O!", val);
-//        return false;
+        PyArrayObject * array = (PyArrayObject*) args;
+
+        NPY_TYPES type = (NPY_TYPES) PyArray_TYPE(array);
+        if (type != Ros2PythonTypeConversion<double>::getNpyType()) {
+            std::stringstream err;
+            err << "Type " << type << " is incompatible with std::vector<Rigid3d>";
+            return false;
+        }
+
+        unsigned totalSize = PyArray_SIZE(array);
+//        constexpr unsigned rigid_size = sizeof(Rigid3d);
+        void * data = PyArray_DATA(array);
+
+        memcpy(vec->data(),data,totalSize*sizeof(double));
+
+        return true;
     }
+
 };
 
 
@@ -276,11 +306,27 @@ public:
     }
 
     static char getNpyChar() { return 'O'; }
-    static bool getPy(PyObject * args, const std::vector<Vec3d> * /*vec*/)
+    static bool getPy(PyObject * args, std::vector<Vec3d> * vec)
     {
 
-        return false;
+        PyArrayObject * array = (PyArrayObject*) args;
+
+        NPY_TYPES type = (NPY_TYPES) PyArray_TYPE(array);
+        if (type != Ros2PythonTypeConversion<double>::getNpyType()) {
+            std::stringstream err;
+            err << "Type " << type << " is incompatible with std::vector<Vec3d>";
+            return false;
+        }
+
+        unsigned totalSize = PyArray_SIZE(array);
+//        constexpr unsigned rigid_size = sizeof(Rigid3d);
+        void * data = PyArray_DATA(array);
+
+        memcpy(vec->data(),data,totalSize*sizeof(double));
+
+        return true;
     }
+
 };
 
 class Ros2PythonTypeConv {
