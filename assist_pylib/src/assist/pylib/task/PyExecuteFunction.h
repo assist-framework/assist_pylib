@@ -16,7 +16,7 @@ namespace assist::python {
 class PyFunctionArgument {
 public:
 
-    friend std::istream& operator >> ( std::istream& in, PyFunctionArgument & d) {        
+    friend std::istream& operator >> ( std::istream& in, PyFunctionArgument & d) {
         std::string tempVal;
         std::string inStream;
         std::string delimiter = ">:";
@@ -35,10 +35,10 @@ public:
         if (inStream.length() > 0)
             d.m_types.push_back(inStream.substr(inStream.find_first_not_of(" ")));
 
-//        while(std::getline(in, tempVal, ':')) {
-//            d.m_types.push_back(tempVal.substr(tempVal.find_first_not_of(" ")));
-//        }
-//        std::cout << "Types:" <<  d.m_types << std::endl;
+        //        while(std::getline(in, tempVal, ':')) {
+        //            d.m_types.push_back(tempVal.substr(tempVal.find_first_not_of(" ")));
+        //        }
+        //        std::cout << "Types:" <<  d.m_types << std::endl;
         return in;
 
     }
@@ -84,7 +84,7 @@ public:
     }
 
     DataPyFunction()
-    : m_module("__main__") {}
+        : m_module("__main__") {}
 
     void setFunction(const char * m) {
         m_function = std::string(m);
@@ -113,17 +113,17 @@ public:
     Signal d_signal;
     Params<DataPyFunction> d_function;
     Params<PyFunctionArgument> p_in_args;
-//    Params<PyFunctionArgument> p_inout_args;
+    //    Params<PyFunctionArgument> p_inout_args;
     Params<PyFunctionArgument> p_out_args;
 
     PyExecuteFunction()
-    : d_signal(initLink(&d_signal,"signal","Filename of the script"))
-    , d_function(initParams(&d_function,"function","Link to funciton"))
-    , p_in_args(initParams(&p_in_args,"input","types of input params"))
-    , p_out_args(initParams(&p_out_args,"ouput","types of output params")) {
+        : d_signal(initLink(&d_signal,"signal","Filename of the script"))
+        , d_function(initParams(&d_function,"function","Link to funciton"))
+        , p_in_args(initParams(&p_in_args,"input","types of input params"))
+        , p_out_args(initParams(&p_out_args,"ouput","types of output params")) {
         installTask({ &d_signal }, std::bind(&PyExecuteFunction::execute,this))
-        .addPolicy<core::TaskPolicy_AllNodeInputRequired>()
-        .addPolicy<core::TaskPolicy_OnModification>();
+                .addPolicy<core::TaskPolicy_AllNodeInputRequired>()
+                .addPolicy<core::TaskPolicy_OnModification>();
 
         p_in_args.addCallback(std::bind(&PyExecuteFunction::update_input,this));
         p_out_args.addCallback(std::bind(&PyExecuteFunction::update_output,this));
@@ -164,53 +164,56 @@ public:
                 PyObject * argi = PyTuple_GetItem(tuple_args,i);
                 if (argi) Py_DECREF(argi);
             }
-//            Py_DECREF(tuple_args);
+            //            Py_DECREF(tuple_args);
         } else {
             res = func.execute();
         }
 
         if (res) {
-//            std::cout << "SIZE = " << Py_SIZE(res) << std::endl;
+            //            std::cout << "SIZE = " << Py_SIZE(res) << std::endl;
+            //            std::cout << "m_out_args.size:" << m_out_args.size() << std::endl;
             if (getOutputLinks().size()==0)
-			{
+            {
                 if (res == Ros2Python::returnNone())
                     return; //no return
 
                 std::cerr << "The function has returned arguments but the component has no output" << std::endl;
-            } else if (Py_SIZE(res) != m_out_args.size()) {
-                std::cerr << "Wrong number of result arguments : the pyfunction returned => " << Py_SIZE(res) << " arguments whereas the component needs " << m_out_args.size() << " arguments " << std::endl;
-                return ;
-            } else if (m_out_args.size()==1)
-			{
+            }  else if (m_out_args.size()==1)
+            {
                 core::BaseDataLinkOut * arg_res = m_out_args[0];
                 if (!arg_res->isConnected())
-				{
+                {
                     std::cerr << "The output is not connected" << std::endl;
                     return;
                 }
 
                 if (Ros2PythonTypeFactory::get(arg_res->getTypeInfo())->getPy(res,arg_res->getLinked()->getValueVoid()))
-				{
+                {
                     arg_res->getLinked()->notify_listeners();
                 }
-				else
-				{
+                else
+                {
                     std::cerr << "Wrong return type the out is " << arg_res->getTypeInfo().name() << " but in python I don't know " << std::endl;
                 }
             } else if (m_out_args.size()>1) {
+                if (Py_SIZE(res) != m_out_args.size()) {
+                    std::cerr << "Wrong number of result arguments : the pyfunction returned => " << Py_SIZE(res) << " arguments whereas the component needs " << m_out_args.size() << " arguments " << std::endl;
+                    Py_DECREF(res);
+                    return ;
+                }
                 std::string parse;
                 bool error = false;
                 for (unsigned i=0;i<m_out_args.size();i++) {
                     core::BaseDataLinkOut * arg_i = m_out_args[i];
                     if (arg_i) parse += "O";
-//                    if (arg_i) parse += Ros2PythonTypeFactory::get(arg_i->getTypeInfo())->getNpyChar();
+                    //                    if (arg_i) parse += Ros2PythonTypeFactory::get(arg_i->getTypeInfo())->getNpyChar();
                     else {
                         std::cerr << "Argument " << i << " cannot be found " << std::endl;
                         error = true;
                     }
                 }
 
-//                std::cout << "PARSE = " << parse << std::endl;
+                //                std::cout << "PARSE = " << parse << std::endl;
 
 
                 if (! error) {
@@ -247,7 +250,7 @@ public:
                             if (Ros2PythonTypeFactory::get(m_out_args[i]->getTypeInfo())->getPy(res_args[i],
                                                                                                 m_out_args[i]->getLinked()->getValueVoid()))
                             {
-//                                std::cout << "NOTIFY " << i << ": " << m_out_args[i]->getLinked()->getValueString() << std::endl;
+                                //                                std::cout << "NOTIFY " << i << ": " << m_out_args[i]->getLinked()->getValueString() << std::endl;
                                 m_out_args[i]->getLinked()->endEdit();
                             } else {
                                 std::cerr << "Wrong return type the out is " << m_out_args[i]->getTypeInfo().name() << " but in python it is "<< std::string(Py_TYPE(res_args[i])->tp_name) << std::endl;
