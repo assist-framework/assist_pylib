@@ -38,7 +38,7 @@ public:
 //        while(std::getline(in, tempVal, ':')) {
 //            d.m_types.push_back(tempVal.substr(tempVal.find_first_not_of(" ")));
 //        }
-        std::cout << "Types:" <<  d.m_types << std::endl;
+//        std::cout << "Types:" <<  d.m_types << std::endl;
         return in;
 
     }
@@ -170,14 +170,17 @@ public:
         }
 
         if (res) {
+//            std::cout << "SIZE = " << Py_SIZE(res) << std::endl;
             if (getOutputLinks().size()==0)
 			{
                 if (res == Ros2Python::returnNone())
                     return; //no return
 
                 std::cerr << "The function has returned arguments but the component has no output" << std::endl;
-            }
-			else if (m_out_args.size()==1)
+            } else if (Py_SIZE(res) != m_out_args.size()) {
+                std::cerr << "Wrong number of result arguments : the pyfunction returned => " << Py_SIZE(res) << " arguments whereas the component needs " << m_out_args.size() << " arguments " << std::endl;
+                return ;
+            } else if (m_out_args.size()==1)
 			{
                 core::BaseDataLinkOut * arg_res = m_out_args[0];
                 if (!arg_res->isConnected())
@@ -195,31 +198,67 @@ public:
                     std::cerr << "Wrong return type the out is " << arg_res->getTypeInfo().name() << " but in python I don't know " << std::endl;
                 }
             } else if (m_out_args.size()>1) {
-#ifdef MULTIPLE_ARGUMENT_SUPPORT
                 std::string parse;
                 bool error = false;
-                for (unsigned i=0;i<getOutputLinks().size();i++) {
-                    core::BaseDataLinkOut * arg_i = getOutArg(i);
-                    if (arg_i) parse += Ros2PythonTypeFactory::get(arg_i->getTypeInfo())->getNpyChar();
+                for (unsigned i=0;i<m_out_args.size();i++) {
+                    core::BaseDataLinkOut * arg_i = m_out_args[i];
+                    if (arg_i) parse += "O";
+//                    if (arg_i) parse += Ros2PythonTypeFactory::get(arg_i->getTypeInfo())->getNpyChar();
                     else {
                         std::cerr << "Argument " << i << " cannot be found " << std::endl;
                         error = true;
                     }
                 }
 
+//                std::cout << "PARSE = " << parse << std::endl;
+
+
                 if (! error) {
-                    std::vector<PyObject *> res_args;
-                    res_args.resize(parse.size());
+                    std::vector<PyObject*> res_args;
+                    res_args.resize(m_out_args.size(),NULL);
 
-                    if (PyArg_ParseTuple(res, parse.c_str(), res_args.data())) {
-
-                    } else {
+                    bool parsing = false;
+                    if (m_out_args.size()==1)
+                        parsing = PyArg_ParseTuple(res, parse.c_str(), &res_args[0]);
+                    else if (m_out_args.size()==2)
+                        parsing = PyArg_ParseTuple(res, parse.c_str(), &res_args[0], &res_args[1]);
+                    else if (m_out_args.size()==3)
+                        parsing = PyArg_ParseTuple(res, parse.c_str(), &res_args[0], &res_args[1], &res_args[2]);
+                    else if (m_out_args.size()==4)
+                        parsing = PyArg_ParseTuple(res, parse.c_str(), &res_args[0], &res_args[1], &res_args[2], &res_args[3]);
+                    else if (m_out_args.size()==5)
+                        parsing = PyArg_ParseTuple(res, parse.c_str(), &res_args[0], &res_args[1], &res_args[2], &res_args[3], &res_args[4]);
+                    else if (m_out_args.size()==6)
+                        parsing = PyArg_ParseTuple(res, parse.c_str(), &res_args[0], &res_args[1], &res_args[2], &res_args[3], &res_args[4], &res_args[5]);
+                    else {
                         std::cerr << "Cannot parse return argument with string " << parse << std::endl;
+                        parsing = false;
+                    }
+
+                    if (parsing) {
+                        for (unsigned i=0;i<res_args.size();i++) {
+                            if (!m_out_args[i]->isConnected())
+                            {
+                                std::cerr << "The output is not connected" << std::endl;
+                                Py_DECREF(res_args[i]);
+                                continue;
+                            }
+
+                            if (Ros2PythonTypeFactory::get(m_out_args[i]->getTypeInfo())->getPy(res_args[i],
+                                                                                                m_out_args[i]->getLinked()->getValueVoid()))
+                            {
+//                                std::cout << "NOTIFY " << i << ": " << m_out_args[i]->getLinked()->getValueString() << std::endl;
+                                m_out_args[i]->getLinked()->endEdit();
+                            } else {
+                                std::cerr << "Wrong return type the out is " << m_out_args[i]->getTypeInfo().name() << " but in python it is "<< std::string(Py_TYPE(res_args[i])->tp_name) << std::endl;
+                            }
+
+                            Py_DECREF(res_args[i]);
+                        }
+                    } else {
+                        std::cerr << "Cannot parse out arguments" << std::endl;
                     }
                 }
-#else
-                std::cerr << "Multiple return argument is not yet supported " << std::endl;
-#endif
             }
 
             Py_DECREF(res);
