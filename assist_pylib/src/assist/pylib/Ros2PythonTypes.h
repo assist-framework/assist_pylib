@@ -327,6 +327,50 @@ public:
 
 };
 
+
+template<>
+class Ros2PythonTypeConversion<std::vector<Vec2i>> {
+public:
+    static NPY_TYPES getNpyType(){ return NPY_OBJECT; }
+    static PyObject * makePy(const std::vector<Vec2i>* vec)
+    {
+        _import_array();
+        constexpr unsigned vec2i_size = sizeof(Vec2i);
+
+        const int ND{ 2 };
+        npy_intp npysize[2] ={(npy_intp) vec->size() , (npy_intp) vec2i_size / sizeof(int)};
+        std::cout << "Vector of Vec2i len:" << vec->size() << std::endl;
+        NPY_TYPES type = Ros2PythonTypeConversion<int>::getNpyType();
+        PyObject * obj = PyArray_SimpleNew(ND,npysize,type);
+        void * pyData = PyArray_DATA((PyArrayObject*) obj);
+
+        memcpy(pyData, vec->data(), vec->size()*vec2i_size);
+        return obj;
+
+    }
+
+    static char getNpyChar() { return 'O'; }
+    static bool getPy(PyObject * args, std::vector<Vec2i> * vec)
+    {
+        PyArrayObject * array = (PyArrayObject*) args;
+        NPY_TYPES type = (NPY_TYPES) PyArray_TYPE(array);
+        if (type != Ros2PythonTypeConversion<int>::getNpyType()) {
+            std::cout << "getNpyType:  " << Ros2PythonTypeConversion<int>::getNpyType() << std::endl;
+            std::cout << "Type " << type << " is incompatible with std::vector<Vec2i>";
+            std::stringstream err;
+            err << "Type " << type << " is incompatible with std::vector<Vec2i>";
+            return false;
+        }
+
+        unsigned totalSize = PyArray_SIZE(array);
+        vec->resize(totalSize/(sizeof(Vec2i)/sizeof(int)));
+        void * data = PyArray_DATA(array);
+        memcpy(vec->data(),data,totalSize*sizeof(int));
+        return true;
+    }
+
+};
+
 class Ros2PythonTypeConv {
 public:
     typedef std::shared_ptr<Ros2PythonTypeConv> SPtr;
@@ -598,6 +642,12 @@ inline PyArgument::UPtr ArgumentCreator<std::vector<Rigid3d>>::create(PyObject *
 
 template<>
 inline PyArgument::UPtr ArgumentCreator<std::vector<Vec3d>>::create(PyObject * obj) {
+    return PyArgument::UPtr(new ArrayArgument(obj));
+}
+
+
+template<>
+inline PyArgument::UPtr ArgumentCreator<std::vector<Vec2i>>::create(PyObject * obj) {
     return PyArgument::UPtr(new ArrayArgument(obj));
 }
 

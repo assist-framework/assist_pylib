@@ -101,5 +101,6 @@ static int typ_conv_int = RegisterPyTypeConversion("RegisterPyTypeConversion")
 .add<Vec3d>()
 .add<Rigid3d>()
 .add<std::vector<Vec3d>>()
+.add<std::vector<Vec2i>>()
 .add<std::vector<Rigid3d>>();
 }
