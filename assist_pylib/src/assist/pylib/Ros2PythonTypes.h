@@ -276,7 +276,7 @@ public:
         vec->resize(totalSize/(sizeof(Rigid3d)/sizeof(double)));
         void * data = PyArray_DATA(array);
 
-        memcpy(vec->data(),data,totalSize*sizeof(double));
+        memcpy((char*) vec->data(),data,totalSize*sizeof(double));
 
         return true;
     }
