@@ -116,28 +116,31 @@ public:
 
 
 
-template<>
-class Ros2PythonTypeConversion< std::vector<double> > {
+
+
+
+template<class T>
+class Ros2PythonTypeConversion< std::vector<T> > {
 public:
     static NPY_TYPES getNpyType(){ return NPY_OBJECT; }
-    static PyObject * makePy(const std::vector<double> * vec)
+    static PyObject * makePy(const std::vector<T> * vec)
     {        
         _import_array();
         const int ND{ 1 };
         npy_intp npysize = vec->size();
-        PyObject * obj = PyArray_SimpleNew(ND,&npysize,Ros2PythonTypeConversion<double>::getNpyType());
+        PyObject * obj = PyArray_SimpleNew(ND,&npysize,Ros2PythonTypeConversion<T>::getNpyType());
         void * pyData = PyArray_DATA((PyArrayObject*) obj);
-        memcpy(pyData,vec->data(),vec->size()*sizeof(double));
+        memcpy(pyData,vec->data(),vec->size()*sizeof(T));
         return obj;
     }
 
     static char getNpyChar() { return 'O'; }
-    static bool getPy(PyObject * args,std::vector<double> * vec)
+    static bool getPy(PyObject * args,std::vector<T> * vec)
     {
         PyArrayObject * array = (PyArrayObject*) args;
 
         NPY_TYPES type = (NPY_TYPES) PyArray_TYPE(array);
-        if (type != Ros2PythonTypeConversion<double>::getNpyType()) {
+        if (type != Ros2PythonTypeConversion<T>::getNpyType()) {
             std::stringstream err;
             err << "Type " << type << " is incompatible with std::vector<double>";
             return false;
@@ -146,11 +149,12 @@ public:
         unsigned totalSize = PyArray_SIZE(array);
         void * data = PyArray_DATA(array);
         vec->resize(totalSize);
-        memcpy(vec->data(),data,totalSize*sizeof(double));
+        memcpy(vec->data(),data,totalSize*sizeof(T));
 
         return true;
     }
 };
+
 
 
 template<>
@@ -307,7 +311,7 @@ public:
 
     static char getNpyChar() { return 'O'; }
     static bool getPy(PyObject * args, std::vector<Vec3d> * vec)
-    {        
+    {
         PyArrayObject * array = (PyArrayObject*) args;
         NPY_TYPES type = (NPY_TYPES) PyArray_TYPE(array);
         if (type != Ros2PythonTypeConversion<double>::getNpyType()) {
