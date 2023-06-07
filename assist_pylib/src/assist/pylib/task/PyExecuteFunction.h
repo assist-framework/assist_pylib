@@ -189,7 +189,7 @@ public:
 
                 if (Ros2PythonTypeFactory::get(arg_res->getTypeInfo())->getPy(res,arg_res->getLinked()->getValueVoid()))
                 {
-                    arg_res->getLinked()->notify_listeners(core::TaskEvent_Modification::create());
+                    arg_res->getLinked()->notify_listeners(core::TaskEvent_Modification::create(arg_res->getLinked()));
                 }
                 else
                 {
