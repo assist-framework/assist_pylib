@@ -121,9 +121,13 @@ public:
         , d_function(initParams(&d_function,"function","Link to funciton"))
         , p_in_args(initParams(&p_in_args,"input","types of input params"))
         , p_out_args(initParams(&p_out_args,"ouput","types of output params")) {
-        installTask({ &d_signal }, std::bind(&PyExecuteFunction::execute,this))
-                .addPolicy<core::TaskPolicy_AllNodeInputRequired>()
-                .addPolicy<core::TaskPolicy_OnModification>();
+
+
+		installTask(std::bind(&PyExecuteFunction::execute,this),"Output update")
+				.addRequirements<core::TaskRequirement_AllLinkInputConnected>()
+				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_signal})
+				.addInputs<core::TaskInput_OnValidation >();
+
 
         p_in_args.addCallback(std::bind(&PyExecuteFunction::update_input,this));
         p_out_args.addCallback(std::bind(&PyExecuteFunction::update_output,this));

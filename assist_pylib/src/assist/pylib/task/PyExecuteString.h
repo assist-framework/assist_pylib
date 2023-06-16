@@ -16,9 +16,12 @@ public:
 
     PyExecuteString()
     : d_signal(initLink(&d_signal,"signal","Signal To trigger"))
-    , d_string(initLink(&d_string,"script","Script data")) {
-        installTask({&d_signal }, std::bind(&PyExecuteString::execute,this))
-        .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_string});
+    , d_string(initLink(&d_string,"script","Script data"))
+	{
+		installTask(std::bind(&PyExecuteString::execute,this),"Output update")
+				.addRequirements<core::TaskRequirement_Connected>({&d_string})
+				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_signal})
+				.addInputs<core::TaskInput_OnValidation >();
     }
 
     void execute() {

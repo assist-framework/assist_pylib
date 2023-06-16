@@ -16,9 +16,12 @@ public:
 
 
     PyExecuteFile()
-    :d_file(initLink(&d_file,"file","Python File")) {
-        installTask({&d_file }, std::bind(&PyExecuteFile::execute,this))
-        .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_file});
+    :d_file(initLink(&d_file,"file","Python File"))
+	{
+		installTask(std::bind(&PyExecuteFile::execute,this),"Output update")
+				.addRequirements<core::TaskRequirement_Connected>({&d_file})
+				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_file})
+				.addInputs<core::TaskInput_OnInvalidation>();
     }
 
     void execute() {        
