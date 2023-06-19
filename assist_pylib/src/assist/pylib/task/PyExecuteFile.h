@@ -21,7 +21,7 @@ public:
 		installTask(std::bind(&PyExecuteFile::execute,this),"Output update")
 				.addRequirements<core::TaskRequirement_Connected>({&d_file})
 				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_file})
-				.addInputs<core::TaskInput_OnInvalidation>();
+				.addInputs<core::TaskInput_OnTaskInvalidation>();
     }
 
     void execute() {        

@@ -126,7 +126,7 @@ public:
 		installTask(std::bind(&PyExecuteFunction::execute,this),"Output update")
 				.addRequirements<core::TaskRequirement_AllLinkInputConnected>()
 				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_signal})
-				.addInputs<core::TaskInput_OnValidation >();
+				.addInputs<core::TaskInput_OnTaskValidation >();
 
 
         p_in_args.addCallback(std::bind(&PyExecuteFunction::update_input,this));
@@ -193,7 +193,8 @@ public:
 
                 if (Ros2PythonTypeFactory::get(arg_res->getTypeInfo())->getPy(res,arg_res->getLinked()->getValueVoid()))
                 {
-                    arg_res->getLinked()->notify_listeners(core::TaskEvent_Modification::create(arg_res->getLinked()));
+                    core::TaskEvent::UPtr tempEvent = core::TaskEvent_Modification::create(arg_res->getLinked());
+                    arg_res->getLinked()->notify_listeners(tempEvent);
                 }
                 else
                 {
