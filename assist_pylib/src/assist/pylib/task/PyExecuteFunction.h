@@ -18,27 +18,27 @@ public:
 
     friend std::istream& operator >> ( std::istream& in, PyFunctionArgument & d) {
         std::string tempVal;
-        std::string inStream;
-        std::string delimiter = ">:";
+//        std::string inStream;
+        std::string delimiter = ":";
 
-        std::getline(in,inStream);
+//        std::getline(in,inStream);
         d.m_types.clear();
 
         //Fix the error of delemiter ":" in vector
         size_t pos = 0;
         std::string token;
-        while ((pos = inStream.find(delimiter)) != std::string::npos) {
-            token = inStream.substr(0, pos) + ">";
-            inStream.erase(0, pos + delimiter.length());
-            d.m_types.push_back(token.substr(token.find_first_not_of(" ")));
-        }
-        if (inStream.length() > 0)
-            d.m_types.push_back(inStream.substr(inStream.find_first_not_of(" ")));
+//        while ((pos = inStream.find(delimiter)) != std::string::npos) {
+//            token = inStream.substr(0, pos) /*+ ">"*/;
+//            inStream.erase(0, pos + delimiter.length());
+//            d.m_types.push_back(token.substr(token.find_first_not_of(" ")));
+//        }
+//        if (inStream.length() > 0)
+//            d.m_types.push_back(inStream.substr(inStream.find_first_not_of(" ")));
 
-        //        while(std::getline(in, tempVal, ':')) {
-        //            d.m_types.push_back(tempVal.substr(tempVal.find_first_not_of(" ")));
-        //        }
-        //        std::cout << "Types:" <<  d.m_types << std::endl;
+		while(std::getline(in, tempVal, ':')) {
+			d.m_types.push_back(tempVal.substr(tempVal.find_first_not_of(" ")));
+		}
+		std::cout << "Types:" <<  d.m_types << std::endl;
         return in;
 
     }
@@ -124,7 +124,6 @@ public:
 
 
 		installTask(std::bind(&PyExecuteFunction::execute,this),"Output update")
-				.addRequirements<core::TaskRequirement_AllLinkInputConnected>()
 				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_signal})
 				.addInputs<core::TaskInput_OnTaskValidation >();
 
@@ -142,6 +141,15 @@ public:
             std::cerr << "Wrong number of arguments pythonfunc has = " << func.getNbArguments() << " and assist component has = " << getInputLinks().size() << std::endl;
             return;
         }
+
+		for(auto link : getInputLinks())
+		{
+			if(!link->isConnectedToData()) return;
+		}
+		for(auto link : getOutputLinks())
+		{
+			if(!link->isConnectedToData()) return;
+		}
 
         PyObject * res = NULL;
 
