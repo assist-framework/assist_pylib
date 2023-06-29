@@ -74,7 +74,7 @@ class Ros2PythonTypeConversion<bool> {
 public:
     static NPY_TYPES getNpyType(){ return NPY_BOOL; }
     static PyObject * makePy(const bool * v) {
-        if (v) Py_RETURN_TRUE;
+        if (*v) Py_RETURN_TRUE;
         else Py_RETURN_FALSE;
     }
     static char getNpyChar() { return 'p'; }
