@@ -19,7 +19,7 @@ public:
     friend std::istream& operator >> ( std::istream& in, PyFunctionArgument & d) {
         std::string tempVal;
 //        std::string inStream;
-        std::string delimiter = ":";
+        std::string delimiter = "|";
 
 //        std::getline(in,inStream);
         d.m_types.clear();
@@ -35,7 +35,7 @@ public:
 //        if (inStream.length() > 0)
 //            d.m_types.push_back(inStream.substr(inStream.find_first_not_of(" ")));
 
-		while(std::getline(in, tempVal, ':')) {
+        while(std::getline(in, tempVal, '|')) {
 			d.m_types.push_back(tempVal.substr(tempVal.find_first_not_of(" ")));
 		}
 		std::cout << "Types:" <<  d.m_types << std::endl;
@@ -47,7 +47,7 @@ public:
         for (unsigned i=0;i<d.m_types.size();i++) {
             out << d.m_types[i] ;
             if(i<(d.m_types.size()-1))
-                out << ":";
+                out << "|";
         }
         return out;
     }
@@ -73,13 +73,13 @@ class DataPyFunction {
 public:
 
     friend std::istream& operator >> ( std::istream& in, DataPyFunction & d) {
-        std::getline(in, d.m_module, ':');
+        std::getline(in, d.m_module, '|');
         std::getline(in, d.m_function);
         return in;
     }
 
     friend std::ostream& operator << ( std::ostream& out, const DataPyFunction & d) {
-        out << d.m_module << ":" << d.m_function;
+        out << d.m_module << "|" << d.m_function;
         return out;
     }
 
