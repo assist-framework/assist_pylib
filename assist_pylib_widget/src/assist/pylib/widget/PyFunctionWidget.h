@@ -11,30 +11,32 @@ namespace assist::python {
 
 
 
-class PyFunctionWidget : public assist::visual::WidgetData {
+class PyFunctionWidget : public assist::visual::TWidgetData<DataPyFunction> {
 public:
 
-    PyFunctionWidget(core::BaseTDataContainer<DataPyFunction> * p)
-    : WidgetData(p)
-    , m_data(p) {
+    typedef TWidgetData<DataPyFunction> Inherit;
+    typedef Inherit::DATA DATA;
+
+    PyFunctionWidget(typename DATA::WPtr p)
+    : Inherit(p) {
         m_buf.resize(500);
     }
 
-    void internal_draw(float /*width*/, float /*height*/) override {
-        strncpy(m_buf.data(),m_data->getValue().getModule().c_str(),m_buf.size());
+    void internal_draw(DATA * data, float /*width*/, float /*height*/) override {
+        strncpy(m_buf.data(),data->getValue().getModule().c_str(),m_buf.size());
         if (ImGui::InputText("Module", m_buf.data(), m_buf.size(), ImGuiInputTextFlags_EnterReturnsTrue)) {
-            m_data->beginEdit().setModule(m_buf.data());
-            m_data->endEdit();
+            data->beginEdit().setModule(m_buf.data());
+            data->endEdit();
         }
 
-        if (m_data->getValue().getModule().empty()) return;
+        if (data->getValue().getModule().empty()) return;
 
-        if (ImGui::BeginCombo("Function", m_data->getValue().getFunctionName().c_str())) {
-            std::vector<assist::python::ModuleCommand> functions = assist::python::Ros2Python::listPyCommands(m_data->getValue().getModule().c_str());
+        if (ImGui::BeginCombo("Function", data->getValue().getFunctionName().c_str())) {
+            std::vector<assist::python::ModuleCommand> functions = assist::python::Ros2Python::listPyCommands(data->getValue().getModule().c_str());
             for (unsigned n = 0; n < functions.size(); n++) {
-                if (ImGui::Selectable(functions[n].toString(), functions[n].toString() == m_data->getValue().getFunctionName())) {
-                    m_data->beginEdit().setFunction(functions[n].toString());
-                    m_data->endEdit();
+                if (ImGui::Selectable(functions[n].toString(), functions[n].toString() == data->getValue().getFunctionName())) {
+                    data->beginEdit().setFunction(functions[n].toString());
+                    data->endEdit();
                 }
             }
 
@@ -58,7 +60,6 @@ public:
     }
 
 private:
-    core::BaseTDataContainer<DataPyFunction> * m_data;
     unsigned m_item_current_idx_resolution;
     std::vector<char> m_buf;
 
@@ -66,14 +67,16 @@ private:
 
 
 
-class PyArgumentWidget : public assist::visual::WidgetData {
+class PyArgumentWidget : public assist::visual::TWidgetData<PyFunctionArgument> {
 public:
 
-    PyArgumentWidget(core::BaseTDataContainer<PyFunctionArgument> * p)
-    : WidgetData(p)
-    , m_data(p) {}
+    typedef TWidgetData<PyFunctionArgument> Inherit;
+    typedef Inherit::DATA DATA;
 
-    void internal_draw(float /*width*/, float /*height*/) override {
+    PyArgumentWidget(typename DATA::WPtr p)
+    : Inherit(p) {}
+
+    void internal_draw(DATA * data,float /*width*/, float /*height*/) override {
         if (ImGui::BeginCombo("Add Input", " ")) {
             const core::factory::LinkFactory::EntryMap & map = core::factory::LinkFactory::getEntries();
             for (auto it=map.cbegin();it!=map.cend();it++) {
@@ -83,8 +86,8 @@ public:
                         name+=std::string("<") + it_template->second._templateName + std::string(">");
 
                     if (ImGui::Selectable(name.c_str(), false)) {
-                        m_data->beginEdit().addType(name.c_str());
-                        m_data->endEdit();
+                        data->beginEdit().addType(name.c_str());
+                        data->endEdit();
                     }
                 }
             }
@@ -93,17 +96,15 @@ public:
         }
 
 
-        for (unsigned n = 0; n < m_data->getValue().getTypes().size(); n++) {
-            const std::string & type_i = m_data->getValue().getTypes()[n];
+        for (unsigned n = 0; n < data->getValue().getTypes().size(); n++) {
+            const std::string & type_i = data->getValue().getTypes()[n];
             if (ImGui::Button(type_i.c_str())) {
-                m_data->beginEdit().delIndex(n);
-                m_data->endEdit();
+                data->beginEdit().delIndex(n);
+                data->endEdit();
             }
         }
     }
 
-private:
-    core::BaseTDataContainer<PyFunctionArgument> * m_data;
 };
 
 
