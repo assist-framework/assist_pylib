@@ -18,13 +18,13 @@ public:
     : d_signal(initLink(&d_signal,"signal","Signal To trigger"))
     , d_string(initLink(&d_string,"script","Script data"))
 	{
-		installTask(std::bind(&PyExecuteString::execute,this),"Output update")
-				.addRequirements<core::TaskRequirement_Connected>({&d_string})
-				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_signal})
-				.addInputs<core::TaskInput_OnTaskValidation >();
+        installTask("Output update",std::bind(&PyExecuteString::execute,this,std::placeholders::_1))
+        .addRequirements<core::TaskRequirement_Connected>({&d_string})
+        .addInputs<core::TaskInput_OnModification>({&d_signal})
+        .addInputs<core::TaskInput_OnTaskValidation >();
     }
 
-    void execute() {
+    void execute(core::TaskEvent*) {
         assist::python::Ros2Python::executeCommand(d_string.getValue());
 	}
 

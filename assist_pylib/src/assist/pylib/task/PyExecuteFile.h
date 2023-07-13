@@ -18,13 +18,13 @@ public:
     PyExecuteFile()
     :d_file(initLink(&d_file,"file","Python File"))
 	{
-		installTask(std::bind(&PyExecuteFile::execute,this),"Output update")
-				.addRequirements<core::TaskRequirement_Connected>({&d_file})
-				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_file})
-				.addInputs<core::TaskInput_OnTaskInvalidation>();
+        installTask("Output update", std::bind(&PyExecuteFile::execute,this,std::placeholders::_1))
+        .addRequirements<core::TaskRequirement_Connected>({&d_file})
+        .addInputs<core::TaskInput_OnModification >({&d_file})
+        .addInputs<core::TaskInput_OnTaskValidation>();
     }
 
-    void execute() {        
+    void execute(core::TaskEvent* ) {
         assist::python::Ros2Python::executeCommand(d_file.getValue().getText());
 	}
 

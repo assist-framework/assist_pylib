@@ -19,14 +19,14 @@ public:
     friend std::istream& operator >> ( std::istream& in, PyFunctionArgument & d) {
         std::string tempVal;
 //        std::string inStream;
-        std::string delimiter = "|";
+//        std::string delimiter = "|";
 
 //        std::getline(in,inStream);
         d.m_types.clear();
 
         //Fix the error of delemiter ":" in vector
-        size_t pos = 0;
-        std::string token;
+//        size_t pos = 0;
+//        std::string token;
 //        while ((pos = inStream.find(delimiter)) != std::string::npos) {
 //            token = inStream.substr(0, pos) /*+ ">"*/;
 //            inStream.erase(0, pos + delimiter.length());
@@ -122,17 +122,15 @@ public:
         , p_in_args(initParams(&p_in_args,"input","types of input params"))
         , p_out_args(initParams(&p_out_args,"ouput","types of output params")) {
 
-
-		installTask(std::bind(&PyExecuteFunction::execute,this),"Output update")
-				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_signal})
-				.addInputs<core::TaskInput_OnTaskValidation >();
-
+        installTask("Output update", std::bind(&PyExecuteFunction::execute,this,std::placeholders::_1))
+        .addInputs<core::TaskInput_OnModification >({&d_signal})
+        .addInputs<core::TaskInput_OnTaskValidation >();
 
         p_in_args.addCallback(std::bind(&PyExecuteFunction::update_input,this));
         p_out_args.addCallback(std::bind(&PyExecuteFunction::update_output,this));
     }
 
-    void execute ()	{
+    void execute (core::TaskEvent* ) {
         auto func = Ros2Python::getPyFunction(d_function.getValue().getFunctionName().c_str(),
                                               d_function.getValue().getModule().c_str());
 
@@ -201,15 +199,15 @@ public:
 
                 if (Ros2PythonTypeFactory::get(arg_res->getTypeInfo())->getPy(res,arg_res->getLinked()->getValueVoid()))
                 {
-                    core::TaskEvent::UPtr tempEvent = core::TaskEvent_Modification::create(arg_res->getLinked());
-                    arg_res->getLinked()->notify_listeners(tempEvent);
+                    core::TaskEvent::SPtr tempEvent = core::TaskEvent_Modification::create(arg_res->getLinked());
+                    arg_res->getLinked()->notify_event(tempEvent);
                 }
                 else
                 {
                     std::cerr << "Wrong return type the out is " << arg_res->getTypeInfo().name() << " but in python I don't know " << std::endl;
                 }
             } else if (m_out_args.size()>1) {
-                if (Py_SIZE(res) != m_out_args.size()) {
+                if (Py_SIZE(res) != (long int) m_out_args.size()) {
                     std::cerr << "Wrong number of result arguments : the pyfunction returned => " << Py_SIZE(res) << " arguments whereas the component needs " << m_out_args.size() << " arguments " << std::endl;
                     Py_DECREF(res);
                     return ;
