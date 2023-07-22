@@ -142,11 +142,11 @@ public:
 
 		for(auto link : getInputLinks())
 		{
-			if(!link->isConnectedToData()) return;
+            if(!link->isConnected()) return;
 		}
 		for(auto link : getOutputLinks())
 		{
-			if(!link->isConnectedToData()) return;
+            if(!link->isConnected()) return;
 		}
 
         PyObject * res = NULL;
