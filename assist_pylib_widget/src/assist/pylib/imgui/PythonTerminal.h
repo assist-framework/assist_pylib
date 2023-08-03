@@ -50,7 +50,7 @@ public:
     }
 
     void showCommand() {
-        ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_NoHorizontalScroll | ImGuiInputTextFlags_AllowTabInput;
+        ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_NoHorizontalScroll | ImGuiInputTextFlags_AllowTabInput | ImGuiInputTextFlags_CallbackAlways;
         ImVec2 size(ImGui::GetContentRegionAvail().x,m_bottom_height-20);
 
 
@@ -99,12 +99,21 @@ public:
             return;
         }
 
-        if (m_ask_focus) {
-            ImGui::SetKeyboardFocusHere(0); // Auto focus previous widget
-            m_ask_focus=false;
-        }
+        auto input_callback = [](ImGuiInputTextCallbackData * data) -> int {
+            PythonTerminal* terminal = (PythonTerminal*)data->UserData;
+            if (terminal->m_ask_focus) {
+                data->CursorPos = std::string(terminal->m_buf.data()).size();
+                terminal->m_ask_focus=false;
 
-        ImGui::InputTextMultiline("PythonEdit", m_buf.data(), m_buf.size(), size, input_text_flags);
+            }
+            return 0;
+        };
+
+        ImGui::InputTextMultiline("PythonEdit", m_buf.data(), m_buf.size(), size, input_text_flags, input_callback ,this);
+
+        if (m_ask_focus) {
+            ImGui::SetKeyboardFocusHere(-1); // Auto focus previous widget
+        }
     }
 
     void execute() {
