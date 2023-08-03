@@ -754,6 +754,7 @@ public:
     bool isValid() {
         if (m_error.size()) return false;
         for (unsigned i=0;i<sizeof...(VArgs);i++) {
+            if (m_arguments[i] == NULL) return false;
             if (!m_arguments[i]->isValid()) return false;
         }
         return true;
