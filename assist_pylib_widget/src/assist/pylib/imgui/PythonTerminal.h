@@ -114,13 +114,9 @@ public:
 
         // redirect the log to catch C style print
         std::string file("/tmp/assist_log");
-//        file += this;
 
-//        int ofd = fileno(stdout);
         int saved_stdout = dup(1);
         int saved_stderr = dup(2);
-//        printf("PREV OUT = %d\n",saved_stdout);
-//        printf("PREV ERR = %d\n",saved_stderr);
 
         fflush(stdout);
         fflush(stderr);
