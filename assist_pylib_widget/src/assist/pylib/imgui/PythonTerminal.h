@@ -201,15 +201,28 @@ public:
             return;
         }
 
-        std::vector<std::string> candidates;
         PyObject * res = PyRun_String(command.c_str(), Py_eval_input, pDict, pDict);
-        if (res) {
-            PyObject *pKey = nullptr, *pValue = nullptr;
-            for (Py_ssize_t i = 0; PyDict_Next(Py_TYPE(res)->tp_dict, &i, &pKey, &pValue);) {
-                std::string fct_name(PyUnicode_AsUTF8(pKey));
 
-                if (fct_name.substr(0,subcmd.size()) == subcmd) {
-                    candidates.push_back(fct_name);
+
+        std::vector<std::string> candidates;
+        if (res) {
+            PyObject * resDict = PyObject_GenericGetDict(res,NULL);
+
+            if (PyDict_Size(resDict)>0) {
+                PyObject *pKey = nullptr, *pValue = nullptr;
+                for (Py_ssize_t i = 0; PyDict_Next(resDict, &i, &pKey, &pValue);) {
+                    std::string fct_name(PyUnicode_AsUTF8(pKey));
+                    if (fct_name.substr(0,subcmd.size()) == subcmd) {
+                        candidates.push_back(fct_name);
+                    }
+                }
+            } else {
+                PyObject *pKey = nullptr, *pValue = nullptr;
+                for (Py_ssize_t i = 0; PyDict_Next(Py_TYPE(res)->tp_dict, &i, &pKey, &pValue);) {
+                    std::string fct_name(PyUnicode_AsUTF8(pKey));
+                    if (fct_name.substr(0,subcmd.size()) == subcmd) {
+                        candidates.push_back(fct_name);
+                    }
                 }
             }
         }
