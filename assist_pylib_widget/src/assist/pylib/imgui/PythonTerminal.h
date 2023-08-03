@@ -26,24 +26,16 @@ public:
     }
 
     void draw() {
-
-//        ImGui::BeginChild("PythonTerminal");
-//        float w = ImGui::GetContentRegionAvail().x;
-
         visual::Splitter("##PythonSplitter", false, 4.0f, &m_height, &m_bottom_height, 200.0f, 100.0f);
         m_bottom_height=ImGui::GetContentRegionAvail().y - m_height - 10;
 
         ImGui::BeginChild("PythonLog", ImVec2(0, m_height),true);
             showTerminal();
         ImGui::EndChild();
-//        ImGui::SameLine();
 
         ImGui::BeginChild("PythonCommand", ImVec2(0, m_bottom_height),true);
             showCommand();
         ImGui::EndChild();
-
-//        ImGui::EndChild();
-
 
 
     }
@@ -72,11 +64,6 @@ public:
             return;
         }
 
-        if (m_ask_focus) {
-            ImGui::SetKeyboardFocusHere(0); // Auto focus previous widget
-            m_ask_focus=false;
-        }
-
         if (ImGui::GetIO().KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_UpArrow)) {
             if (m_id) m_id--;
             if (m_id<m_history.size()) {
@@ -86,7 +73,10 @@ public:
             }
             m_ask_focus = true;
             ImGui::InputTextMultiline("PythonHistory", m_buf.data(), 0, size, input_text_flags);
-        } else if (ImGui::GetIO().KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_DownArrow)) {
+            return;
+        }
+
+        if (ImGui::GetIO().KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_DownArrow)) {
             if (m_history.empty() || m_id>=m_history.size()-1) {
                 m_id = m_history.size();
                 m_buf.clear();
@@ -99,12 +89,26 @@ public:
             }
             m_ask_focus = true;
             ImGui::InputTextMultiline("PythonHistory", m_buf.data(), 0, size, input_text_flags);
-        } else {
-            ImGui::InputTextMultiline("PythonEdit", m_buf.data(), m_buf.size(), size, input_text_flags);
+            return;
         }
+
+        if (ImGui::GetIO().KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_Space)) {
+            doCompletion();
+            ImGui::InputTextMultiline("PythonHistory", m_buf.data(), 0, size, input_text_flags);
+            m_ask_focus = true;
+            return;
+        }
+
+        if (m_ask_focus) {
+            ImGui::SetKeyboardFocusHere(0); // Auto focus previous widget
+            m_ask_focus=false;
+        }
+
+        ImGui::InputTextMultiline("PythonEdit", m_buf.data(), m_buf.size(), size, input_text_flags);
     }
 
     void execute() {
+        if (! m_buf[0]) return;
 
         m_terminal << "$ " <<  m_buf.data() << std::endl;
 
@@ -166,6 +170,86 @@ public:
 
         fflush(stdout);
         fflush(stderr);
+    }
+
+    void doCompletion() {
+        std::string str(m_buf.data());
+
+        size_t npos = str.find_last_of('.');
+        if (npos==std::string::npos) return;
+
+        std::string command = str.substr(0,npos);
+        std::string subcmd = str.substr(npos+1,str.size());
+
+        PyObject *pName = PyUnicode_FromString("__main__");
+        if (pName == NULL) {
+            std::cerr << "No module __main__" << std::endl;
+            return;
+        }
+
+        PyObject *pModule = PyImport_Import(pName);
+        Py_XDECREF(pName);
+
+        if (pModule == NULL) {
+            std::cerr << "No module __main__" << std::endl;
+            return;
+        }
+
+        PyObject * pDict = PyModule_GetDict(pModule);
+        if (pDict == NULL) {
+            std::cerr << "No dictionary " << std::endl;
+            return;
+        }
+
+        std::vector<std::string> candidates;
+        PyObject * res = PyRun_String(command.c_str(), Py_eval_input, pDict, pDict);
+        if (res) {
+            PyObject *pKey = nullptr, *pValue = nullptr;
+            for (Py_ssize_t i = 0; PyDict_Next(Py_TYPE(res)->tp_dict, &i, &pKey, &pValue);) {
+                std::string fct_name(PyUnicode_AsUTF8(pKey));
+
+                if (fct_name.substr(0,subcmd.size()) == subcmd) {
+                    candidates.push_back(fct_name);
+                }
+            }
+        }
+
+        if (candidates.size() == 0) return;
+        else if (candidates.size() == 1) subcmd = candidates[0];
+        else {
+            m_terminal << "Completion candidates are = " << std::endl;
+            for (unsigned i=0;i<candidates.size();i++) {
+                m_terminal << "-" << candidates[i] << std::endl;
+            }
+
+            subcmd = candidates[0].substr(0,getMatchedLen(candidates));
+        }
+
+
+        std::string full_command = command + "." + subcmd;
+        m_buf.clear();
+        m_buf.resize(BUFFER_SIZE);
+        strncpy(m_buf.data(),full_command.data(),full_command.size());
+    }
+
+    unsigned getMatchedLen(const std::vector<std::string> & candidates) {
+        unsigned max_len = 0;
+        for (unsigned i=0;i<candidates.size();i++) {
+            max_len = std::max(max_len,(unsigned) candidates[i].size());
+        }
+
+        for (unsigned m=0;m<max_len;m++) {
+            if (candidates[0].size() <= m) return m;
+            char c = candidates[0][m];
+
+            for (unsigned i=1; i<candidates.size();i++) {
+                if (candidates[i].size() <= m || candidates[i][m] != c) {
+                    return m;
+                }
+            }
+        }
+
+        return max_len;
     }
 
 private:
