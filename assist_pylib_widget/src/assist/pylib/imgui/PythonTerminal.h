@@ -8,6 +8,8 @@
 #include <unistd.h>
 #include <fcntl.h>
 #include <fstream>
+#include <imfilebrowser.h>
+#include <TextEditor.h>
 
 #define BUFFER_SIZE 4086
 
@@ -16,25 +18,70 @@ namespace assist::pylib {
 class PythonTerminal : public visual::BaseCustomGUI {
 public:
 
-    PythonTerminal() {
+    Params<core::Filename> d_script;
+
+    PythonTerminal()
+    : d_script(initParams(&d_script,"script","script saved")){
 //        m_bottom_height = 200;
-        m_height = 600;//ImGui::GetContentRegionAvail().y - m_bottom_height;
+        m_height = 0;//ImGui::GetContentRegionAvail().y - m_bottom_height;
+        m_width = 0;
+
         m_id = 0;
         m_buf.resize(BUFFER_SIZE);
         m_ask_focus = false;
         m_ask_scroll = false;
+
+        d_script.addCallback([this](){
+            std::ifstream t(d_script.getValue());
+            if (! t.is_open()) return;
+
+            std::stringstream buffer;
+            buffer << t.rdbuf();
+            editor.SetText(buffer.str().c_str());
+        });
+
+        m_openFileDialog = ImGui::FileBrowser(ImGuiFileBrowserFlags_EnterNewFilename);
+        m_saveAsFileDialog = ImGui::FileBrowser(ImGuiFileBrowserFlags_EnterNewFilename);
+
     }
 
     void draw() {
-        visual::Splitter("##PythonSplitter", false, 4.0f, &m_height, &m_bottom_height, 200.0f, 100.0f);
+        if (m_width==0)
+            m_width = ImGui::GetContentRegionAvail().x - 200;
+
+        if (m_height==0)
+            m_height = ImGui::GetContentRegionAvail().y - 100;
+
+        visual::Splitter("##PythonSplitterTerminal", false, 4.0f, &m_height, &m_bottom_height, 200.0f, 100.0f);
         m_bottom_height=ImGui::GetContentRegionAvail().y - m_height - 10;
 
-        ImGui::BeginChild("PythonLog", ImVec2(0, m_height),true);
-            showTerminal();
+        ImGui::BeginChild("PythonLog", ImVec2(0, m_height),false);
+            visual::Splitter("##PythonSplitterScript", true, 4.0f, &m_width, &m_right_width, 200.0f, 10.0f);
+            m_right_width=ImGui::GetContentRegionAvail().x - m_width - 10;
+
+            ImGui::BeginChild("PythonLogConsol", ImVec2(m_width,0),false);
+                showTerminal();
+            ImGui::EndChild();
+            ImGui::SameLine();
+            ImGui::BeginChild("PythonLogScript", ImVec2(m_right_width,0),false);
+                showScriptFile();
+            ImGui::EndChild();
         ImGui::EndChild();
 
-        ImGui::BeginChild("PythonCommand", ImVec2(0, m_bottom_height),true);
-            showCommand();
+        ImGui::BeginChild("PythonCommand", ImVec2(0, m_bottom_height),false);
+            ImGui::BeginChild("PythonEditConsol", ImVec2(ImGui::GetContentRegionAvail().x-100,0),false);
+                showPrompt();
+            ImGui::EndChild();
+            ImGui::SameLine();
+            ImGui::BeginChild("PythonLogExec", ImVec2(100,0),false);
+                if (ImGui::Button("Run Command")) {
+                    execute_command();
+                }
+
+                if (ImGui::Button("Run Script")) {
+                    execute_script();
+                }
+            ImGui::EndChild();
         ImGui::EndChild();
 
 
@@ -49,15 +96,95 @@ public:
         }
     }
 
-    void showCommand() {
+    void showScriptFile() {
+        if (ImGui::BeginMainMenuBar())
+        {
+            if (ImGui::BeginMenu("Python")) {
+                if (ImGui::MenuItem("Open script")) {
+                    doOpen();
+                }
+
+                if (! d_script.getValue().empty()) {
+                    if (ImGui::MenuItem("Save script")) {
+                        doSave(d_script.getValue().getPath());
+                    }
+                }
+
+                if (ImGui::MenuItem("Save script as")) {
+                    doSaveAs();
+                }
+
+                ImGui::EndMenu();
+            }
+
+            ImGui::EndMainMenuBar();
+        }
+
+        m_openFileDialog.Display();
+        m_saveAsFileDialog.Display();
+
+        if(m_openFileDialog.HasSelected())
+        {
+            load_file(m_openFileDialog.GetSelected().string());
+            m_openFileDialog.ClearSelected();
+            m_openFileDialog.Close();
+
+        }
+
+        if(m_saveAsFileDialog.HasSelected())
+        {
+            std::string path = m_saveAsFileDialog.GetSelected().string();
+            doSave(path);
+            d_script.setValue(path);//this will relad the script
+
+            m_saveAsFileDialog.ClearSelected();
+            m_saveAsFileDialog.Close();
+        }
+
+        editor.Render("TextEditor");
+    }
+
+    void load_file(const std::string & path) {
+        d_script.setValue(path);
+    }
+
+    inline void doOpen() {
+        m_openFileDialog.SetPwd(assist::core::helper::FileRepository::getScenePath());
+        m_openFileDialog.SetTitle("Open script file");
+        m_openFileDialog.SetTypeFilters({ ".py" });
+        if(!m_openFileDialog.IsOpened())
+            m_openFileDialog.Open();
+    }
+
+    void doSaveAs() {
+        m_saveAsFileDialog.SetPwd(assist::core::helper::FileRepository::getScenePath());
+    //		fileDialog.
+        m_saveAsFileDialog.SetTitle("Save assist file");
+        m_saveAsFileDialog.SetTypeFilters({ ".py" });
+        if(!m_saveAsFileDialog.IsOpened())
+            m_saveAsFileDialog.Open();
+    }
+
+    void doSave(const std::string & path) {
+        std::ofstream file(path.c_str());
+        if (file.is_open()) {
+            file << editor.GetText();
+            file.close();
+            return;
+        }
+
+        std::cerr << "Cannot write in file " << path.c_str() << std::endl;
+    }
+
+
+    void showPrompt() {
         ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_NoHorizontalScroll | ImGuiInputTextFlags_AllowTabInput | ImGuiInputTextFlags_CallbackAlways;
-        ImVec2 size(ImGui::GetContentRegionAvail().x,m_bottom_height-20);
+        ImVec2 size(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y);
+//        ImVec2 size(0,0);
 
 
         if (ImGui::GetIO().KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_Enter)) {
-            execute();
-            m_buf.clear();
-            m_buf.resize(BUFFER_SIZE);
+            execute_command();
             ImGui::InputTextMultiline("PythonHistory", m_buf.data(), 0, size, input_text_flags);
             m_ask_focus = true;
             m_ask_scroll = true;
@@ -99,6 +226,9 @@ public:
             return;
         }
 
+        if (ImGui::IsKeyPressed(ImGuiKey_F1)) {
+            execute_script();
+        }
 
 
         auto input_callback = [](ImGuiInputTextCallbackData * data) -> int {
@@ -118,7 +248,55 @@ public:
         }
     }
 
-    void execute() {
+    void execute_script() {
+        m_terminal << "$ SCRIPT EXECUTED" << std::endl;
+
+        // redirect the log to catch C style print
+        std::string file("/tmp/assist_log");
+
+        int saved_stdout = dup(1);
+        int saved_stderr = dup(2);
+
+        fflush(stdout);
+        fflush(stderr);
+
+        int log = open(file.c_str(), O_WRONLY | O_TRUNC | O_CREAT, S_IRUSR | S_IRGRP | S_IWGRP | S_IWUSR);
+        dup2(log, STDOUT_FILENO);
+        dup2(log, 1);
+        dup2(log, 2);
+
+        python::Ros2Python::executeCommand(editor.GetText().c_str());
+
+//        // Restore old cout.
+//        std::cout.rdbuf( old_cout );
+//        std::cerr.rdbuf( old_cerr );
+//        std::clog.rdbuf( old_clog );
+
+        fflush(stdout);
+        fflush(stderr);
+
+        //read the file to osstream
+        std::string line;
+        std::ifstream inFile;
+        inFile.open(file.c_str());
+        while(getline(inFile, line))
+            m_terminal<<line<<"\n";
+
+        close(log);
+
+        dup2(saved_stdout, 1);
+        dup2(saved_stderr, 2);
+        close(saved_stdout);
+        close(saved_stderr);
+
+        m_history.push_back(m_buf.data());
+        m_id=m_history.size();
+
+        fflush(stdout);
+        fflush(stderr);
+    }
+
+    void execute_command() {
         if (! m_buf[0]) return;
 
         m_terminal << "$ " <<  m_buf.data() << std::endl;
@@ -177,6 +355,9 @@ public:
 
         fflush(stdout);
         fflush(stderr);
+
+        m_buf.clear();
+        m_buf.resize(BUFFER_SIZE);
     }
 
     void doCompletion() {
@@ -274,12 +455,17 @@ public:
 
 private:
     std::vector<char> m_buf;
-    float m_height,m_bottom_height;
+    float m_height,m_bottom_height,m_width,m_right_width;
     std::stringstream m_terminal;
     std::vector<std::string> m_history;
     unsigned m_id;
     bool m_ask_focus;
     bool m_ask_scroll;
+
+    TextEditor editor;
+
+    ImGui::FileBrowser m_openFileDialog;
+    ImGui::FileBrowser m_saveAsFileDialog;
 };
 
 }

@@ -6,3 +6,4 @@
 find_package(assist_core REQUIRED)
 find_package(assist_imgui REQUIRED)
 find_package(assist_pylib REQUIRED)
+find_package(imguicolortextedit REQUIRED)
