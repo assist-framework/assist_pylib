@@ -99,13 +99,15 @@ public:
             return;
         }
 
+
+
         auto input_callback = [](ImGuiInputTextCallbackData * data) -> int {
             PythonTerminal* terminal = (PythonTerminal*)data->UserData;
             if (terminal->m_ask_focus) {
                 data->CursorPos = std::string(terminal->m_buf.data()).size();
                 terminal->m_ask_focus=false;
-
             }
+
             return 0;
         };
 
