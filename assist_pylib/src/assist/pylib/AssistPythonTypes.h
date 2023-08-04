@@ -563,7 +563,7 @@ public:
     WrapperArgument(PyObject * obj)
     : m_pointer(NULL) {
         PyWrapper::SPtr wrapper = AssistPythonModule::reinterpret_base(obj);
-		std::cout<<"WrapperArgument 1 : "<<core::helper::NameDecoder::decodeFullName(typeid(T))<<std::endl;
+//		std::cout<<"WrapperArgument 1 : "<<core::helper::NameDecoder::decodeFullName(typeid(T))<<std::endl;
 
 		if (wrapper==NULL) {
             std::stringstream str_err;
@@ -572,7 +572,7 @@ public:
             setError(str_err.str());
             return;
         }
-		std::cout<<"WrapperArgument 2 : "<<core::helper::NameDecoder::decodeFullName(typeid(T))<<std::endl;
+//		std::cout<<"WrapperArgument 2 : "<<core::helper::NameDecoder::decodeFullName(typeid(T))<<std::endl;
         m_pointer = std::dynamic_pointer_cast<TPyWrapper<T>>(wrapper);
 
         if (m_pointer==NULL) {

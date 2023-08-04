@@ -159,7 +159,7 @@ public:
             for (unsigned i=0;i<nargs;i++) {
                 core::BaseDataLinkIn * arg_i = m_in_args[i];
                 if (arg_i) {
-                    PyObject * arg = AssistPythonTypeFactory::get(arg_i->getTypeInfo())->makePy(arg_i->getValueVoid());
+                    PyObject * arg = AssistPythonTypeFactory::get(arg_i->getTypeInfo())->makePy(arg_i->getLinked());
                     PyTuple_SetItem(tuple_args,i,arg);
                 } else {
                     std::cerr << "Argument " << i << " cannot be found " << std::endl;
