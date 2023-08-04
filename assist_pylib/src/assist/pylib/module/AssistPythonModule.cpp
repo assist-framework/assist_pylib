@@ -86,7 +86,7 @@ static PyTypeObject PyAssistObjectType = {
 
 PyObject * getPyAssistObjectType(PyWrapper::SPtr wrapper) {
     PyType_Slot my_slots[] = {
-        { Py_tp_doc, wrapper->getTypeName() },
+//        { Py_tp_doc, wrapper->getTypeName() },
         { Py_tp_base, &PyAssistObjectType },
         { Py_tp_methods, wrapper->getMethods() },
 //        { Py_tp_getattr, (void*) &PyObject_GenericGetAttr },
@@ -117,7 +117,9 @@ PyObject* AssistPythonModule::createPyObject(PyWrapper::SPtr sptr) {
 #ifdef OLD_ATTTRO
     PyObject * pInst = PyObject_CallObject((PyObject *)&PyAssistObjectType, NULL);
 #else
-    PyObject * pInst = PyObject_CallObject(getPyAssistObjectType(sptr), NULL);
+    PyObject * constructor = getPyAssistObjectType(sptr);
+    PyObject * pInst = PyObject_CallObject(constructor, NULL);
+    Py_XDECREF(constructor);
 #endif
     if (pInst==NULL) {
         return AssistPython::returnError("PyObject_CallObject is null you have an untracted error");
