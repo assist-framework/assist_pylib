@@ -1,24 +1,24 @@
-#include <assist/pylib/Ros2PythonTypes.h>
+#include <assist/pylib/AssistPythonTypes.h>
 
 namespace assist::python {
 
-static std::map<std::size_t, Ros2PythonTypeConv::SPtr> s_map_py_typconv;
+static std::map<std::size_t, AssistPythonTypeConv::SPtr> s_map_py_typconv;
 
 //static NPY_TYPES default_getNpyType() { return NPY_OBJECT; }
 //static char default_getNpyChar() { return 'O'; }
 //static bool default_getPy(PyObject * /*obj*/,void * /*val*/) { return false; }
 //static PyObject * default_makePy(const void * obj) {
-//    return Ros2PythonModule::createPyObject(PyWrapperInfo(typeid(PyWrapperInfo)),obj); }
+//    return AssistPythonModule::createPyObject(PyWrapperInfo(typeid(PyWrapperInfo)),obj); }
 
 
-class Ros2PythonTypeConvInFactory : public Ros2PythonTypeConv {
+class AssistPythonTypeConvInFactory : public AssistPythonTypeConv {
 public:
     typedef bool (*GetPyFUNC)(...);
     typedef PyObject* (*MakePyFUNC)(...);
     typedef NPY_TYPES (*GetNpyType)();
     typedef char (*GetNpyChar)();
 
-    Ros2PythonTypeConvInFactory(GetPyFUNC getPyFUNC,MakePyFUNC makePyFUNC,GetNpyType getNpyType,GetNpyChar getNpyChar)
+    AssistPythonTypeConvInFactory(GetPyFUNC getPyFUNC,MakePyFUNC makePyFUNC,GetNpyType getNpyType,GetNpyChar getNpyChar)
     : m_GetPyFUNC(getPyFUNC)
     , m_MakePyFUNC(makePyFUNC)
     , m_GetNpyType(getNpyType)
@@ -39,13 +39,13 @@ private:
     GetNpyChar m_GetNpyChar;
 };
 
-class Ros2PythonTypeConvDefault : public Ros2PythonTypeConv {
+class AssistPythonTypeConvDefault : public AssistPythonTypeConv {
 public:
-    Ros2PythonTypeConvDefault(const std::type_info& info)
+    AssistPythonTypeConvDefault(const std::type_info& info)
     : m_info(info) {}
 
     inline PyObject * makePy(void * data) const override {
-        return Ros2PythonModule::createPyObject(PyWrapper::SPtr(new PyWrapperInfo(m_info,data)));
+        return AssistPythonModule::createPyObject(PyWrapper::SPtr(new PyWrapperInfo(m_info,data)));
     }
 
     inline bool getPy(PyObject */*obj*/,void * /*data*/) const override {
@@ -61,10 +61,10 @@ private:
     const std::type_info& m_info;
 };
 
-class DefaultRos2PythonTypeFactory : public Ros2PythonTypeFactory {
+class DefaultAssistPythonTypeFactory : public AssistPythonTypeFactory {
 public:
 
-    DefaultRos2PythonTypeFactory(const std::type_info& info) : m_info(info) {}
+    DefaultAssistPythonTypeFactory(const std::type_info& info) : m_info(info) {}
 
 
 
@@ -73,19 +73,19 @@ private:
 };
 
 
-void Ros2PythonTypeFactory::addIntenral(const std::type_info& info,
+void AssistPythonTypeFactory::addIntenral(const std::type_info& info,
                                         GetPyFUNC getPyFUNC,
                                         MakePyFUNC makePyFUNC,
                                         GetNpyType getNpyType,
                                         GetNpyChar getNpyChar) {
 
-    s_map_py_typconv[info.hash_code()] = Ros2PythonTypeConv::SPtr(new Ros2PythonTypeConvInFactory(getPyFUNC,makePyFUNC,getNpyType,getNpyChar));
+    s_map_py_typconv[info.hash_code()] = AssistPythonTypeConv::SPtr(new AssistPythonTypeConvInFactory(getPyFUNC,makePyFUNC,getNpyType,getNpyChar));
 
 }
 
-Ros2PythonTypeConv::SPtr Ros2PythonTypeFactory::get(const std::type_info& info) {
+AssistPythonTypeConv::SPtr AssistPythonTypeFactory::get(const std::type_info& info) {
     auto it = s_map_py_typconv.find(info.hash_code());
-    if (it==s_map_py_typconv.cend()) return Ros2PythonTypeConv::SPtr(new Ros2PythonTypeConvDefault(info));
+    if (it==s_map_py_typconv.cend()) return AssistPythonTypeConv::SPtr(new AssistPythonTypeConvDefault(info));
     else return it->second;
 }
 

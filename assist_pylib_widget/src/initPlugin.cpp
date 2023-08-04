@@ -8,7 +8,7 @@ namespace assist::python {
 
 //static void initPlugin(void) __attribute__((constructor));
 //static void initPlugin(void) {
-//    std::filesystem::path filepath(assist::core::helper::PluginRepository::getPluginDirPath() + "/libros2_sofa_data.so");
+//    std::filesystem::path filepath(assist::core::helper::PluginRepository::getPluginDirPath() + "/libassist_sofa_data.so");
 
 //    if (filepath.empty()) return;
 

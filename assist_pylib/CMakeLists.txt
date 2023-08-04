@@ -1,9 +1,9 @@
 cmake_minimum_required(VERSION 3.5)
 project(assist_pylib)
 
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_FIND_LIBRARY_SUFFIXES ".so" ".a")
-add_compile_options(-Wall -Wextra -Wpedantic)
+add_compile_options(-Wall -Wextra -Wpedantic -Wno-missing-field-initializers)
 set(CMAKE_CXX_FLAGS -Wl,--no-as-needed)
 
 include_directories(src/)

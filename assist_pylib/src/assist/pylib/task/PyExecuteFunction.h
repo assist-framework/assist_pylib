@@ -1,10 +1,10 @@
 #pragma once
 
-#include <assist/pylib/Ros2Python.h>
+#include <assist/pylib/AssistPython.h>
 #include <assist/core/model/TaskNode.h>
 #include <assist/core/helper/FileRepository.h>
 #include <sys/stat.h>
-#include <assist/pylib/Ros2Python.h>
+#include <assist/pylib/AssistPython.h>
 #include <assist/core/type/FileName.h>
 #include <assist/core/model/TaskPolicy.h>
 //#include <assist/core/DataFactory.h>
@@ -131,7 +131,7 @@ public:
     }
 
     void execute (core::TaskEvent* ) {
-        auto func = Ros2Python::getPyFunction(d_function.getValue().getFunctionName().c_str(),
+        auto func = AssistPython::getPyFunction(d_function.getValue().getFunctionName().c_str(),
                                               d_function.getValue().getModule().c_str());
 
         int nbArgs = func.getNbArguments();
@@ -159,7 +159,7 @@ public:
             for (unsigned i=0;i<nargs;i++) {
                 core::BaseDataLinkIn * arg_i = m_in_args[i];
                 if (arg_i) {
-                    PyObject * arg = Ros2PythonTypeFactory::get(arg_i->getTypeInfo())->makePy(arg_i->getValueVoid());
+                    PyObject * arg = AssistPythonTypeFactory::get(arg_i->getTypeInfo())->makePy(arg_i->getValueVoid());
                     PyTuple_SetItem(tuple_args,i,arg);
                 } else {
                     std::cerr << "Argument " << i << " cannot be found " << std::endl;
@@ -184,7 +184,7 @@ public:
             //            std::cout << "m_out_args.size:" << m_out_args.size() << std::endl;
             if (getOutputLinks().size()==0)
             {
-                if (res == Ros2Python::returnNone())
+                if (res == AssistPython::returnNone())
                     return; //no return
 
                 std::cerr << "The function has returned arguments but the component has no output" << std::endl;
@@ -197,7 +197,7 @@ public:
                     return;
                 }
 
-                if (Ros2PythonTypeFactory::get(arg_res->getTypeInfo())->getPy(res,arg_res->getLinked()->getValueVoid()))
+                if (AssistPythonTypeFactory::get(arg_res->getTypeInfo())->getPy(res,arg_res->getLinked()->getValueVoid()))
                 {
                     core::TaskEvent::SPtr tempEvent = core::TaskEvent_Modification::create(arg_res->getLinked());
                     arg_res->getLinked()->notify_event(tempEvent);
@@ -217,7 +217,7 @@ public:
                 for (unsigned i=0;i<m_out_args.size();i++) {
                     core::BaseDataLinkOut * arg_i = m_out_args[i];
                     if (arg_i) parse += "O";
-                    //                    if (arg_i) parse += Ros2PythonTypeFactory::get(arg_i->getTypeInfo())->getNpyChar();
+                    //                    if (arg_i) parse += AssistPythonTypeFactory::get(arg_i->getTypeInfo())->getNpyChar();
                     else {
                         std::cerr << "Argument " << i << " cannot be found " << std::endl;
                         error = true;
@@ -258,7 +258,7 @@ public:
                                 continue;
                             }
 
-                            if (Ros2PythonTypeFactory::get(m_out_args[i]->getTypeInfo())->getPy(res_args[i],
+                            if (AssistPythonTypeFactory::get(m_out_args[i]->getTypeInfo())->getPy(res_args[i],
                                                                                                 m_out_args[i]->getLinked()->getValueVoid()))
                             {
                                 //                                std::cout << "NOTIFY " << i << ": " << m_out_args[i]->getLinked()->getValueString() << std::endl;

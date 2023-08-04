@@ -1,6 +1,6 @@
 #pragma once
 
-#include <assist/pylib/Ros2Python.h>
+#include <assist/pylib/AssistPython.h>
 #include <assist/core/model/TaskNode.h>
 #include <assist/core/components/RTScheduler.h>
 //#include <assist/core/data/DataCallback.h>
@@ -25,7 +25,7 @@ public:
     }
 
     void execute(core::TaskEvent*) {
-        assist::python::Ros2Python::executeCommand(d_string.getValue());
+        assist::python::AssistPython::executeCommand(d_string.getValue());
 	}
 
 };

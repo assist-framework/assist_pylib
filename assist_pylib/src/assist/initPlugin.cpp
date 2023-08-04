@@ -1,4 +1,4 @@
-#include <assist/pylib/Ros2Python.h>
+#include <assist/pylib/AssistPython.h>
 //#include <ncurses.h>
 //#include <stdio.h>
 
@@ -13,7 +13,7 @@ static void initPlugin(void) {
     dlopen("libpython3.10.so.1.0", RTLD_GLOBAL | RTLD_NOW );
 
 	if (! Py_IsInitialized())
-		Ros2PythonModule::initModule();
+        AssistPythonModule::initModule();
 
 	if (PyErr_Occurred()) {
 		PyErr_PrintEx(0);

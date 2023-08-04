@@ -1,7 +1,7 @@
 #pragma once
 
-#include <assist/pylib/Ros2PythonTypes.h>
-#include <assist/pylib/module/Ros2PythonModule.h>
+#include <assist/pylib/AssistPythonTypes.h>
+#include <assist/pylib/module/AssistPythonModule.h>
 #include <functional>
 #include <map>
 #include <memory>
@@ -11,12 +11,12 @@
 
 namespace assist::python {
 
-class Ros2Python {
+class AssistPython {
 public:
 
     template<class T>
     static T * reinterpret_self(PyObject * self) {
-        PyWrapper::SPtr base = Ros2PythonModule::reinterpret_base(self);
+        PyWrapper::SPtr base = AssistPythonModule::reinterpret_base(self);
         if (base==NULL) return NULL;
 
         return reinterpret_cast<T*>(base->getData());
@@ -90,7 +90,7 @@ public:
     }
 
     static std::vector<ModuleCommand> listPyCommands(const char * module) {
-        return Ros2PythonModule::listPyCommands(module);
+        return AssistPythonModule::listPyCommands(module);
     }
 
     static void executeCommand(const std::string & command) {
@@ -128,7 +128,7 @@ public:
                 PyObject * key_bytes = PyUnicode_AsEncodedString(PyKey, "UTF-8", "strict");
                 std::string key (PyBytes_AS_STRING(key_bytes));
                 if (key == kw) {
-                    return Ros2PythonType::getPy<T>(val, PyValue);
+                    return AssistPythonType::getPy<T>(val, PyValue);
                 }
             }
         }
@@ -177,29 +177,29 @@ public:
 //    template<class T>
 //    static PyObject* createPyObject(T * obj) {
 //        PyWrapper::SPtr wrapper(new TPyWrapper<T>(obj));
-//        return Ros2PythonModule::createPyObject(wrapper);
+//        return AssistPythonModule::createPyObject(wrapper);
 //    }
 
 
 
     template<class T>
     static inline PyObject * makePy(const T & obj) {
-        return Ros2PythonType::makePy<T>(obj);
+        return AssistPythonType::makePy<T>(obj);
     }
 
     template<class T>
     static inline PyObject * makePyPtr(const T * obj) {
-        return Ros2PythonType::makePyPtr<T>(const_cast<T*>(obj));
+        return AssistPythonType::makePyPtr<T>(const_cast<T*>(obj));
     }
 
     template<class T>
     static inline PyObject * makePyCpy(const T & obj) {
-        return Ros2PythonType::makePyCpy<T>(obj);
+        return AssistPythonType::makePyCpy<T>(obj);
     }
 
     template<typename T, typename... Args >
     static inline PyObject* makePyNew(Args&&... args) {
-        return Ros2PythonType::makePyNew<T>(args...);
+        return AssistPythonType::makePyNew<T>(args...);
     }
 
     class RegisterCommand {
@@ -209,7 +209,7 @@ public:
 
         template<class T>
         RegisterCommand & add(const char * command, const char * help, PyWrapper::Function f) {
-            Ros2PythonModule::registerCommand(typeid(T), command,help,f);
+            AssistPythonModule::registerCommand(typeid(T), command,help,f);
             return *this;
         }
 

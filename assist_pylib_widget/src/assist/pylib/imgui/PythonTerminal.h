@@ -4,7 +4,7 @@
 #include <assist/core/visual/custom_gui/BaseCustomGUI.h>
 #include <assist/core/helper/Scheduler.h>
 #include <assist/core/Context.h>
-#include <assist/pylib/Ros2Python.h>
+#include <assist/pylib/AssistPython.h>
 #include <unistd.h>
 #include <fcntl.h>
 #include <fstream>
@@ -265,7 +265,7 @@ public:
         dup2(log, 1);
         dup2(log, 2);
 
-        python::Ros2Python::executeCommand(editor.GetText().c_str());
+        python::AssistPython::executeCommand(editor.GetText().c_str());
 
 //        // Restore old cout.
 //        std::cout.rdbuf( old_cout );
@@ -326,7 +326,7 @@ public:
 //        std::cerr.rdbuf( filecpp.rdbuf() );
 //        std::clog.rdbuf( filecpp.rdbuf() );
 
-        python::Ros2Python::executeCommand(m_buf.data());
+        python::AssistPython::executeCommand(m_buf.data());
 
 //        // Restore old cout.
 //        std::cout.rdbuf( old_cout );

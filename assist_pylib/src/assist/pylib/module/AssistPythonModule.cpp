@@ -3,8 +3,8 @@
 /////////////////////////////////////////////////////////////////////////////////
 
 
-#include <assist/pylib/Ros2Python.h>
-#include <assist/pylib/module/Ros2PythonModule.h>
+#include <assist/pylib/AssistPython.h>
+#include <assist/pylib/module/AssistPythonModule.h>
 #include <assist/pylib/module/PyLibModule.h>
 #include <assist/core/helper/FileRepository.h>
 
@@ -17,63 +17,77 @@ namespace assist::python {
 
 static PyObject* s_assistModule = NULL;
 
-//Python object containing a ros2base sptr and the map of binding functions avalaible
+//Python object containing a Assistbase sptr and the map of binding functions avalaible
 typedef struct {
     PyObject_HEAD
     PyWrapper::SPtr sptr = NULL;
-} PyRos2Object;
+} PyAssistObject;
 
-static void PyRos2Object_dealloc(PyRos2Object* self) {
+static void PyAssistObject_dealloc(PyAssistObject* self) {
     DEBUG_PRINT("DEALOC OBJECT : " << (long) self << " type = " << self->sptr->getTypeName());
     self->sptr = NULL; // call destructor of shared pointer
     Py_TYPE(self)->tp_free((PyObject*)self);
 }
 
-static PyTypeObject PyRos2ObjectType = {
-    PyVarObject_HEAD_INIT(NULL, 0)
-    .tp_name = "Ros2Object",             /* tp_name */
-    .tp_basicsize = sizeof(PyRos2Object),             /* tp_basicsize */
-    0,                         /* tp_itemsize */
-    .tp_dealloc = (destructor)PyRos2Object_dealloc, /* tp_dealloc */
-    0,                         /* tp_print */
-    0,                         /* tp_getattr */
-    0,                         /* tp_setattr */
-    0,                         /* tp_reserved */
-    0,                         /* tp_repr */
-    0,                         /* tp_as_number */
-    0,                         /* tp_as_sequence */
-    0,                         /* tp_as_mapping */
-    0,                         /* tp_hash  */
-    0,//.tp_call = PyRos2Object_callFunc,                         /* tp_call */
-    0,                         /* tp_str */
-    0,                         /* tp_getattro */
-    0,//.tp_setattro = PyRos2Object_setattro,                         /* tp_setattro */
-    0,                         /* tp_as_buffer */
+static PyTypeObject PyAssistObjectType = {
+//    PyVarObject_HEAD_INIT(NULL, 0)
+    .ob_base = 0,
+//    .ob_size = 0,
+//    .ob_type = 0,
+    .tp_name = "AssistObject",             /* tp_name */
+    .tp_basicsize = sizeof(PyAssistObject),             /* tp_basicsize */
+    .tp_itemsize = 0,                         /* tp_itemsize */
+    .tp_dealloc = (destructor)PyAssistObject_dealloc, /* tp_dealloc */
+    .tp_vectorcall_offset = 0,                         /* tp_print */
+    .tp_getattr = 0,                         /* tp_getattr */
+    .tp_setattr = 0,                         /* tp_setattr */
+    .tp_as_async = 0,                         /* tp_reserved */
+    .tp_repr = 0,                         /* tp_repr */
+    .tp_as_number = 0,                         /* tp_as_number */
+    .tp_as_sequence = 0,                         /* tp_as_sequence */
+    .tp_as_mapping = 0,                         /* tp_as_mapping */
+    .tp_hash = 0,                         /* tp_hash  */
+    .tp_call = 0,//.tp_call = PyAssistObject_callFunc,                         /* tp_call */
+    .tp_str = 0,                         /* tp_str */
+    .tp_getattro = 0,                         /* tp_getattro */
+    .tp_setattro = 0,//.tp_setattro = PyAssistObject_setattro,                         /* tp_setattro */
+    .tp_as_buffer = 0,                         /* tp_as_buffer */
     .tp_flags = Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE,   /* tp_flags */
-    .tp_doc = "Ros2 Command objects",           /* tp_doc */
-    0,                         /* tp_traverse */
-    0,                         /* tp_clear */
-    0,                         /* tp_richcompare */
-    0,                         /* tp_weaklistoffset */
-    0,                         /* tp_iter */
-    0,                         /* tp_iternext */
+    .tp_doc = "Assist Command objects",           /* tp_doc */
+    .tp_traverse = 0,                         /* tp_traverse */
+    .tp_clear = 0,                         /* tp_clear */
+    .tp_richcompare = 0,                         /* tp_richcompare */
+    .tp_weaklistoffset = 0,                         /* tp_weaklistoffset */
+    .tp_iter = 0,                         /* tp_iter */
+    .tp_iternext = 0,                         /* tp_iternext */
     .tp_methods = NULL,        /* tp_methods */
-    .tp_members = NULL,        //Ros2_members,             /* tp_members */
-    0,                         /* tp_getset */
-    0,                         /* tp_base */
-    0,                         /* tp_dict */
-    0,                         /* tp_descr_get */
-    0,                         /* tp_descr_set */
-    0,                         /* tp_dictoffset */
-    .tp_init = NULL, //(initproc)Ros2_init,      /* tp_init */
+    .tp_members = NULL,        //Assist_members,             /* tp_members */
+    .tp_getset = NULL,                         /* tp_getset */
+    .tp_base = NULL,                         /* tp_base */
+    .tp_dict = NULL,                         /* tp_dict */
+    .tp_descr_get = 0,                         /* tp_descr_get */
+    .tp_descr_set = 0,                         /* tp_descr_set */
+    .tp_dictoffset = 0,                         /* tp_dictoffset */
+    .tp_init = NULL, //(initproc)Assist_init,      /* tp_init */
     .tp_alloc = PyType_GenericAlloc,                         /* tp_alloc */
     .tp_new = PyType_GenericNew,                 /* tp_new */
+    .tp_free = 0,
+    .tp_is_gc = 0, /* For PyObject_IS_GC */
+    .tp_bases = 0,
+    .tp_mro = 0, /* method resolution order */
+    .tp_cache = 0,
+    .tp_subclasses = 0,
+    .tp_weaklist = 0,
+    .tp_del = 0,
+    .tp_version_tag = 0,
+    .tp_finalize = 0,
+    .tp_vectorcall = 0
 };
 
-PyObject * getPyRos2ObjectType(PyWrapper::SPtr wrapper) {
+PyObject * getPyAssistObjectType(PyWrapper::SPtr wrapper) {
     PyType_Slot my_slots[] = {
         { Py_tp_doc, wrapper->getTypeName() },
-        { Py_tp_base, &PyRos2ObjectType },
+        { Py_tp_base, &PyAssistObjectType },
         { Py_tp_methods, wrapper->getMethods() },
 //        { Py_tp_getattr, (void*) &PyObject_GenericGetAttr },
 //        { Py_tp_getattro, (void*) &PyObject_GenericGetAttr },
@@ -81,7 +95,7 @@ PyObject * getPyRos2ObjectType(PyWrapper::SPtr wrapper) {
     };
 
     PyType_Spec spec = {
-        "Ros2Object.derived", sizeof(PyRos2ObjectType), 0,
+        "AssistObject.derived", sizeof(PyAssistObjectType), 0,
         Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HEAPTYPE, my_slots
     };
 
@@ -89,47 +103,47 @@ PyObject * getPyRos2ObjectType(PyWrapper::SPtr wrapper) {
 }
 
 PyMODINIT_FUNC PyInit_libassist_pylib(void) {
-    if (PyType_Ready(&PyRos2ObjectType) < 0) return NULL;
+    if (PyType_Ready(&PyAssistObjectType) < 0) return NULL;
 
     s_assistModule = PyModule_Create(PyLibModule::getModule());
     if (s_assistModule == NULL) return NULL;
 
-    PyModule_AddObject(s_assistModule, "Ros2Object", (PyObject *)&PyRos2ObjectType);
+    PyModule_AddObject(s_assistModule, "AssistObject", (PyObject *)&PyAssistObjectType);
 
     return s_assistModule;
 }
 
-PyObject* Ros2PythonModule::createPyObject(PyWrapper::SPtr sptr) {
+PyObject* AssistPythonModule::createPyObject(PyWrapper::SPtr sptr) {
 #ifdef OLD_ATTTRO
-    PyObject * pInst = PyObject_CallObject((PyObject *)&PyRos2ObjectType, NULL);
+    PyObject * pInst = PyObject_CallObject((PyObject *)&PyAssistObjectType, NULL);
 #else
-    PyObject * pInst = PyObject_CallObject(getPyRos2ObjectType(sptr), NULL);
+    PyObject * pInst = PyObject_CallObject(getPyAssistObjectType(sptr), NULL);
 #endif
     if (pInst==NULL) {
-        return Ros2Python::returnError("PyObject_CallObject is null you have an untracted error");
+        return AssistPython::returnError("PyObject_CallObject is null you have an untracted error");
     }
 
-    PyRos2Object * ros2 = reinterpret_cast<PyRos2Object*>(pInst);
-    ros2->sptr=sptr;
+    PyAssistObject * Assist = reinterpret_cast<PyAssistObject*>(pInst);
+    Assist->sptr=sptr;
 //    Py_INCREF(pInst);
-    DEBUG_PRINT("ALLOC OBJECT : " << (long) pInst << " type = " << ros2->sptr->getTypeName());
+    DEBUG_PRINT("ALLOC OBJECT : " << (long) pInst << " type = " << Assist->sptr->getTypeName());
     return pInst;
 }
 
-PyWrapper::SPtr Ros2PythonModule::reinterpret_base(PyObject * self) {
-    if (!PyObject_TypeCheck(self,&PyRos2ObjectType)) {
-//        std::cout << "Error Cannot cast the Object as a getPyRos2ObjectType" << std::endl;
+PyWrapper::SPtr AssistPythonModule::reinterpret_base(PyObject * self) {
+    if (!PyObject_TypeCheck(self,&PyAssistObjectType)) {
+//        std::cout << "Error Cannot cast the Object as a getPyAssistObjectType" << std::endl;
         return NULL;
     }
 
-    PyRos2Object* so = reinterpret_cast<PyRos2Object*>(self);
+    PyAssistObject* so = reinterpret_cast<PyAssistObject*>(self);
     if (so) return so->sptr;
 
     std::cout << "The shared ptr is null" << std::endl;
     return NULL;
 }
 
-void Ros2PythonModule::initModule() {
+void AssistPythonModule::initModule() {
     wchar_t name[] = L"libassist_pylib";
     Py_SetProgramName(name);
 
@@ -201,7 +215,7 @@ PyObject* ModuleCommand::execute(PyObject* args) const {
     return res;
 }
 
-std::vector<ModuleCommand> Ros2PythonModule::listPyCommands(const char * module) {
+std::vector<ModuleCommand> AssistPythonModule::listPyCommands(const char * module) {
     PyObject *pModuleTest = PyImport_ImportModule(module); // new reference
     PyObject *const pDict = PyModule_GetDict(pModuleTest); // borrowed
 
@@ -217,7 +231,7 @@ std::vector<ModuleCommand> Ros2PythonModule::listPyCommands(const char * module)
     return res;
 }
 
-void Ros2PythonModule::initNumpy() {
+void AssistPythonModule::initNumpy() {
 #if PY_MAJOR_VERSION >= 3
 //    import_array();
 
@@ -231,7 +245,7 @@ void Ros2PythonModule::initNumpy() {
 #endif
 }
 
-void Ros2PythonModule::getCommands(const std::type_info& p, PyWrapper::MapCommand::Map & res) {
+void AssistPythonModule::getCommands(const std::type_info& p, PyWrapper::MapCommand::Map & res) {
     const FactoryType & factory = getFactory();
 
     for (auto it=factory.cbegin();it!=factory.cend();it++) {
@@ -293,8 +307,8 @@ private:
     const std::type_info & m_type;
 };
 
-PyWrapper::MapCommand & Ros2PythonModule::getCommandFactory(const std::type_info & p) {
-    FactoryType & factory = Ros2PythonModule::getFactory();
+PyWrapper::MapCommand & AssistPythonModule::getCommandFactory(const std::type_info & p) {
+    FactoryType & factory = AssistPythonModule::getFactory();
 
     for (auto it=factory.begin();it!=factory.end();it++) {
         if (it->first->isEq(p)) //if the object is already build we append to it
@@ -313,7 +327,7 @@ PyWrapper::MapCommand & Ros2PythonModule::getCommandFactory(const std::type_info
     return command_factory;
 }
 
-void Ros2PythonModule::registerCommand(const std::type_info & p,const char * command, const char * help, PyWrapper::Function f) {
+void AssistPythonModule::registerCommand(const std::type_info & p,const char * command, const char * help, PyWrapper::Function f) {
     PyWrapper::MapCommand & command_factory = getCommandFactory(p);
     std::string typeName = assist::core::helper::NameDecoder::decodeFullName(p);
 

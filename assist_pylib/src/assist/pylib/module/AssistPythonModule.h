@@ -16,7 +16,7 @@
 namespace assist::python {
 
 class PyWrapper {
-    friend class Ros2PythonModule;
+    friend class AssistPythonModule;
 public:
 
     typedef PyObject * (*Function) (PyObject * ,PyObject *,PyObject * );
@@ -92,7 +92,7 @@ private:
     PyObject * m_function;
 };
 
-class Ros2PythonModule {
+class AssistPythonModule {
 public:
 
     typedef std::unordered_map<CanCast::UPtr, PyWrapper::MapCommand> FactoryType; // bind cast function with list of commands
@@ -113,7 +113,7 @@ public:
 
     static void setUpCommand(PyWrapper * wrapper, const std::type_info & p) {
         PyWrapper::MapCommand::Map map;
-        Ros2PythonModule::getCommands(p,map);
+        AssistPythonModule::getCommands(p,map);
 
         wrapper->m_nbmethods = map.size();
         wrapper->m_methods = (PyMethodDef*) malloc(sizeof(PyMethodDef)*(wrapper->m_nbmethods+1));
@@ -153,7 +153,7 @@ public:
 
     PyWrapperInfo(const std::type_info & info,void * data)
     : m_data(data) {
-        Ros2PythonModule::setUpCommand(this,info);
+        AssistPythonModule::setUpCommand(this,info);
     }
 
     void * getData() { return m_data; }
@@ -169,7 +169,7 @@ public:
     typedef std::shared_ptr<TPyWrapper<T> > SPtr;
 
     TPyWrapper(const std::type_info & info) {
-        Ros2PythonModule::setUpCommand(this,info);
+        AssistPythonModule::setUpCommand(this,info);
     }
 
 };

@@ -6,17 +6,17 @@
 #include <numpy/arrayobject.h>
 #include <iostream>
 #include <vector>
-#include <assist/pylib/module/Ros2PythonModule.h>
+#include <assist/pylib/module/AssistPythonModule.h>
 #include <assist/core/type/RigidTypes.h>
 #include <assist/core/type/vector.h>
 
 namespace assist::python {
 
 template<class T>
-class Ros2PythonTypeConversion;
+class AssistPythonTypeConversion;
 
 template<>
-class Ros2PythonTypeConversion<float> {
+class AssistPythonTypeConversion<float> {
 public:
     static NPY_TYPES getNpyType(){ return NPY_FLOAT; }
     static PyObject * makePy(const float * v) { return Py_BuildValue("f",*v); }
@@ -25,7 +25,7 @@ public:
 };
 
 template<>
-class Ros2PythonTypeConversion<double> {
+class AssistPythonTypeConversion<double> {
 public:
     static NPY_TYPES getNpyType(){ return NPY_DOUBLE; }
     static PyObject * makePy(const double * v) { return Py_BuildValue("d",*v); }
@@ -34,7 +34,7 @@ public:
 };
 
 template<>
-class Ros2PythonTypeConversion<int> {
+class AssistPythonTypeConversion<int> {
 public:
     static NPY_TYPES getNpyType(){ return NPY_INT; }
     static PyObject * makePy(const int * v) { return Py_BuildValue("i",*v); }
@@ -43,7 +43,7 @@ public:
 };
 
 template<>
-class Ros2PythonTypeConversion<char> {
+class AssistPythonTypeConversion<char> {
 public:
     static NPY_TYPES getNpyType(){ return (NPY_TYPES)26; }
     static PyObject * makePy(const char * v) { return Py_BuildValue("c",*v); }
@@ -52,7 +52,7 @@ public:
 };
 
 //template<>
-//class Ros2PythonTypeConversion<unsigned char> {
+//class AssistPythonTypeConversion<unsigned char> {
 //public:
 //    static NPY_TYPES getNpyType(){ return NPY_UBYTE; }
 //    static PyObject * makePy(const unsigned char * v) { return Py_BuildValue("c",*v); }
@@ -61,7 +61,7 @@ public:
 //};
 
 template<>
-class Ros2PythonTypeConversion<unsigned> {
+class AssistPythonTypeConversion<unsigned> {
 public:
     static NPY_TYPES getNpyType(){ return NPY_UINT; }
     static PyObject * makePy(const unsigned * v) { return Py_BuildValue("I",*v); }
@@ -70,7 +70,7 @@ public:
 };
 
 template<>
-class Ros2PythonTypeConversion<bool> {
+class AssistPythonTypeConversion<bool> {
 public:
     static NPY_TYPES getNpyType(){ return NPY_BOOL; }
     static PyObject * makePy(const bool * v) {
@@ -82,7 +82,7 @@ public:
 };
 
 template<>
-class Ros2PythonTypeConversion<std::string> {
+class AssistPythonTypeConversion<std::string> {
 public:
     static NPY_TYPES getNpyType(){ return NPY_STRING; }
     static PyObject * makePy(const std::string * v) { return Py_BuildValue("s",v->c_str()); }
@@ -96,7 +96,7 @@ public:
 };
 
 template<>
-class Ros2PythonTypeConversion<unsigned long long> {
+class AssistPythonTypeConversion<unsigned long long> {
 public:
     static NPY_TYPES getNpyType(){ return NPY_ULONGLONG; }
     static PyObject * makePy(const unsigned long long * v) { return Py_BuildValue("K",*v); }
@@ -106,7 +106,7 @@ public:
 
 
 template<>
-class Ros2PythonTypeConversion<PyArrayObject*> {
+class AssistPythonTypeConversion<PyArrayObject*> {
 public:
     static NPY_TYPES getNpyType(){ return NPY_OBJECT; }
     static PyObject * makePy(const PyArrayObject** v) { return Py_BuildValue("O!",*v); }
@@ -120,7 +120,7 @@ public:
 
 
 template<class T>
-class Ros2PythonTypeConversion< std::vector<T> > {
+class AssistPythonTypeConversion< std::vector<T> > {
 public:
     static NPY_TYPES getNpyType(){ return NPY_OBJECT; }
     static PyObject * makePy(const std::vector<T> * vec)
@@ -128,7 +128,7 @@ public:
         _import_array();
         const int ND{ 1 };
         npy_intp npysize = vec->size();
-        PyObject * obj = PyArray_SimpleNew(ND,&npysize,Ros2PythonTypeConversion<T>::getNpyType());
+        PyObject * obj = PyArray_SimpleNew(ND,&npysize,AssistPythonTypeConversion<T>::getNpyType());
         void * pyData = PyArray_DATA((PyArrayObject*) obj);
         memcpy(pyData,vec->data(),vec->size()*sizeof(T));
         return obj;
@@ -140,7 +140,7 @@ public:
         PyArrayObject * array = (PyArrayObject*) args;
 
         NPY_TYPES type = (NPY_TYPES) PyArray_TYPE(array);
-        if (type != Ros2PythonTypeConversion<T>::getNpyType()) {
+        if (type != AssistPythonTypeConversion<T>::getNpyType()) {
             std::stringstream err;
             err << "Type " << type << " is incompatible with std::vector<double>";
             return false;
@@ -158,7 +158,7 @@ public:
 
 
 template<>
-class Ros2PythonTypeConversion<Vec3d> {
+class AssistPythonTypeConversion<Vec3d> {
 public:
     static NPY_TYPES getNpyType(){ return NPY_OBJECT; }
     static PyObject * makePy(Vec3d * vec)
@@ -166,7 +166,7 @@ public:
         _import_array();
         const int ND{ 1 };
         npy_intp npysize = vec->size();
-        NPY_TYPES type = Ros2PythonTypeConversion<double>::getNpyType();
+        NPY_TYPES type = AssistPythonTypeConversion<double>::getNpyType();
         PyObject * obj = PyArray_SimpleNew(ND,&npysize,type);
         void * pyData = PyArray_DATA((PyArrayObject*) obj);
 
@@ -181,7 +181,7 @@ public:
         PyArrayObject * array = (PyArrayObject*) args;
 
         NPY_TYPES type = (NPY_TYPES) PyArray_TYPE(array);
-        if (type != Ros2PythonTypeConversion<double>::getNpyType()) {
+        if (type != AssistPythonTypeConversion<double>::getNpyType()) {
             std::stringstream err;
             err << "Type " << type << " is incompatible with std::vector<double>";
             return false;
@@ -199,7 +199,7 @@ public:
 
 
 template<>
-class Ros2PythonTypeConversion<Rigid3d> {
+class AssistPythonTypeConversion<Rigid3d> {
 public:
     static NPY_TYPES getNpyType(){ return NPY_OBJECT; }
     static PyObject * makePy(Rigid3d * vec)
@@ -207,7 +207,7 @@ public:
         _import_array();
         const int ND{ 1 };
         npy_intp npysize = vec->size();
-        NPY_TYPES type = Ros2PythonTypeConversion<double>::getNpyType();
+        NPY_TYPES type = AssistPythonTypeConversion<double>::getNpyType();
         PyObject * obj = PyArray_SimpleNew(ND,&npysize,type);
         void * pyData = PyArray_DATA((PyArrayObject*) obj);
 
@@ -222,7 +222,7 @@ public:
         PyArrayObject * array = (PyArrayObject*) args;
 
         NPY_TYPES type = (NPY_TYPES) PyArray_TYPE(array);
-        if (type != Ros2PythonTypeConversion<double>::getNpyType()) {
+        if (type != AssistPythonTypeConversion<double>::getNpyType()) {
             std::stringstream err;
             err << "Type " << type << " is incompatible with Rigid3d";
             return false;
@@ -241,7 +241,7 @@ public:
 };
 
 template<>
-class Ros2PythonTypeConversion<std::vector<Rigid3d>> {
+class AssistPythonTypeConversion<std::vector<Rigid3d>> {
 public:
     static NPY_TYPES getNpyType(){ return NPY_OBJECT; }
     static PyObject * makePy(const std::vector<Rigid3d>* vec)
@@ -253,7 +253,7 @@ public:
         const int ND{ 2 };
         npy_intp npysize[2] ={(npy_intp) vec->size() , (npy_intp) rigid_size / sizeof(double)};
 
-        NPY_TYPES type = Ros2PythonTypeConversion<double>::getNpyType();
+        NPY_TYPES type = AssistPythonTypeConversion<double>::getNpyType();
         PyObject * obj = PyArray_SimpleNew(ND,npysize,type);
         void * pyData = PyArray_DATA((PyArrayObject*) obj);
 
@@ -270,7 +270,7 @@ public:
         PyArrayObject * array = (PyArrayObject*) args;
 
         NPY_TYPES type = (NPY_TYPES) PyArray_TYPE(array);
-        if (type != Ros2PythonTypeConversion<double>::getNpyType()) {
+        if (type != AssistPythonTypeConversion<double>::getNpyType()) {
             std::stringstream err;
             err << "Type " << type << " is incompatible with std::vector<Rigid3d>";
             return false;
@@ -289,7 +289,7 @@ public:
 
 
 template<>
-class Ros2PythonTypeConversion<std::vector<Vec3d>> {
+class AssistPythonTypeConversion<std::vector<Vec3d>> {
 public:
     static NPY_TYPES getNpyType(){ return NPY_OBJECT; }
     static PyObject * makePy(const std::vector<Vec3d>* vec)
@@ -300,7 +300,7 @@ public:
         const int ND{ 2 };
         npy_intp npysize[2] ={(npy_intp) vec->size() , (npy_intp) vec3d_size / sizeof(double)};
         std::cout << "Vector of Vec3d len:" << vec->size() << std::endl;
-        NPY_TYPES type = Ros2PythonTypeConversion<double>::getNpyType();
+        NPY_TYPES type = AssistPythonTypeConversion<double>::getNpyType();
         PyObject * obj = PyArray_SimpleNew(ND,npysize,type);
         void * pyData = PyArray_DATA((PyArrayObject*) obj);
 
@@ -314,7 +314,7 @@ public:
     {
         PyArrayObject * array = (PyArrayObject*) args;
         NPY_TYPES type = (NPY_TYPES) PyArray_TYPE(array);
-        if (type != Ros2PythonTypeConversion<double>::getNpyType()) {
+        if (type != AssistPythonTypeConversion<double>::getNpyType()) {
             std::stringstream err;
             std::cout << "Type " << type << " is incompatible with std::vector<Vec3d>";
             err << "Type " << type << " is incompatible with std::vector<Vec3d>";
@@ -333,7 +333,7 @@ public:
 
 
 template<>
-class Ros2PythonTypeConversion<std::vector<Vec2i>> {
+class AssistPythonTypeConversion<std::vector<Vec2i>> {
 public:
     static NPY_TYPES getNpyType(){ return NPY_OBJECT; }
     static PyObject * makePy(const std::vector<Vec2i>* vec)
@@ -344,7 +344,7 @@ public:
         const int ND{ 2 };
         npy_intp npysize[2] ={(npy_intp) vec->size() , (npy_intp) vec2i_size / sizeof(int)};
         std::cout << "Vector of Vec2i len:" << vec->size() << std::endl;
-        NPY_TYPES type = Ros2PythonTypeConversion<int>::getNpyType();
+        NPY_TYPES type = AssistPythonTypeConversion<int>::getNpyType();
         PyObject * obj = PyArray_SimpleNew(ND,npysize,type);
         void * pyData = PyArray_DATA((PyArrayObject*) obj);
 
@@ -358,8 +358,8 @@ public:
     {
         PyArrayObject * array = (PyArrayObject*) args;
         NPY_TYPES type = (NPY_TYPES) PyArray_TYPE(array);
-        if (type != Ros2PythonTypeConversion<int>::getNpyType()) {
-            std::cout << "getNpyType:  " << Ros2PythonTypeConversion<int>::getNpyType() << std::endl;
+        if (type != AssistPythonTypeConversion<int>::getNpyType()) {
+            std::cout << "getNpyType:  " << AssistPythonTypeConversion<int>::getNpyType() << std::endl;
             std::cout << "Type " << type << " is incompatible with std::vector<Vec2i>";
             std::stringstream err;
             err << "Type " << type << " is incompatible with std::vector<Vec2i>";
@@ -377,7 +377,7 @@ public:
 
 
 template<>
-class Ros2PythonTypeConversion<std::vector<Vec2u>> {
+class AssistPythonTypeConversion<std::vector<Vec2u>> {
 public:
     static NPY_TYPES getNpyType(){ return NPY_OBJECT; }
     static PyObject * makePy(const std::vector<Vec2u>* vec)
@@ -388,7 +388,7 @@ public:
         const int ND{ 2 };
         npy_intp npysize[2] ={(npy_intp) vec->size() , (npy_intp) vec2u_size / sizeof(unsigned)};
         std::cout << "Vector of Vec2u len:" << vec->size() << std::endl;
-        NPY_TYPES type = Ros2PythonTypeConversion<unsigned>::getNpyType();
+        NPY_TYPES type = AssistPythonTypeConversion<unsigned>::getNpyType();
         PyObject * obj = PyArray_SimpleNew(ND,npysize,type);
         void * pyData = PyArray_DATA((PyArrayObject*) obj);
 
@@ -402,8 +402,8 @@ public:
     {
         PyArrayObject * array = (PyArrayObject*) args;
         NPY_TYPES type = (NPY_TYPES) PyArray_TYPE(array);
-        if (type != Ros2PythonTypeConversion<unsigned>::getNpyType()) {
-            std::cout << "getNpyType:  " << Ros2PythonTypeConversion<unsigned>::getNpyType() << std::endl;
+        if (type != AssistPythonTypeConversion<unsigned>::getNpyType()) {
+            std::cout << "getNpyType:  " << AssistPythonTypeConversion<unsigned>::getNpyType() << std::endl;
             std::cout << "Type " << type << " is incompatible with std::vector<Vec2u>";
             std::stringstream err;
             err << "Type " << type << " is incompatible with std::vector<Vec2u>";
@@ -419,9 +419,9 @@ public:
 
 };
 
-class Ros2PythonTypeConv {
+class AssistPythonTypeConv {
 public:
-    typedef std::shared_ptr<Ros2PythonTypeConv> SPtr;
+    typedef std::shared_ptr<AssistPythonTypeConv> SPtr;
 
     virtual PyObject * makePy(void * data) const = 0;
 
@@ -432,7 +432,7 @@ public:
     virtual char getNpyChar() const = 0;
 };
 
-class Ros2PythonTypeFactory {
+class AssistPythonTypeFactory {
 public:
     typedef bool (*GetPyFUNC)(...);
     typedef PyObject* (*MakePyFUNC)(...);
@@ -442,15 +442,15 @@ public:
     template<class T>
     static inline int add() {
         addIntenral(typeid(T),
-                    (GetPyFUNC) &Ros2PythonTypeConversion<T>::getPy,
-                    (MakePyFUNC) &Ros2PythonTypeConversion<T>::makePy,
-                    (GetNpyType) &Ros2PythonTypeConversion<T>::getNpyType,
-                    (GetNpyChar) &Ros2PythonTypeConversion<T>::getNpyChar);
+                    (GetPyFUNC) &AssistPythonTypeConversion<T>::getPy,
+                    (MakePyFUNC) &AssistPythonTypeConversion<T>::makePy,
+                    (GetNpyType) &AssistPythonTypeConversion<T>::getNpyType,
+                    (GetNpyChar) &AssistPythonTypeConversion<T>::getNpyChar);
 
         return 0;
     }
 
-    static Ros2PythonTypeConv::SPtr get(const std::type_info& info);
+    static AssistPythonTypeConv::SPtr get(const std::type_info& info);
 
 private:
 
@@ -468,7 +468,7 @@ public:
 
     template<class RealObject>
     RegisterPyTypeConversion& add() {
-        Ros2PythonTypeFactory::add<RealObject>();
+        AssistPythonTypeFactory::add<RealObject>();
         return *this;
     }
 
@@ -476,41 +476,41 @@ public:
 
 };
 
-class Ros2PythonType {
+class AssistPythonType {
 public:
 
     template<class T>
     static inline NPY_TYPES getNpyType() {
-        return Ros2PythonTypeConversion<T>::getNpyType();
+        return AssistPythonTypeConversion<T>::getNpyType();
     }
 
     template<class T>
     static inline char getNpyChar() {
-        return Ros2PythonTypeConversion<T>::getNpyChar();
+        return AssistPythonTypeConversion<T>::getNpyChar();
     }
 
     template<class T>
     static inline bool getPy(T & val, PyObject * obj) {
-        return Ros2PythonTypeConversion<T>::getPy(obj,&val);
+        return AssistPythonTypeConversion<T>::getPy(obj,&val);
     }
 
     template<class T>
     static inline PyObject * makePy(const T & obj) {
-        return Ros2PythonTypeConversion<T>::makePy(&obj);
+        return AssistPythonTypeConversion<T>::makePy(&obj);
     }
 
     //ptr type
     template<class T>
     static inline PyObject * makePyPtr(T * obj) {
         PyWrapper::SPtr wrapper(new TPyWrapperPtr<T>(obj));
-        return Ros2PythonModule::createPyObject(wrapper);
+        return AssistPythonModule::createPyObject(wrapper);
     }
 
     //copy data to python object (delete if python delete the object)
     template<class T>
     static inline PyObject * makePyCpy(const T & obj) {
         PyWrapper::SPtr wrapper(new TPyWrapperCpy<T>(obj));
-        return Ros2PythonModule::createPyObject(wrapper);
+        return AssistPythonModule::createPyObject(wrapper);
     }
 
 
@@ -519,7 +519,7 @@ public:
     static inline PyObject * makePyNew(Args&&... args) {
         T * obj = new T(args...);
         PyWrapper::SPtr wrapper(new TPyWrapperNew<T>(obj));
-        return Ros2PythonModule::createPyObject(wrapper);
+        return AssistPythonModule::createPyObject(wrapper);
     }
 };
 
@@ -562,7 +562,7 @@ public:
 
     WrapperArgument(PyObject * obj)
     : m_pointer(NULL) {
-        PyWrapper::SPtr wrapper = Ros2PythonModule::reinterpret_base(obj);
+        PyWrapper::SPtr wrapper = AssistPythonModule::reinterpret_base(obj);
 		std::cout<<"WrapperArgument 1 : "<<core::helper::NameDecoder::decodeFullName(typeid(T))<<std::endl;
 
 		if (wrapper==NULL) {
@@ -594,7 +594,7 @@ class SimpleArgument : public PyArgument {
 public:
 
     SimpleArgument(PyObject * obj) {
-        if (! Ros2PythonType::getPy<T>(m_data,obj)) {
+        if (! AssistPythonType::getPy<T>(m_data,obj)) {
             std::stringstream str_err;
             str_err << core::helper::NameDecoder::decodeFullName(typeid(T)) << " is required but " << std::string(Py_TYPE(obj)->tp_name) << " is provided ";
             setError(str_err.str());
@@ -612,7 +612,7 @@ class ArrayArgument : public PyArgument {
 public:
 
     ArrayArgument(PyObject * obj) {
-        if (! Ros2PythonType::getPy<PyArrayObject*>(m_data,obj)) {
+        if (! AssistPythonType::getPy<PyArrayObject*>(m_data,obj)) {
             std::stringstream str_err;
             str_err << " PyArrayObject is required but " << std::string(Py_TYPE(obj)->tp_name) << " is provided ";
             setError(str_err.str());

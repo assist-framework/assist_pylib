@@ -32,7 +32,7 @@ public:
         if (data->getValue().getModule().empty()) return;
 
         if (ImGui::BeginCombo("Function", data->getValue().getFunctionName().c_str())) {
-            std::vector<assist::python::ModuleCommand> functions = assist::python::Ros2Python::listPyCommands(data->getValue().getModule().c_str());
+            std::vector<assist::python::ModuleCommand> functions = assist::python::AssistPython::listPyCommands(data->getValue().getModule().c_str());
             for (unsigned n = 0; n < functions.size(); n++) {
                 if (ImGui::Selectable(functions[n].toString(), functions[n].toString() == data->getValue().getFunctionName())) {
                     data->beginEdit().setFunction(functions[n].toString());
@@ -56,7 +56,7 @@ public:
 //            PyRun_SimpleString("sys.stderr.flush()");
 //        }
 
-//        std::vector<assist::python::ModuleCommand> functions = assist::python::Ros2Python::listPyCommands(d_module.getValue().c_str());
+//        std::vector<assist::python::ModuleCommand> functions = assist::python::AssistPython::listPyCommands(d_module.getValue().c_str());
     }
 
 private:
