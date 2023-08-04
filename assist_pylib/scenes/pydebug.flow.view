@@ -1,0 +1,10 @@
+<?xml version="1.0" ?>
+<Node>
+    <Context>
+        <CustomGuiContext window="" main_window_name="Assist blueprint" main_window_frequency="25" x="2240" y="176" w="1280" h="720">
+            <ExternalWindow name="external_window_140737488346520" frequency="25" x="464" y="194" w="1280" h="720" />
+            <PythonTerminal name="PythonTerminal93825006957632" window="Assist blueprint" script="pydebug.py" />
+            <NodeView name="NodeView93825007374720" window="external_window_140737488346520" alpha="0.95" task_color="0.156863 0.156863 0.156863 1" data_color="0.392157 0.0784314 0.0784314 1" viewLocation="26.25 0 1029.75 669" resizePadding="4" nodeRounding="12" borderWidth="1.5" selectionWidth="200" />
+        </CustomGuiContext>
+    </Context>
+</Node>
