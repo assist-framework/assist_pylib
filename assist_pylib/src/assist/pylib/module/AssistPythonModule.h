@@ -131,7 +131,9 @@ public:
         wrapper->m_methods[id].ml_flags = 0;
         wrapper->m_methods[id].ml_doc = NULL;
 
-        wrapper->m_type_name = strdup(assist::core::helper::NameDecoder::decodeFullName(p).c_str());
+        std::string type = "AssistObject.";
+        type += assist::core::helper::NameDecoder::decodeFullName(p);
+        wrapper->m_type_name = strdup(type.c_str());
     }
 
 private:

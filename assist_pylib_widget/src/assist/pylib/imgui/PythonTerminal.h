@@ -47,12 +47,12 @@ public:
 
     void draw() {
         if (m_width==0)
-            m_width = ImGui::GetContentRegionAvail().x - 200;
+            m_width = ImGui::GetContentRegionAvail().x - 400;
 
         if (m_height==0)
-            m_height = ImGui::GetContentRegionAvail().y - 100;
+            m_height = ImGui::GetContentRegionAvail().y - 30;
 
-        visual::Splitter("##PythonSplitterTerminal", false, 4.0f, &m_height, &m_bottom_height, 200.0f, 100.0f);
+        visual::Splitter("##PythonSplitterTerminal", false, 4.0f, &m_height, &m_bottom_height, 200.0f, 20.0f);
         m_bottom_height=ImGui::GetContentRegionAvail().y - m_height - 10;
 
         ImGui::BeginChild("PythonLog", ImVec2(0, m_height),false);
@@ -69,19 +69,19 @@ public:
         ImGui::EndChild();
 
         ImGui::BeginChild("PythonCommand", ImVec2(0, m_bottom_height),false);
-            ImGui::BeginChild("PythonEditConsol", ImVec2(ImGui::GetContentRegionAvail().x-100,0),false);
+//            ImGui::BeginChild("PythonEditConsol", ImVec2(ImGui::GetContentRegionAvail().x-100,0),false);
                 showPrompt();
-            ImGui::EndChild();
-            ImGui::SameLine();
-            ImGui::BeginChild("PythonLogExec", ImVec2(100,0),false);
-                if (ImGui::Button("Run Command")) {
-                    execute_command();
-                }
+//            ImGui::EndChild();
+//            ImGui::SameLine();
+//            ImGui::BeginChild("PythonLogExec", ImVec2(100,0),false);
+//                if (ImGui::Button("Run Command")) {
+//                    execute_command();
+//                }
 
-                if (ImGui::Button("Run Script")) {
-                    execute_script();
-                }
-            ImGui::EndChild();
+//                if (ImGui::Button("Run Script")) {
+//                    execute_script();
+//                }
+//            ImGui::EndChild();
         ImGui::EndChild();
 
 
@@ -97,28 +97,28 @@ public:
     }
 
     void showScriptFile() {
-        if (ImGui::BeginMainMenuBar())
-        {
-            if (ImGui::BeginMenu("Python")) {
-                if (ImGui::MenuItem("Open script")) {
-                    doOpen();
-                }
+//        if (ImGui::BeginMainMenuBar())
+//        {
+//            if (ImGui::BeginMenu("Python")) {
+//                if (ImGui::MenuItem("Open script")) {
+//                    doOpen();
+//                }
 
-                if (! d_script.getValue().empty()) {
-                    if (ImGui::MenuItem("Save script")) {
-                        doSave(d_script.getValue().getPath());
-                    }
-                }
+//                if (! d_script.getValue().empty()) {
+//                    if (ImGui::MenuItem("Save script")) {
+//                        doSave(d_script.getValue().getPath());
+//                    }
+//                }
 
-                if (ImGui::MenuItem("Save script as")) {
-                    doSaveAs();
-                }
+//                if (ImGui::MenuItem("Save script as")) {
+//                    doSaveAs();
+//                }
 
-                ImGui::EndMenu();
-            }
+//                ImGui::EndMenu();
+//            }
 
-            ImGui::EndMainMenuBar();
-        }
+//            ImGui::EndMainMenuBar();
+//        }
 
         m_openFileDialog.Display();
         m_saveAsFileDialog.Display();
@@ -141,7 +141,29 @@ public:
             m_saveAsFileDialog.Close();
         }
 
-        editor.Render("TextEditor");
+        editor.Render("TextEditor",ImVec2(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y-30));
+
+        ImGui::Separator();
+        if (ImGui::Button("Run Script")) {
+            execute_script();
+        }
+
+        ImGui::SameLine();
+        if (ImGui::Button("Open")) {
+            doOpen();
+        }
+
+        if (! d_script.getValue().empty()) {
+            ImGui::SameLine();
+            if (ImGui::Button("Save")) {
+                doSave(d_script.getValue().getPath());
+            }
+        }
+
+        ImGui::SameLine();
+        if (ImGui::Button("Save as")) {
+            doSaveAs();
+        }
     }
 
     void load_file(const std::string & path) {
@@ -178,18 +200,18 @@ public:
 
 
     void showPrompt() {
-        ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_NoHorizontalScroll | ImGuiInputTextFlags_AllowTabInput | ImGuiInputTextFlags_CallbackAlways;
+        ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CtrlEnterForNewLine | ImGuiInputTextFlags_NoHorizontalScroll | ImGuiInputTextFlags_AllowTabInput | ImGuiInputTextFlags_CallbackAlways;
         ImVec2 size(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y);
 //        ImVec2 size(0,0);
 
 
-        if (ImGui::GetIO().KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_Enter)) {
-            execute_command();
-            ImGui::InputTextMultiline("PythonHistory", m_buf.data(), 0, size, input_text_flags);
-            m_ask_focus = true;
-            m_ask_scroll = true;
-            return;
-        }
+//        if (ImGui::GetIO().KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_Enter)) {
+//            execute_command();
+//            ImGui::InputTextMultiline("PythonHistory", m_buf.data(), 0, size, input_text_flags);
+//            m_ask_focus = true;
+//            m_ask_scroll = true;
+//            return;
+//        }
 
         if (ImGui::GetIO().KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_UpArrow)) {
             if (m_id) m_id--;
@@ -241,7 +263,11 @@ public:
             return 0;
         };
 
-        ImGui::InputTextMultiline("PythonEdit", m_buf.data(), m_buf.size(), size, input_text_flags, input_callback ,this);
+        if (ImGui::InputTextMultiline("PythonEdit", m_buf.data(), m_buf.size(), size, input_text_flags, input_callback ,this)) {
+            execute_command();
+            m_ask_focus = true;
+            m_ask_scroll = true;;
+        }
 
         if (m_ask_focus) {
             ImGui::SetKeyboardFocusHere(-1); // Auto focus previous widget

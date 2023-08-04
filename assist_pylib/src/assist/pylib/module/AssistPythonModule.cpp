@@ -95,7 +95,7 @@ PyObject * getPyAssistObjectType(PyWrapper::SPtr wrapper) {
     };
 
     PyType_Spec spec = {
-        "AssistObject.derived", sizeof(PyAssistObjectType), 0,
+        wrapper->getTypeName(), sizeof(PyAssistObjectType), 0,
         Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_HEAPTYPE, my_slots
     };
 
