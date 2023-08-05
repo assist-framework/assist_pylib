@@ -540,11 +540,13 @@ public:
 
     PyArgument() : is_valid(true) {}
 
-    virtual void * data() = 0;
+//    virtual void * data() = 0;
 
     bool isValid() { return is_valid; }
 
     std::string & error() { return m_error; }
+
+    virtual void doCast(const std::type_info & info,void ** buffer) = 0;
 
 protected:
     std::string m_error;
@@ -560,33 +562,36 @@ template<class T>
 class WrapperArgument : public PyArgument {
 public:
 
-    WrapperArgument(PyObject * obj)
-    : m_pointer(NULL) {
-        PyWrapper::SPtr wrapper = AssistPythonModule::reinterpret_base(obj);
+    WrapperArgument(PyObject * obj) {
+        m_wrapper = AssistPythonModule::reinterpret_base(obj);
 //		std::cout<<"WrapperArgument 1 : "<<core::helper::NameDecoder::decodeFullName(typeid(T))<<std::endl;
 
-		if (wrapper==NULL) {
+        if (m_wrapper==NULL) {
             std::stringstream str_err;
-            str_err << core::helper::NameDecoder::decodeFullName(typeid(T)) <<
+            str_err << "Cannot cast to PyWrapper::SPtr ! " << core::helper::NameDecoder::decodeFullName(typeid(T)) <<
                        " is required but " << std::string(Py_TYPE(obj)->tp_name) << " is provided ";
             setError(str_err.str());
             return;
         }
 //		std::cout<<"WrapperArgument 2 : "<<core::helper::NameDecoder::decodeFullName(typeid(T))<<std::endl;
-        m_pointer = std::dynamic_pointer_cast<TPyWrapper<T>>(wrapper);
 
-        if (m_pointer==NULL) {
+        if (!m_wrapper->canCast(typeid(T))) {
             std::stringstream str_err;
             str_err << core::helper::NameDecoder::decodeFullName(typeid(T)) <<
-                       " is required but " << wrapper->getTypeName() << " is provided ";
+                       " is required but " << m_wrapper->getTypeName() << " is provided ";
             setError(str_err.str());
         }
+
+//        m_pointer = (TPyWrapper<T> *) m_wrapper.get();
     }
 
-    void * data() override { return m_pointer->getData(); }
+    void doCast(const std::type_info & info,void ** buffer) override {
+        m_wrapper->doCast(info,buffer);
+    }
 
 private:
-    typename TPyWrapperPtr<T>::SPtr m_pointer;
+    PyWrapper::SPtr m_wrapper;
+//    TPyWrapper<T> * m_pointer;
 };
 
 template<class T>
@@ -601,7 +606,9 @@ public:
         }
     }
 
-    void * data() override { return &m_data; }
+    virtual void doCast(const std::type_info & /*info*/,void ** buffer) {
+        *buffer = &m_data;
+    }
 
 private:
     T m_data;
@@ -619,7 +626,9 @@ public:
         }
     }
 
-    void * data() override { return m_data; }
+    void doCast(const std::type_info & /*info*/,void ** buffer) override {
+        *buffer = *buffer;
+    }
 
 private:
     PyArrayObject * m_data;
@@ -723,7 +732,9 @@ public:
     //Automatic cast the data to the Siem type
     template<int S>
     inline typename N_type_impl<S,VArgs...>::type * get() {
-        return (typename N_type_impl<S,VArgs...>::type *) m_arguments[S]->data();
+        typename N_type_impl<S,VArgs...>::type * ptr = NULL;
+        m_arguments[S]->doCast(typeid(typename N_type_impl<S,VArgs...>::type),(void**) &ptr);
+        return ptr;
     }
 
 //    template<int S>

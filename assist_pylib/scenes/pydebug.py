@@ -2,18 +2,27 @@ ROOT=pylib.root()
 
 def createScene():
 	ROOT.clear()
-	T1=ROOT.create_task("NotEngine",name="toto")
-	T2=ROOT.create_task("NotEngine",name="tata")
+	ROOT.create_task("NotEngine",name="task")
+	#ROOT.create_task("NotEngine",name="tata")
+	ROOT.create_data("bool",name="input")
+	ROOT.create_data("bool",name="output")
 	
 def play_with_link():
-	T1=ROOT.get_task("toto")
-	T2=ROOT.get_task("tata")
-	T1_in=T1.get_input("input")
-	T1_in.register(T2)
+	T=ROOT.get_task("task")
+	D_IN=ROOT.get_data("input")
+	D_OUT=ROOT.get_data("output")
+	T1_in=T.get_input("input")
+	T1_out=T.get_output("output")
+	#T1_in.register(T2)
+	#help(T1_in)
+	T1_in.connect(D_IN)
+	T1_out.connect(D_OUT)
 	
-for i in range (1,10000):
-	createScene()
-	play_with_link()
+#for i in range (1,10000):
+createScene()
+play_with_link()
+
+
 
 
 

@@ -60,6 +60,10 @@ public:
 
     inline unsigned getNbCommands() { return m_nbmethods; }
 
+    virtual bool canCast(const std::type_info & info) = 0;
+
+    virtual void doCast(const std::type_info & info,void ** buffer) = 0;
+
 protected:
     unsigned m_nbmethods;
     char * m_type_name;
@@ -74,6 +78,10 @@ public:
     virtual bool canCast(const std::type_info &) = 0;
 
     virtual bool isEq(const std::type_info & p) = 0;
+
+    virtual void doCast(const std::type_info & info,void ** buffer) = 0;
+
+    static UPtr create_cast(const std::type_info & p);
 };
 
 class ModuleCommand {
@@ -145,7 +153,7 @@ private:
 
     static PyWrapper::MapCommand & getCommandFactory(const std::type_info & p);
 
-    static CanCast::UPtr createCast(const std::type_info &);
+//    static CanCast::UPtr createCast(const std::type_info &);
 
 
 };
@@ -159,6 +167,14 @@ public:
     }
 
     void * getData() { return m_data; }
+
+    bool canCast(const std::type_info & ) {
+        return false;
+    }
+
+    void doCast(const std::type_info & /*info*/,void ** buffer) override {
+        *buffer = NULL;
+    }
 
 private:
     void * m_data;
@@ -174,6 +190,17 @@ public:
         AssistPythonModule::setUpCommand(this,info);
     }
 
+    bool canCast(const std::type_info & info) override {
+        return CanCast::create_cast(info)->canCast(typeid(T));
+    }
+
+    virtual T * getTData() = 0;
+
+    virtual void doCast(const std::type_info & info,void ** buffer) {
+        CanCast::UPtr cast = CanCast::create_cast(info);
+        *buffer = getTData();
+        cast->doCast(typeid(T),buffer);
+    }
 };
 
 template<class T>
@@ -186,6 +213,8 @@ public:
     , m_object(o) {}
 
     void * getData() { return (void*) m_object; }
+
+    T * getTData() { return m_object; }
 
 private:
     T * m_object;
@@ -201,6 +230,8 @@ public:
     , m_object(o) {}
 
     void * getData() { return (void*) &m_object; }
+
+    T * getTData() { return m_object; }
 
 private:
     T m_object;
@@ -220,6 +251,8 @@ public:
     }
 
     void * getData() { return (void*) &m_object; }
+
+    T * getTData() { return m_object; }
 
 private:
     T * m_object;

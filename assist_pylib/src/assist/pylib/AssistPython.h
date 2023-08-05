@@ -19,8 +19,9 @@ public:
         PyWrapper::SPtr base = AssistPythonModule::reinterpret_base(self);
         if (base==NULL) return NULL;
 
-        return reinterpret_cast<T*>(base->getData());
-        return NULL;
+        T * res;
+        base->doCast(typeid(T),(void**) &res);
+        return res;
     }
 
     static bool executePyFile(const char * filename) {

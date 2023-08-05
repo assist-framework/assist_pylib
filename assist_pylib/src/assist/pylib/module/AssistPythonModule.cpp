@@ -288,6 +288,10 @@ public:
         return *m_type == p;
     }
 
+    void doCast(const std::type_info & info,void ** buffer) override {
+        info.__do_upcast(m_type,buffer);
+    }
+
 private:
     const __cxxabiv1::__class_type_info* m_type;
 };
@@ -305,9 +309,20 @@ public:
         return p == m_type;
     }
 
+    //buffer is normall already of type info
+    void doCast(const std::type_info & /*info*/,void ** /*buffer*/) override {}
+
 private:
     const std::type_info & m_type;
 };
+
+CanCast::UPtr CanCast::create_cast(const std::type_info & p) {
+    const std::type_info & info = p;
+    const __cxxabiv1::__class_type_info * abi_type = dynamic_cast<const __cxxabiv1::__class_type_info*>(&info);
+
+    if (abi_type) return CanCast::UPtr(new CanCast_abi(abi_type));
+    else return CanCast::UPtr(new CanCast_default(info));
+}
 
 PyWrapper::MapCommand & AssistPythonModule::getCommandFactory(const std::type_info & p) {
     FactoryType & factory = AssistPythonModule::getFactory();
@@ -317,14 +332,7 @@ PyWrapper::MapCommand & AssistPythonModule::getCommandFactory(const std::type_in
             return it->second;
     }
 
-    const std::type_info & info = p;
-    const __cxxabiv1::__class_type_info * abi_type = dynamic_cast<const __cxxabiv1::__class_type_info*>(&info);
-
-    CanCast::UPtr caster;
-    if (abi_type) caster = CanCast::UPtr(new CanCast_abi(abi_type));
-    else caster = CanCast::UPtr(new CanCast_default(info));
-
-    PyWrapper::MapCommand & command_factory = factory[std::move(caster)];
+    PyWrapper::MapCommand & command_factory = factory[CanCast::create_cast(p)];
 
     return command_factory;
 }
