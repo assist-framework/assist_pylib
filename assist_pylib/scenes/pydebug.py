@@ -29,4 +29,13 @@ def pyfunc():
 	T.get_signal("signal").connect(D)
 
 
-pyfunc()
+#pyfunc()
+
+def test(B):
+	print(B)
+
+#ROOT.clear()
+#ROOT.create_task("PyExecuteFunction",name="task")
+T=ROOT.get_task("task")
+P=T.get_param("in_0")
+

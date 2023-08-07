@@ -1,6 +1,8 @@
 <?xml version="1.0" ?>
 <Node>
     <RequiredPlugin plugin="assist_pylib" />
-    <NotEngine trigger="144" name="tata" printLog="0" id="127624624" />
-    <NotEngine trigger="144" name="toto" printLog="0" id="127639568" />
+    <DataNode classname="bool" name="Data_bool1" saveValue="1" value="0" id="292819136" />
+    <PyExecuteFunction name="task" printLog="0" function="__main__|" input="bool" ouput="" id="449204528">
+        <Connection in="in_0" data_id="292819136" />
+    </PyExecuteFunction>
 </Node>

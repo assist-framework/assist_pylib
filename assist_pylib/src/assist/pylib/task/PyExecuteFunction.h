@@ -110,28 +110,26 @@ private:
 class PyExecuteFunction : public assist::core::TaskNode {
 public:
 
-    Signal d_signal;
+//    Signal d_signal;
     Params<DataPyFunction> d_function;
     Params<PyFunctionArgument> p_in_args;
     //    Params<PyFunctionArgument> p_inout_args;
     Params<PyFunctionArgument> p_out_args;
 
     PyExecuteFunction()
-        : d_signal(initLink(&d_signal,"signal","Filename of the script"))
-        , d_function(initParams(&d_function,"function","Link to funciton"))
-        , p_in_args(initParams(&p_in_args,"input","types of input params"))
-        , p_out_args(initParams(&p_out_args,"ouput","types of output params")) {
+    : d_function(initParams(&d_function,"function","Link to funciton"))
+    , p_in_args(initParams(&p_in_args,"input","types of input params"))
+    , p_out_args(initParams(&p_out_args,"ouput","types of output params")) {
 
-        installTask("Output update", std::bind(&PyExecuteFunction::execute,this,std::placeholders::_1))
-        .addInputs<core::TaskInput_OnModification >({&d_signal})
-        .addInputs<core::TaskInput_OnTaskValidation >();
+        m_inputs_trigger = core::TaskInput_OnModification::SPtr(new core::TaskInput_OnModification({}));
+        installTask("PyExecuteFunction", std::bind(&PyExecuteFunction::execute,this,std::placeholders::_1))
+        .addInputs(m_inputs_trigger);
 
         p_in_args.addCallback(std::bind(&PyExecuteFunction::update_input,this));
         p_out_args.addCallback(std::bind(&PyExecuteFunction::update_output,this));
     }
 
     void execute (core::TaskEvent* ) {
-        std::cout << "CALL FUNCTION" << std::endl;
         auto func = AssistPython::getPyFunction(d_function.getValue().getFunctionName().c_str(),
                                               d_function.getValue().getModule().c_str());
 
@@ -315,13 +313,18 @@ public:
         args.setAttribute("name",args_name.c_str());
         args.setAttribute("help",p_in_args.getValue().getTypes()[i].c_str());
 
-        return assist::core::factory::LinkFactory::create_link_in(&args,this);
+        core::BaseDataLinkIn * link = assist::core::factory::LinkFactory::create_link_in(&args,this);
+
+        m_inputs_trigger->addInput(link);
+
+        return link;
     }
 
     inline void update_input() {
         for (unsigned i=p_in_args.getValue().getTypes().size();i<m_in_args.size();i++) {
-            if (m_in_args[i])
+            if (m_in_args[i]) {
                 unregisterInputLink(m_in_args[i]);
+            }
         }
 
         m_in_args.resize(p_in_args.getValue().getTypes().size(),NULL);
@@ -375,6 +378,7 @@ public:
 private:
     std::vector<core::BaseDataLinkIn*> m_in_args;
     std::vector<core::BaseDataLinkOut*> m_out_args;
+    core::TaskInput_OnModification::SPtr m_inputs_trigger;
 };
 
 }

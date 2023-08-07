@@ -4,13 +4,13 @@
         <CustomGuiContext window="" main_window_name="Assist blueprint" main_window_frequency="25" x="2240" y="176" w="1280" h="720">
             <ExternalWindow name="external_window_140737488346520" frequency="25" x="464" y="194" w="1280" h="720" />
             <PythonTerminal name="PythonTerminal93825006957632" window="Assist blueprint" script="pydebug.py" />
-            <NodeView name="NodeView93825007374720" window="external_window_140737488346520" alpha="0.95" task_color="0.156863 0.156863 0.156863 1" data_color="0.392157 0.0784314 0.0784314 1" viewLocation="-488.329 -246.884 665.696 522.466" resizePadding="4" nodeRounding="12" borderWidth="1.5" selectionWidth="200" />
+            <NodeView name="NodeView93825007374720" window="external_window_140737488346520" alpha="0.95" task_color="0.156863 0.156863 0.156863 1" data_color="0.392157 0.0784314 0.0784314 1" viewLocation="-674.415 -370.941 851.782 646.523" resizePadding="4" nodeRounding="12" borderWidth="1.5" selectionWidth="200" />
         </CustomGuiContext>
     </Context>
-    <NotEngine id="127624624">
-        <NodeTaskGui position="-20 194" />
-    </NotEngine>
-    <NotEngine id="127639568">
-        <NodeTaskGui position="316 178" />
-    </NotEngine>
+    <DataNode id="292819136">
+        <DataNodeGui position="-318.881 17.8342" size="106 122.847" />
+    </DataNode>
+    <PyExecuteFunction id="449204528">
+        <NodeTaskGui position="0 0" />
+    </PyExecuteFunction>
 </Node>
