@@ -121,8 +121,11 @@ public:
     , p_in_args(initParams(&p_in_args,"input","types of input params"))
     , p_out_args(initParams(&p_out_args,"ouput","types of output params")) {
 
+        m_required_trigger = core::TaskRequirement_Connected::SPtr(new core::TaskRequirement_Connected({}));
         m_inputs_trigger = core::TaskInput_OnModification::SPtr(new core::TaskInput_OnModification({}));
+
         installTask("PyExecuteFunction", std::bind(&PyExecuteFunction::execute,this,std::placeholders::_1))
+        .addRequirements(m_required_trigger)
         .addInputs(m_inputs_trigger);
 
         p_in_args.addCallback(std::bind(&PyExecuteFunction::update_input,this));
@@ -160,7 +163,7 @@ public:
             for (unsigned i=0;i<nargs;i++) {
                 core::BaseDataLinkIn * arg_i = m_in_args[i];
                 if (arg_i) {
-                    PyObject * arg = AssistPythonTypeFactory::get(arg_i->getTypeInfo())->makePy(arg_i->getLinked());
+                    PyObject * arg = AssistPythonTypeFactory::get(arg_i->getTypeInfo())->makePy(arg_i->getLinked()->getValueVoid());
                     PyTuple_SetItem(tuple_args,i,arg);
                 } else {
                     std::cerr << "Argument " << i << " cannot be found " << std::endl;
@@ -316,6 +319,7 @@ public:
         core::BaseDataLinkIn * link = assist::core::factory::LinkFactory::create_link_in(&args,this);
 
         m_inputs_trigger->addInput(link);
+        m_required_trigger->addLink(link);
 
         return link;
     }
@@ -379,6 +383,7 @@ private:
     std::vector<core::BaseDataLinkIn*> m_in_args;
     std::vector<core::BaseDataLinkOut*> m_out_args;
     core::TaskInput_OnModification::SPtr m_inputs_trigger;
+    core::TaskRequirement_Connected::SPtr m_required_trigger;
 };
 
 }
