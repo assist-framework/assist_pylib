@@ -19,22 +19,14 @@ def play_with_link():
 	T1_out.connect(D_OUT)
 	
 #for i in range (1,10000):
-createScene()
-play_with_link()
+#createScene()
+#play_with_link()
+
+def pyfunc():
+	ROOT.clear()
+	T=ROOT.create_task("PyExecuteFunction",name="task")
+	D=ROOT.create_data("bool",name="trigger")
+	T.get_signal("signal").connect(D)
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+pyfunc()

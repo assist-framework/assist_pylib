@@ -118,12 +118,15 @@ PyObject* AssistPythonModule::createPyObject(PyWrapper::SPtr sptr) {
     PyObject * pInst = PyObject_CallObject((PyObject *)&PyAssistObjectType, NULL);
 #else
     PyObject * constructor = getPyAssistObjectType(sptr);
+    if (constructor==NULL)
+        return AssistPython::returnError("Error the constructor of object is NULL");
+
     PyObject * pInst = PyObject_CallObject(constructor, NULL);
     Py_XDECREF(constructor);
 #endif
-    if (pInst==NULL) {
+
+    if (pInst==NULL)
         return AssistPython::returnError("PyObject_CallObject is null you have an untracted error");
-    }
 
     PyAssistObject * Assist = reinterpret_cast<PyAssistObject*>(pInst);
     Assist->sptr=sptr;

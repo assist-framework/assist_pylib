@@ -38,11 +38,12 @@ public:
             std::stringstream buffer;
             buffer << t.rdbuf();
             editor.SetText(buffer.str().c_str());
+            m_text_changed = false;
         });
 
         m_openFileDialog = ImGui::FileBrowser(ImGuiFileBrowserFlags_EnterNewFilename);
         m_saveAsFileDialog = ImGui::FileBrowser(ImGuiFileBrowserFlags_EnterNewFilename);
-
+        m_text_changed = false;
     }
 
     void draw() {
@@ -88,6 +89,11 @@ public:
     }
 
     void showTerminal() {
+
+//        ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_ReadOnly;
+//        ImGui::InputTextMultiline("TerminalLog", (char*) m_terminal.str().c_str(),
+//                                  m_terminal.str().size(), ImVec2(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y), input_text_flags);
+
         ImGui::Text("%s",m_terminal.str().c_str());
 
         if (m_ask_scroll) {
@@ -141,7 +147,12 @@ public:
             m_saveAsFileDialog.Close();
         }
 
+        ImGui::Text("%s",d_script.getValue().getPath().c_str());
         editor.Render("TextEditor",ImVec2(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y-30));
+
+        if (editor.IsTextChanged()) {
+            m_text_changed = true;
+        }
 
         ImGui::Separator();
         if (ImGui::Button("Run Script")) {
@@ -153,7 +164,7 @@ public:
             doOpen();
         }
 
-        if (! d_script.getValue().empty()) {
+        if (! d_script.getValue().empty() && m_text_changed) {
             ImGui::SameLine();
             if (ImGui::Button("Save")) {
                 doSave(d_script.getValue().getPath());
@@ -164,6 +175,8 @@ public:
         if (ImGui::Button("Save as")) {
             doSaveAs();
         }
+
+
     }
 
     void load_file(const std::string & path) {
@@ -192,6 +205,7 @@ public:
         if (file.is_open()) {
             file << editor.GetText();
             file.close();
+            m_text_changed = false;
             return;
         }
 
@@ -259,6 +273,8 @@ public:
                 data->CursorPos = std::string(terminal->m_buf.data()).size();
                 terminal->m_ask_focus=false;
             }
+
+            terminal->m_cursorPos = data->CursorPos;
 
             return 0;
         };
@@ -457,6 +473,8 @@ public:
         m_buf.clear();
         m_buf.resize(BUFFER_SIZE);
         strncpy(m_buf.data(),full_command.data(),full_command.size());
+
+        m_ask_scroll = true;
     }
 
     unsigned getMatchedLen(const std::vector<std::string> & candidates) {
@@ -487,6 +505,8 @@ private:
     unsigned m_id;
     bool m_ask_focus;
     bool m_ask_scroll;
+    bool m_text_changed;
+    int m_cursorPos;
 
     TextEditor editor;
 

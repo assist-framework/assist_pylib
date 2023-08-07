@@ -62,7 +62,7 @@ public:
 
         PyObject * pFunc = PyObject_GetAttrString(pModule, fctName);
         Py_XDECREF(pModule);
-        if (pFunc == NULL) return NULL;
+        if (pFunc == NULL) return AssistPython::returnError("Error the function is NULL");
 
         PyObject * pReturn = PyObject_CallObject(pFunc, args);
         Py_XDECREF(pFunc);
@@ -76,6 +76,9 @@ public:
 
 
     static ModuleCommand getPyFunction(const char * fctName, const char * module) {
+        if (std::string(fctName).empty())
+            return ModuleCommand();
+
         PyObject *pName = PyUnicode_FromString(module);
         if (pName == NULL) return ModuleCommand();
 

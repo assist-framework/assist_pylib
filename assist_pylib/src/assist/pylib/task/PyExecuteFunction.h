@@ -131,8 +131,11 @@ public:
     }
 
     void execute (core::TaskEvent* ) {
+        std::cout << "CALL FUNCTION" << std::endl;
         auto func = AssistPython::getPyFunction(d_function.getValue().getFunctionName().c_str(),
                                               d_function.getValue().getModule().c_str());
+
+        if (!func.isValid()) return;
 
         int nbArgs = func.getNbArguments();
         if (nbArgs!=-1 && nbArgs != (int) getInputLinks().size()) {
@@ -140,11 +143,11 @@ public:
             return;
         }
 
-		for(auto link : getInputLinks())
+        for(auto & link : getInputLinks())
 		{
             if(!link->isConnected()) return;
 		}
-		for(auto link : getOutputLinks())
+        for(auto & link : getOutputLinks())
 		{
             if(!link->isConnected()) return;
 		}
