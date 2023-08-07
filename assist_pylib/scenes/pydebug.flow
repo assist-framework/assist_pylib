@@ -2,6 +2,7 @@
 <Node>
     <RequiredPlugin plugin="assist_pylib" />
     <DataNode classname="bool" name="Data_bool1" saveValue="1" value="1" id="292819136" />
+    <DataNode classname="TextFile" name="Data_TextFile540942399" saveValue="1" filename="" value="" id="1279400920" />
     <PyExecuteFunction name="task" printLog="0" function="__main__|test" input="bool" ouput="" id="449204528">
         <Connection in="in_0" data_id="292819136" />
     </PyExecuteFunction>
