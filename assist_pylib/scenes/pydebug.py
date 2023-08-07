@@ -38,7 +38,8 @@ def test(A,B):
 #ROOT.create_task("PyExecuteFunction",name="task")
 T=ROOT.get_task("task")
 P=T.get_param("input")
-#P.set_value_str("")
+P.set_value_str("")
+
 
 
 

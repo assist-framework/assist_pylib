@@ -327,7 +327,7 @@ public:
     inline void update_input() {
         for (unsigned i=p_in_args.getValue().getTypes().size();i<m_in_args.size();i++) {
             if (m_in_args[i]) {
-                unregisterInputLink(m_in_args[i]);
+                delete m_in_args[i];
             }
         }
 
@@ -337,7 +337,7 @@ public:
             if (m_in_args[i]==NULL)
                 m_in_args[i] = createLinkIn(i);
             else if (core::helper::NameDecoder::decodeFullName(m_in_args[i]->getTypeInfo()) != p_in_args.getValue().getTypes()[i]) {
-                unregisterInputLink(m_in_args[i]);
+                delete m_in_args[i];
                 m_in_args[i] = createLinkIn(i);
             } else {
                 m_in_args[i]->setName((std::string("in_") + std::to_string(i)).c_str());
@@ -361,8 +361,9 @@ public:
 
     inline void update_output() {
         for (unsigned i=p_out_args.getValue().getTypes().size();i<m_out_args.size();i++) {
-            if (m_out_args[i])
-                unregisterOutputLink(m_out_args[i]);
+            if (m_out_args[i]) {
+                delete m_out_args[i];
+            }
         }
 
         m_out_args.resize(p_out_args.getValue().getTypes().size(),NULL);
@@ -371,7 +372,7 @@ public:
             if (m_out_args[i]==NULL)
                 m_out_args[i] = createLinkOut(i);
             else if (core::helper::NameDecoder::decodeFullName(m_out_args[i]->getTypeInfo()) != p_out_args.getValue().getTypes()[i]) {
-                unregisterOutputLink(m_out_args[i]);
+                delete m_out_args[i];
                 m_out_args[i] = createLinkOut(i);
             } else {
                 m_out_args[i]->setName((std::string("out_") + std::to_string(i)).c_str());
