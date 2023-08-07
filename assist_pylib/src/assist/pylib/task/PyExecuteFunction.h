@@ -38,7 +38,7 @@ public:
         while(std::getline(in, tempVal, '|')) {
 			d.m_types.push_back(tempVal.substr(tempVal.find_first_not_of(" ")));
 		}
-		std::cout << "Types:" <<  d.m_types << std::endl;
+//		std::cout << "Types:" <<  d.m_types << std::endl;
         return in;
 
     }
