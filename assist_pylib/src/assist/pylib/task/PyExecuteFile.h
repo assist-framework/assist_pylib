@@ -6,6 +6,7 @@
 //#include <assist/core/data/DataCallback.h>
 #include <assist/core/model/TaskPolicy.h>
 #include <assist/core/type/TextFile.h>
+
 namespace assist::python {
 
 class PyExecuteFile : public assist::core::TaskNode {

@@ -405,6 +405,21 @@ public:
     void doCompletion() {
         std::string str(m_buf.data());
 
+
+////        std::regex rgx("\\s+");
+//        std::regex rgx(" +(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)");
+//        std::sregex_token_iterator iter(str.begin(),str.end(),rgx,-1);
+//        std::sregex_token_iterator end;
+
+//        std::sregex_token_iterator itend;
+
+//        while (iter != end) {
+//            itend=iter;
+//            ++iter;
+//        }
+
+//        std::cout << *itend << '\n';
+
         size_t npos = str.find_last_of('.');
         if (npos==std::string::npos) return;
 
