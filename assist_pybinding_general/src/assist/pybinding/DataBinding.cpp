@@ -1,0 +1,343 @@
+#include <assist/core/Context.h>
+#include <assist/core/model/Base.h>
+#include <assist/core/model/DataNode.h>
+#include <assist/pylib/AssistPython.h>
+#include <assist/core/components/RTScheduler.h>
+#include <assist/core/ObjectFactory.h>
+#include <assist/core/type/vector.h>
+#include <vector>
+#include <assist/pybinding/TypeConversion.h>
+#include <assist/core/type/RigidTypes.h>
+
+namespace assist::python::binding {
+
+int bind_data = AssistPython::RegisterCommand()
+.add<assist::core::BaseDataContainer>("print", "Get an object from the graph",
+[] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
+    assist::core::BaseDataContainer * data = AssistPython::reinterpret_self<assist::core::BaseDataContainer>(self);
+
+    std::cout << data->getValueString() << std::endl;
+
+    return AssistPython::returnNone();
+})
+
+.add<assist::core::BaseDataContainer>("get_value_str", "Get an object from the graph",
+[] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
+    assist::core::BaseDataContainer * data = AssistPython::reinterpret_self<assist::core::BaseDataContainer>(self);
+
+    return AssistPython::makePy<std::string>(data->getValueString());
+})
+
+.add<assist::core::BaseDataContainer>("set_value_str", "Get an object from the graph",
+[] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
+    auto pargs = AssistPython::parseArguments<std::string>(args);
+    if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
+
+    assist::core::BaseDataContainer * data = AssistPython::reinterpret_self<assist::core::BaseDataContainer>(self);
+    std::string * val = pargs->template get<0>();
+    data->setValueString(val->c_str());
+
+    return AssistPython::returnNone();
+})
+
+;
+
+struct RegisterDataCommand {
+
+    template<typename TDATA>
+    RegisterDataCommand & add() {
+        AssistPython::RegisterCommand()
+        .add<assist::core::DataNode<TDATA> >("get_value", "Get an object from the graph",
+        [] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
+            assist::core::BaseDataNode * data_base = AssistPython::reinterpret_self<core::BaseDataNode>(self);
+
+			//Passing directly to a reinterpret_cast doesn't work properly, the resulting point is misplaced.
+			assist::core::DataNode<TDATA> * data = dynamic_cast<assist::core::DataNode<TDATA>*>(data_base);
+
+            if (data == NULL) return AssistPython::returnError(std::string("Cannot cast the data as ") +
+                                                       core::helper::NameDecoder::decodeFullName(typeid(TDATA)));
+
+            return AssistPython::makePy(data->getValue());
+        });
+
+        AssistPython::RegisterCommand()
+        .add<assist::core::DataNode<TDATA> >("set_value", "Get an object from the graph",
+        [] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
+
+            auto pargs = AssistPython::parseArguments<TDATA>(args);
+            if (! pargs->isValid())
+                return AssistPython::returnError(pargs->error());
+
+
+            TDATA * val = pargs->template get<0>();
+            assist::core::BaseDataNode * data_base = AssistPython::reinterpret_self<core::BaseDataNode>(self);
+
+			//Passing directly to a reinterpret_cast doesn't work properly, the resulting point is misplaced.
+			assist::core::DataNode<TDATA> * data = dynamic_cast<assist::core::DataNode<TDATA>*>(data_base);
+            if (data == NULL) return AssistPython::returnError(std::string("Cannot cast the data as ") +
+															 core::helper::NameDecoder::decodeFullName(typeid(TDATA)));
+
+
+			data->setValue(*val);
+
+            return AssistPython::returnNone();
+        });
+
+        return *this;
+    }
+
+    operator int() { return 0; }
+};
+
+int bind_dataTyped = RegisterDataCommand()
+.add<bool>()
+.add<int>()
+.add<long>()
+.add<float>()
+.add<double>()
+.add<unsigned>()
+.add<core::DataRTScheduler>()
+.add<std::string>();
+
+
+struct RegisterDataVecCommand {
+
+	template<typename T>
+	RegisterDataVecCommand & add() {
+        AssistPython::RegisterCommand()
+				.add<assist::core::DataNode<std::vector<T> > >("get_value", "Get an object from the graph",
+                [] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
+				  _import_array();
+
+                    assist::core::BaseDataNode * data_base = AssistPython::reinterpret_self<core::BaseDataNode>(self);
+
+					//Passing directly to a reinterpret_cast doesn't work properly, the resulting point is misplaced.
+					assist::core::DataNode<std::vector<T> > * flowData = dynamic_cast<assist::core::DataNode<std::vector<T> > *>(data_base);
+
+                    if (flowData == NULL) return AssistPython::returnError(std::string("Cannot cast the data as ") +
+																	 core::helper::NameDecoder::decodeFullName(typeid(std::vector<T>)));
+					std::vector<T> vec = flowData->beginEdit();
+
+					const int ND{ 1 };
+					npy_intp npysize = vec.size();
+
+                    PyObject * obj = PyArray_SimpleNew(ND,&npysize,AssistPythonType::getNpyType<T>());
+					void * pyData = PyArray_DATA((PyArrayObject*) obj);
+
+					memcpy(pyData,vec.data(),vec.size()*sizeof(T));
+
+					return obj;
+				});
+
+        AssistPython::RegisterCommand()
+				.add<assist::core::DataNode<std::vector<T> > >("set_value", "Get an object from the graph",
+				[] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
+					_import_array();
+
+                    auto pargs = AssistPython::parseArguments<PyArrayObject>(args);
+                    if (!pargs->isValid()) return AssistPython::returnError(pargs->error());
+
+					PyArrayObject * array = pargs->get<0>();
+
+					NPY_TYPES type = (NPY_TYPES) PyArray_TYPE(array);
+                    if (type != AssistPythonType::getNpyType<T>()) {
+						std::stringstream err;
+						err << "Type " << type << " is incompatible with std::vector<" << core::helper::NameDecoder::decodeFullName(typeid(T))<<">";
+                        return AssistPython::returnError(err.str());
+					}
+
+                    assist::core::BaseDataNode * data_base = AssistPython::reinterpret_self<core::BaseDataNode>(self);
+
+					//Passing directly to a reinterpret_cast doesn't work properly, the resulting point is misplaced.
+					assist::core::DataNode<std::vector<T> > * flowData = dynamic_cast<assist::core::DataNode<std::vector<T> >* >(data_base);
+                    if (flowData == NULL) return AssistPython::returnError(std::string("Cannot cast the data as ") +
+																	 core::helper::NameDecoder::decodeFullName(typeid(assist::core::DataNode<std::vector<T> >)));
+
+					std::vector<T>& vec = flowData->beginEdit();
+
+					unsigned totalSize = PyArray_SIZE(array);
+					vec.resize(totalSize);
+
+					void * data = PyArray_DATA(array);
+
+                    memcpy((char*) vec.data(),data,totalSize*sizeof(T));
+
+					flowData->endEdit();
+
+                    return AssistPython::returnNone();
+				});
+
+		return *this;
+	}
+
+	operator int() { return 0; }
+};
+int vectorDataBinding = RegisterDataVecCommand()
+//.add<bool>() //-> not possible because std::vector<bool> is specialized and the method data() is deleted (the space is optimized to use only one bit per bool, which is not transcriptable to the usual way)
+.add<unsigned>()
+.add<int>()
+.add<float>()
+.add<double>()
+.add<std::string>()
+;
+
+
+struct RegisterDataVecVecXxCommand {
+
+    template<class T>
+    RegisterDataVecVecXxCommand & add() {
+        AssistPython::RegisterCommand()
+        .add<assist::core::DataNode<std::vector<T> > >("get_value", "Get an object from the graph",
+        [] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
+			_import_array();
+
+            assist::core::BaseDataNode * data_base = AssistPython::reinterpret_self<core::BaseDataNode>(self);
+
+			//Passing directly to a reinterpret_cast doesn't work properly, the resulting point is misplaced.
+			assist::core::DataNode<std::vector<T> > * flowData = dynamic_cast<assist::core::DataNode<std::vector<T> > *>(data_base);
+
+            if (flowData == NULL) return AssistPython::returnError(std::string("Cannot cast the data as ") +
+																 core::helper::NameDecoder::decodeFullName(typeid(std::vector<T>)));
+			std::vector<T> vec = flowData->beginEdit();
+
+			const int ND{ 2 };
+			npy_intp npysize[2] = { (long) vec.size(), T::total_size };
+
+            PyObject * obj = PyArray_SimpleNew(ND,npysize,AssistPythonType::getNpyType<typename T::Real>());
+			void * pyData = PyArray_DATA((PyArrayObject*) obj);
+
+			memcpy(pyData,vec.data(),vec.size()*T::total_size*sizeof(typename T::Real));
+
+			return obj;
+        });
+
+        AssistPython::RegisterCommand()
+		.add<assist::core::DataNode<std::vector<T> > >("set_value", "Get an object from the graph",
+		 [] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
+			 _import_array();
+
+             auto pargs = AssistPython::parseArguments<PyArrayObject>(args);
+             if (!pargs->isValid()) return AssistPython::returnError(pargs->error());
+
+			 PyArrayObject * array = pargs->get<0>();
+
+			 NPY_TYPES type = (NPY_TYPES) PyArray_TYPE(array);
+             if (type != AssistPythonType::getNpyType<typename T::Real>()) {
+				 std::stringstream err;
+				 err << "Type " << type << " is incompatible with std::vector<" << core::helper::NameDecoder::decodeFullName(typeid(typename T::Real))<<">";
+                 return AssistPython::returnError(err.str());
+			 }
+
+             assist::core::BaseDataNode * data_base = AssistPython::reinterpret_self<core::BaseDataNode>(self);
+
+			 //Passing directly to a reinterpret_cast doesn't work properly, the resulting point is misplaced.
+			 assist::core::DataNode<std::vector<T> > * flowData = dynamic_cast<assist::core::DataNode<std::vector<T> >* >(data_base);
+             if (flowData == NULL) return AssistPython::returnError(std::string("Cannot cast the data as ") +
+																  core::helper::NameDecoder::decodeFullName(typeid(assist::core::DataNode<std::vector<T> >)));
+
+			 std::vector<T>& vec = flowData->beginEdit();
+
+			 unsigned totalSize = PyArray_SIZE(array);
+             if(totalSize%T::total_size) return AssistPython::returnError(std::string("The vector length is not a multiple of ") +
+			 											       std::to_string(T::total_size) + std::string(" and thus cannot be devided in ") +
+															   core::helper::NameDecoder::decodeFullName(typeid(T)));
+
+			 vec.resize(totalSize/T::total_size);
+
+			 void * data = PyArray_DATA(array);
+
+             memcpy((char*) vec.data(),data,totalSize*sizeof(typename T::Real));
+
+			 flowData->endEdit();
+
+             return AssistPython::returnNone();
+		 });
+
+        AssistPython::RegisterCommand()
+        .add<assist::core::DataNode<T> >("get_value", "Get an object from the graph",
+        [] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
+             _import_array();
+
+             assist::core::BaseDataNode * data_base = AssistPython::reinterpret_self<core::BaseDataNode>(self);
+
+             //Passing directly to a reinterpret_cast doesn't work properly, the resulting point is misplaced.
+             assist::core::DataNode<T> * flowData = dynamic_cast<assist::core::DataNode<T > *>(data_base);
+
+             if (flowData == NULL) return AssistPython::returnError(std::string("Cannot cast the data as ") +
+                                                                  core::helper::NameDecoder::decodeFullName(typeid(T)));
+             T & vec = flowData->beginEdit();
+
+             const int ND{ 1 };
+             npy_intp npysize[1] = {  T::total_size };
+
+             PyObject * obj = PyArray_SimpleNew(ND,npysize,AssistPythonType::getNpyType<typename T::Real>());
+             void * pyData = PyArray_DATA((PyArrayObject*) obj);
+
+             memcpy(pyData,vec.data(),T::total_size*sizeof(typename T::Real));
+
+             return obj;
+         });
+
+        AssistPython::RegisterCommand()
+                .add<assist::core::DataNode<T> >("set_value", "Get an object from the graph",
+        [] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject *
+        {
+            _import_array();
+
+            auto pargs = AssistPython::parseArguments<PyArrayObject>(args);
+            if (!pargs->isValid()) return AssistPython::returnError(pargs->error());
+
+            PyArrayObject * array = pargs->get<0>();
+
+            NPY_TYPES type = (NPY_TYPES) PyArray_TYPE(array);
+            if (type != AssistPythonType::getNpyType<typename T::Real>()) {
+             std::stringstream err;
+             err << "Type " << type << " is incompatible with " << core::helper::NameDecoder::decodeFullName(typeid(typename T::Real));
+             return AssistPython::returnError(err.str());
+            }
+
+            assist::core::BaseDataNode * data_base = AssistPython::reinterpret_self<core::BaseDataNode>(self);
+
+            //Passing directly to a reinterpret_cast doesn't work properly, the resulting point is misplaced.
+            assist::core::DataNode<T > * flowData = dynamic_cast<assist::core::DataNode<T>* >(data_base);
+            if (flowData == NULL) return AssistPython::returnError(std::string("Cannot cast the data as ") +
+                                                              core::helper::NameDecoder::decodeFullName(typeid(assist::core::DataNode<std::vector<T> >)));
+
+            T& vec = flowData->beginEdit();
+
+            unsigned totalSize = PyArray_SIZE(array);
+            if(totalSize!=T::total_size) return AssistPython::returnError(std::string("The vector length is different than ") +
+                                                                    std::to_string(T::total_size) + std::string(" and thus cannot be pushed in ") +
+                                                                    core::helper::NameDecoder::decodeFullName(typeid(T)));
+
+
+            void * data = PyArray_DATA(array);
+
+            memcpy(vec.data(),data,T::total_size*sizeof(typename T::Real));
+
+            flowData->endEdit();
+
+            return AssistPython::returnNone();
+        });
+
+        return *this;
+    }
+
+    operator int() { return 0; }
+};
+
+int bind_dataVecTyped = RegisterDataVecVecXxCommand()
+.add<Vec3d>()
+.add<Vec3f>()
+.add<Vec2i>()
+.add<Vec3i>()
+.add<Vec4i>()
+.add<Vec2u>()
+.add<Vec3u>()
+.add<Vec4u>()
+.add<Quatd>()
+.add<Rigid3d>()
+.add<Vec6d>();
+
+
+}

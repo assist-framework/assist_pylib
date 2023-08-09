@@ -7,9 +7,7 @@
 #include <assist/pylib/AssistPython.h>
 #include <assist/core/type/FileName.h>
 #include <assist/core/model/TaskPolicy.h>
-//#include <assist/core/DataFactory.h>
 #include <assist/core/factory/LinkFactory.h>
-//#include <assist/core/TaskFactory.h>
 
 namespace assist::python {
 
