@@ -5,9 +5,6 @@
 #include <functional>
 #include <map>
 #include <memory>
-#include <assist/core/Context.h>
-#include <assist/core/model/Base.h>
-#include <cxxabi.h>
 
 namespace assist::python {
 

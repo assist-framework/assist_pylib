@@ -7,11 +7,8 @@
 #include <numpy/arrayobject.h>
 #include <memory>
 #include <assist/core/helper/NameDecoder.h>
-#include <assist/core/model/Base.h>
 #include <typeinfo>
-#include <cxxabi.h>
-#include <dlfcn.h>
-
+#include <unordered_map>
 
 namespace assist::python {
 

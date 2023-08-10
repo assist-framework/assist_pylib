@@ -4,6 +4,7 @@
 
 #include <assist/core/helper/Scheduler.h>
 #include <assist/core/helper/PluginRepository.h>
+#include <dlfcn.h>
 
 namespace assist::python {
 

@@ -7,6 +7,7 @@
 #include <assist/pylib/module/AssistPythonModule.h>
 #include <assist/pylib/module/PyLibModule.h>
 #include <assist/core/helper/FileRepository.h>
+#include <cxxabi.h>
 
 #define QUOTE(x) Q(x)
 #define Q(x) #x

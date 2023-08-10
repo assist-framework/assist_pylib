@@ -20,9 +20,10 @@ public:
     :d_file(initLink(&d_file,"file","Python File"))
 	{
         installTask("Output update", std::bind(&PyExecuteFile::execute,this,std::placeholders::_1))
-        .addRequirements<core::TaskRequirement_Connected>({&d_file})
-        .addInputs<core::TaskInput_OnModification >({&d_file})
-        .addInputs<core::TaskInput_OnTaskValidation>();
+        .addRequirements(core::TaskRequirement_Connected::create({&d_file}))
+        .addInputs(core::TaskInput_OnModification::create({&d_file}))
+        .addInputs(core::TaskInput_OnTaskValidation::create())
+        ;
     }
 
     void execute(core::TaskEvent* ) {

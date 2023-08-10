@@ -19,9 +19,10 @@ public:
     , d_string(initLink(&d_string,"script","Script data"))
 	{
         installTask("Output update",std::bind(&PyExecuteString::execute,this,std::placeholders::_1))
-        .addRequirements<core::TaskRequirement_Connected>({&d_string})
-        .addInputs<core::TaskInput_OnModification>({&d_signal})
-        .addInputs<core::TaskInput_OnTaskValidation >();
+        .addRequirements(core::TaskRequirement_Connected::create({&d_string}))
+        .addInputs(core::TaskInput_OnModification::create({&d_signal}))
+        .addInputs(core::TaskInput_OnTaskValidation::create())
+        ;
     }
 
     void execute(core::TaskEvent*) {
