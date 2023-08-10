@@ -1,13 +1,20 @@
-#include <assist/core/Context.h>
-#include <assist/core/model/Base.h>
-#include <assist/core/model/DataNode.h>
+
 #include <assist/pylib/AssistPython.h>
-#include <assist/core/components/RTScheduler.h>
-#include <assist/core/ObjectFactory.h>
-#include <assist/core/type/vector.h>
-#include <vector>
-#include <assist/pybinding/TypeConversion.h>
-#include <assist/core/type/RigidTypes.h>
+//#include <assist/pybinding/TypeConversion.h>
+
+//////////////////////////////////////////////////////
+/////Evil hack to access private members            //
+/////Redefine all the private members as public !!! //
+//////////////////////////////////////////////////////
+#define private public
+#define protected public
+
+#include <assist/core/model/DataNode.h>
+
+#undef protected
+#undef private
+
+//#include <assist/core/components/RTScheduler.h>
 
 namespace assist::python::binding {
 
@@ -36,6 +43,19 @@ int bind_data = AssistPython::RegisterCommand()
     assist::core::BaseDataContainer * data = AssistPython::reinterpret_self<assist::core::BaseDataContainer>(self);
     std::string * val = pargs->template get<0>();
     data->setValueString(val->c_str());
+
+    return AssistPython::returnNone();
+})
+
+.add<assist::core::BaseDataContainer>("print_listeners", "Get an object from the graph",
+[] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
+//    auto pargs = AssistPython::parseArguments<>(args);
+//    if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
+
+    assist::core::BaseDataContainer * data = AssistPython::reinterpret_self<assist::core::BaseDataContainer>(self);
+    for (auto it=data->m_listeners.cbegin();it!=data->m_listeners.cend();it++) {
+        std::cout << (*it) << std::endl;
+    }
 
     return AssistPython::returnNone();
 })
@@ -96,7 +116,7 @@ int bind_dataTyped = RegisterDataCommand()
 .add<float>()
 .add<double>()
 .add<unsigned>()
-.add<core::DataRTScheduler>()
+//.add<core::DataRTScheduler>()
 .add<std::string>();
 
 

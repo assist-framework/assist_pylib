@@ -11,6 +11,7 @@ def createScene():
 	
 def play_with_link():
 	T=ROOT.get_task("task")
+	
 	D_IN=ROOT.get_data("input")
 	D_OUT=ROOT.get_data("output")
 	D_IN2=ROOT.get_data("input2")
@@ -30,7 +31,8 @@ def play_with_link():
 	T1_in2.connect(D_IN2)
 	T1_out2.connect(D_OUT2)
 	
-	ROOT.del_object(D_IN2)
+	#D_IN2.print_listeners()
+	ROOT.del_object(T)
 	
 #for i in range (1,10000):
 createScene()
@@ -53,6 +55,8 @@ def test(A,B):
 #T=ROOT.get_task("task")
 #P=T.get_param("input")
 #P.set_value_str("")
+
+
 
 
 

@@ -2,14 +2,12 @@
 <Node>
     <RequiredPlugin plugin="assist_pylib" />
     <RequiredPlugin plugin="assist_utils" />
-    <DataNode classname="bool" name="input" saveValue="1" value="0" id="1449813520" />
-    <DataNode classname="bool" name="output" saveValue="1" value="1" id="1449917536" />
-    <DataNode classname="bool" name="input2" saveValue="1" value="0" id="1449928608" />
-    <DataNode classname="bool" name="output2" saveValue="1" value="1" id="1449940512" />
-    <NotEngine name="task" printLog="0" trigger="64" id="1449977776">
-        <Connection in="input" data_id="1449813520" />
-        <Connection in="input2" data_id="1449928608" />
-        <Connection out="output" data_id="1449917536" />
-        <Connection out="output2" data_id="1449940512" />
+    <DataNode classname="bool" name="output" saveValue="1" value="1" id="1577594880" />
+    <DataNode classname="bool" name="input" saveValue="1" value="0" id="1577661584" />
+    <DataNode classname="bool" name="output2" saveValue="1" value="1" id="1577819856" />
+    <NotEngine name="task" printLog="0" trigger="192" id="1577845648">
+        <Connection in="input" data_id="1577661584" />
+        <Connection out="output" data_id="1577594880" />
+        <Connection out="output2" data_id="1577819856" />
     </NotEngine>
 </Node>

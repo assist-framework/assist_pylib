@@ -104,6 +104,15 @@ public:
     static bool getPy(PyObject * args,unsigned long long * val) { return PyArg_Parse(args, "K", val); }
 };
 
+template<>
+class AssistPythonTypeConversion<long int> {
+public:
+    static NPY_TYPES getNpyType(){ return NPY_LONG; }
+    static PyObject * makePy(const long int * v) { return Py_BuildValue("l",*v); }
+    static char getNpyChar() { return 'l'; }
+    static bool getPy(PyObject * args,long int * val) { return PyArg_Parse(args, "l", val); }
+};
+
 
 template<>
 class AssistPythonTypeConversion<PyArrayObject*> {
