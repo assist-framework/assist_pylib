@@ -9,8 +9,6 @@
 
 namespace assist::python {
 
-
-
 class PyFunctionWidget : public assist::visual::TWidgetData<DataPyFunction> {
 public:
 
@@ -78,7 +76,7 @@ public:
 
     void internal_draw(DATA * data,float /*width*/, float /*height*/) override {
         if (ImGui::BeginCombo("Add Input", " ")) {
-            const core::factory::LinkFactory::EntryMap & map = core::factory::LinkFactory::getEntries();
+            const core::LinkFactory::EntryMap & map = core::LinkFactory::getEntries();
             for (auto it=map.cbegin();it!=map.cend();it++) {
                 for (auto it_template=it->second.cbegin();it_template!=it->second.cend();it_template++) {
                     std::string name = it_template->second._classname;

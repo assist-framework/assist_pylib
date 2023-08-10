@@ -314,7 +314,7 @@ public:
         args.setAttribute("name",args_name.c_str());
         args.setAttribute("help",p_in_args.getValue().getTypes()[i].c_str());
 
-        core::BaseDataLinkIn * link = assist::core::factory::LinkFactory::create_link_in(&args,this);
+        core::BaseDataLinkIn * link = assist::core::LinkFactory::create_link_in(&args,this);
 
         m_inputs_trigger->addInput(link);
         m_required_trigger->addLink(link);
@@ -354,7 +354,7 @@ public:
         args.setAttribute("name",args_name.c_str());
         args.setAttribute("help",p_out_args.getValue().getTypes()[i].c_str());
 
-        return assist::core::factory::LinkFactory::create_link_out(&args,this);
+        return assist::core::LinkFactory::create_link_out(&args,this);
     }
 
     inline void update_output() {
