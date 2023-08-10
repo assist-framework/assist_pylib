@@ -1,19 +1,25 @@
 <?xml version="1.0" ?>
 <Node>
     <Context>
-        <CustomGuiContext window="" main_window_name="Assist blueprint" main_window_frequency="25" x="2240" y="176" w="1280" h="720">
+        <CustomGuiContext window="" main_window_name="Assist blueprint" main_window_frequency="25" x="1920" y="29" w="1920" h="1021">
             <ExternalWindow name="external_window_140737488346520" frequency="25" x="464" y="194" w="1280" h="720" />
             <PythonTerminal name="PythonTerminal93825006957632" window="Assist blueprint" script="pydebug.py" />
-            <NodeView name="NodeView93825007374720" window="external_window_140737488346520" alpha="0.95" task_color="0.156863 0.156863 0.156863 1" data_color="0.392157 0.0784314 0.0784314 1" viewLocation="-524.156 -272.414 531.844 431.586" resizePadding="4" nodeRounding="12" borderWidth="1.5" selectionWidth="200" />
+            <NodeView name="NodeView93825007374720" window="external_window_140737488346520" alpha="0.95" task_color="0.156863 0.156863 0.156863 1" data_color="0.392157 0.0784314 0.0784314 1" viewLocation="-699.836 -367.034 696.724 564.006" resizePadding="4" nodeRounding="12" borderWidth="1.5" selectionWidth="200" />
         </CustomGuiContext>
     </Context>
-    <DataNode id="292819136">
-        <DataNodeGui position="-318.881 17.8342" size="106 122.847" />
+    <DataNode id="1449813520">
+        <DataNodeGui position="0 0" size="71 40" />
     </DataNode>
-    <DataNode id="1279400920">
-        <DataNodeGui position="-41.1558 -158.414" size="190 41" />
+    <DataNode id="1449917536">
+        <DataNodeGui position="0 0" size="78 40" />
     </DataNode>
-    <PyExecuteFunction id="449204528">
+    <DataNode id="1449928608">
+        <DataNodeGui position="0 0" size="78 40" />
+    </DataNode>
+    <DataNode id="1449940512">
+        <DataNodeGui position="0 0" size="85 40" />
+    </DataNode>
+    <NotEngine id="1449977776">
         <NodeTaskGui position="0 0" />
-    </PyExecuteFunction>
+    </NotEngine>
 </Node>

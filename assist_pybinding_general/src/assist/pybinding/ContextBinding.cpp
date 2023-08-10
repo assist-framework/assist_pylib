@@ -120,17 +120,15 @@ int bind_rootNode = AssistPython::RegisterCommand()
     assist::core::Context * root = AssistPython::reinterpret_self<assist::core::Context>(self);
     if (root == NULL) return AssistPython::returnError("Error the root context is not initialized");
 
-    auto pargs = AssistPython::parseArguments<std::string>(args);
+    auto pargs = AssistPython::parseArguments<core::BaseNode>(args);
     if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
-    std::string * object_path = pargs->get<0>();
 
-    core::BaseNode::WPtr object = root->getLocalObject(*object_path);
-    auto o = object.lock();
-    if (! o) {
-        return AssistPython::returnError(std::string("cannof find object with path ") + *object_path);
+    core::BaseNode * object = pargs->get<0>();
+    if (! object) {
+        return AssistPython::returnError(std::string("The parameter is not an object of the graph"));
     }
 
-    root->delObject(o);
+    root->delObject(object);
 
     return AssistPython::returnNone();
 })

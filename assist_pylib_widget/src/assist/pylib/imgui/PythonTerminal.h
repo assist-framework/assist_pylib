@@ -89,17 +89,36 @@ public:
     }
 
     void showTerminal() {
+        auto log_input_callback = [](ImGuiInputTextCallbackData * data) -> int {
+            PythonTerminal* terminal = (PythonTerminal*)data->UserData;
+            if (terminal->m_ask_scroll) {
+                data->CursorPos = std::numeric_limits<int>::max();//std::string(terminal->m_buf.data()).size()-1;
+                terminal->m_ask_scroll = false;//it will be reset later
+            }
+            return 0;
+        };
 
-//        ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_ReadOnly;
-//        ImGui::InputTextMultiline("TerminalLog", (char*) m_terminal.str().c_str(),
-//                                  m_terminal.str().size(), ImVec2(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y), input_text_flags);
 
-        ImGui::Text("%s",m_terminal.str().c_str());
 
+        ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,255,0,255));
+        ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(0,0,0,255));
+        ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_ReadOnly | ImGuiInputTextFlags_CallbackAlways;
+
+        ImGui::InputTextMultiline("TerminalLog", (char*) m_terminal.str().c_str(),
+                                  m_terminal.str().size(), ImVec2(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y), input_text_flags, log_input_callback ,this);
         if (m_ask_scroll) {
-            ImGui::SetScrollHereY(1.0f);
-            m_ask_scroll = false;
+            ImGui::SetKeyboardFocusHere(-1); // Auto focus previous widget
+//            ImGui::SetScrollHereY(1.0f);
         }
+
+        ImGui::PopStyleColor();
+        ImGui::PopStyleColor();
+
+//        ImGui::Text("%s",m_terminal.str().c_str());
+//        if (m_ask_scroll) {
+//            ImGui::SetScrollHereY(1.0f);
+//            std::cout << "SCROLL" << std::endl;
+//        }
     }
 
     void showScriptFile() {
@@ -157,6 +176,12 @@ public:
         ImGui::Separator();
         if (ImGui::Button("Run Script")) {
             execute_script();
+            m_ask_scroll = true;
+        }
+
+        ImGui::SameLine();
+        if (ImGui::Button("Clear")) {
+            m_terminal.str(std::string());
         }
 
         ImGui::SameLine();
@@ -175,6 +200,7 @@ public:
         if (ImGui::Button("Save as")) {
             doSaveAs();
         }
+
 
 
     }
@@ -214,7 +240,7 @@ public:
 
 
     void showPrompt() {
-        ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CtrlEnterForNewLine | ImGuiInputTextFlags_NoHorizontalScroll | ImGuiInputTextFlags_AllowTabInput | ImGuiInputTextFlags_CallbackAlways;
+
         ImVec2 size(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y);
 //        ImVec2 size(0,0);
 
@@ -235,7 +261,7 @@ public:
                 strncpy(m_buf.data(),m_history[m_id].data(),m_history[m_id].size());
             }
             m_ask_focus = true;
-            ImGui::InputTextMultiline("PythonHistory", m_buf.data(), 0, size, input_text_flags);
+            ImGui::InputTextMultiline("PythonHistory", m_buf.data(), 0, size, ImGuiInputTextFlags_ReadOnly);
             return;
         }
 
@@ -251,13 +277,13 @@ public:
                 strncpy(m_buf.data(),m_history[m_id].data(),m_history[m_id].size());
             }
             m_ask_focus = true;
-            ImGui::InputTextMultiline("PythonHistory", m_buf.data(), 0, size, input_text_flags);
+            ImGui::InputTextMultiline("PythonHistory", m_buf.data(), 0, size, ImGuiInputTextFlags_ReadOnly);
             return;
         }
 
         if (ImGui::GetIO().KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_Space)) {
             doCompletion();
-            ImGui::InputTextMultiline("PythonHistory", m_buf.data(), 0, size, input_text_flags);
+            ImGui::InputTextMultiline("PythonHistory", m_buf.data(), 0, size, ImGuiInputTextFlags_ReadOnly);
             m_ask_focus = true;
             return;
         }
@@ -270,7 +296,7 @@ public:
         auto input_callback = [](ImGuiInputTextCallbackData * data) -> int {
             PythonTerminal* terminal = (PythonTerminal*)data->UserData;
             if (terminal->m_ask_focus) {
-                data->CursorPos = std::string(terminal->m_buf.data()).size();
+                data->CursorPos = std::numeric_limits<int>::max();// std::string(terminal->m_buf.data()).size()-1;
                 terminal->m_ask_focus=false;
             }
 
@@ -279,13 +305,14 @@ public:
             return 0;
         };
 
+        ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CtrlEnterForNewLine | ImGuiInputTextFlags_NoHorizontalScroll | ImGuiInputTextFlags_AllowTabInput | ImGuiInputTextFlags_CallbackAlways;
         if (ImGui::InputTextMultiline("PythonEdit", m_buf.data(), m_buf.size(), size, input_text_flags, input_callback ,this)) {
             execute_command();
             m_ask_focus = true;
             m_ask_scroll = true;;
         }
 
-        if (m_ask_focus) {
+        if (!m_ask_scroll && m_ask_focus) {
             ImGui::SetKeyboardFocusHere(-1); // Auto focus previous widget
         }
     }
@@ -333,6 +360,7 @@ public:
 
         m_history.push_back(m_buf.data());
         m_id=m_history.size();
+        m_ask_scroll = true;
 
         fflush(stdout);
         fflush(stderr);
@@ -394,6 +422,7 @@ public:
 
         m_history.push_back(m_buf.data());
         m_id=m_history.size();
+        m_ask_scroll = true;
 
         fflush(stdout);
         fflush(stderr);

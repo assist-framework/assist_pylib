@@ -1,9 +1,15 @@
 <?xml version="1.0" ?>
 <Node>
     <RequiredPlugin plugin="assist_pylib" />
-    <DataNode classname="bool" name="Data_bool1" saveValue="1" value="1" id="292819136" />
-    <DataNode classname="TextFile" name="Data_TextFile540942399" saveValue="1" filename="" value="" id="1279400920" />
-    <PyExecuteFunction name="task" printLog="0" function="__main__|test" input="bool" ouput="" id="449204528">
-        <Connection in="in_0" data_id="292819136" />
-    </PyExecuteFunction>
+    <RequiredPlugin plugin="assist_utils" />
+    <DataNode classname="bool" name="input" saveValue="1" value="0" id="1449813520" />
+    <DataNode classname="bool" name="output" saveValue="1" value="1" id="1449917536" />
+    <DataNode classname="bool" name="input2" saveValue="1" value="0" id="1449928608" />
+    <DataNode classname="bool" name="output2" saveValue="1" value="1" id="1449940512" />
+    <NotEngine name="task" printLog="0" trigger="64" id="1449977776">
+        <Connection in="input" data_id="1449813520" />
+        <Connection in="input2" data_id="1449928608" />
+        <Connection out="output" data_id="1449917536" />
+        <Connection out="output2" data_id="1449940512" />
+    </NotEngine>
 </Node>
