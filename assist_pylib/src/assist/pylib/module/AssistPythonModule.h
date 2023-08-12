@@ -9,6 +9,7 @@
 #include <assist/core/helper/NameDecoder.h>
 #include <typeinfo>
 #include <unordered_map>
+#include <assist/core/helper/Cast.h>
 
 namespace assist::python {
 
@@ -68,18 +69,18 @@ protected:
 };
 
 
-class CanCast {
-public:
-    typedef std::unique_ptr<CanCast> UPtr;
+//class CanCast {
+//public:
+//    typedef std::unique_ptr<CanCast> UPtr;
 
-    virtual bool canCast(const std::type_info &) = 0;
+//    virtual bool canCast(const std::type_info &) = 0;
 
-    virtual bool isEq(const std::type_info & p) = 0;
+//    virtual bool isEq(const std::type_info & p) = 0;
 
-    virtual void doCast(const std::type_info & info,void ** buffer) = 0;
+//    virtual void doCast(const std::type_info & info,void ** buffer) = 0;
 
-    static UPtr create_cast(const std::type_info & p);
-};
+//    static UPtr create_cast(const std::type_info & p);
+//};
 
 class ModuleCommand {
 public:
@@ -100,7 +101,7 @@ private:
 class AssistPythonModule {
 public:
 
-    typedef std::unordered_map<CanCast::UPtr, PyWrapper::MapCommand> FactoryType; // bind cast function with list of commands
+    typedef std::unordered_map<core::helper::CanCast::UPtr, PyWrapper::MapCommand> FactoryType; // bind cast function with list of commands
 
     static void initModule();
 
@@ -188,15 +189,14 @@ public:
     }
 
     bool canCast(const std::type_info & info) override {
-        return CanCast::create_cast(info)->canCast(typeid(T));
+        return core::helper::CanCast::create(info)->canCast(typeid(T));
     }
 
     virtual T * getTData() = 0;
 
     virtual void doCast(const std::type_info & info,void ** buffer) {
-        CanCast::UPtr cast = CanCast::create_cast(info);
-        *buffer = getTData();
-        cast->doCast(typeid(T),buffer);
+        core::helper::CanCast::UPtr cast = core::helper::CanCast::create(info);
+        cast->doCast(typeid(T),buffer,getTData());
     }
 };
 

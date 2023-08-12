@@ -2,10 +2,12 @@
 <Node>
     <Context>
         <CustomGuiContext window="" main_window_name="Assist blueprint" main_window_frequency="25" x="0" y="29" w="1920" h="1021">
-            <ExternalWindow name="external_window_140723167760296" frequency="25" x="1920" y="29" w="1920" h="1021" />
             <PythonTerminal name="PythonTerminal93825006957632" window="" script="pydebug.py" />
-            <NodeView name="NodeView93825007374720" window="Assist blueprint" alpha="0.95" task_color="0.156863 0.156863 0.156863 1" data_color="0.392157 0.0784314 0.0784314 1" viewLocation="-856.35 -465.343 839.65 527.657" resizePadding="4" nodeRounding="12" borderWidth="1.5" selectionWidth="200" />
-            <PythonTerminal name="PythonTerminal94184322052688" window="external_window_140723167760296" script="../../../../../../../test.py" />
+            <NodeView name="NodeView93825007374720" window="" alpha="0.95" task_color="0.156863 0.156863 0.156863 1" data_color="0.392157 0.0784314 0.0784314 1" viewLocation="-1001.18 -550.143 984.485 612.457" resizePadding="4" nodeRounding="12" borderWidth="1.5" selectionWidth="200" />
+            <PythonTerminal name="PythonTerminal94184322052688" window="" script="../../../../../../../test.py" />
+            <GLRenderingFrame name="GLRenderingFrame94485265103072" window="Assist blueprint" backgroundColor="0.2 0.2 0.2" menu="GLModelInsight" camera="AbsoluteCamera" interaction="CameraInteraction" renderingSize="Full-size" selectionWidth="200">
+                <Camera show="1" fovy="40" position="0 0 0" orientation="0 0 0 1" />
+            </GLRenderingFrame>
         </CustomGuiContext>
     </Context>
     <DataNode id="1577594880">
@@ -24,12 +26,14 @@
         <NodeTaskGui position="7 578" />
     </NotEngine>
     <DiagonalMass id="-725045552">
+        <SofaObjectDrawer show="211" />
         <NodeTaskGui position="326 -482" />
     </DiagonalMass>
     <SofaContext id="1572270608">
         <NodeTaskGui position="-125.234 -413.473" />
     </SofaContext>
     <DiagonalMass id="255312288">
+        <SofaObjectDrawer show="211" />
         <NodeTaskGui position="-500 -254" />
     </DiagonalMass>
     <PyExecuteFunction id="-15772656">
