@@ -1,22 +1,38 @@
 <?xml version="1.0" ?>
 <Node>
     <Context>
-        <CustomGuiContext window="" main_window_name="Assist blueprint" main_window_frequency="25" x="1920" y="29" w="1920" h="1021">
-            <ExternalWindow name="external_window_140737488346520" frequency="25" x="464" y="194" w="1280" h="720" />
-            <PythonTerminal name="PythonTerminal93825006957632" window="Assist blueprint" script="pydebug.py" />
-            <NodeView name="NodeView93825007374720" window="external_window_140737488346520" alpha="0.95" task_color="0.156863 0.156863 0.156863 1" data_color="0.392157 0.0784314 0.0784314 1" viewLocation="-925.031 -517.164 921.919 714.136" resizePadding="4" nodeRounding="12" borderWidth="1.5" selectionWidth="200" />
+        <CustomGuiContext window="" main_window_name="Assist blueprint" main_window_frequency="25" x="0" y="29" w="1920" h="1021">
+            <ExternalWindow name="external_window_140723167760296" frequency="25" x="1920" y="29" w="1920" h="1021" />
+            <PythonTerminal name="PythonTerminal93825006957632" window="" script="pydebug.py" />
+            <NodeView name="NodeView93825007374720" window="Assist blueprint" alpha="0.95" task_color="0.156863 0.156863 0.156863 1" data_color="0.392157 0.0784314 0.0784314 1" viewLocation="-856.35 -465.343 839.65 527.657" resizePadding="4" nodeRounding="12" borderWidth="1.5" selectionWidth="200" />
+            <PythonTerminal name="PythonTerminal94184322052688" window="external_window_140723167760296" script="../../../../../../../test.py" />
         </CustomGuiContext>
     </Context>
     <DataNode id="1577594880">
-        <DataNodeGui position="0 0" size="78 40" />
+        <DataNodeGui position="7 578" size="78 40" />
     </DataNode>
     <DataNode id="1577661584">
-        <DataNodeGui position="0 0" size="71 40" />
+        <DataNodeGui position="7 578" size="71 40" />
     </DataNode>
     <DataNode id="1577819856">
-        <DataNodeGui position="0 0" size="85 40" />
+        <DataNodeGui position="7 578" size="85 40" />
+    </DataNode>
+    <DataNode id="-725269528">
+        <DataNodeGui position="-564 -516" size="325.84 174.988" />
     </DataNode>
     <NotEngine id="1577845648">
-        <NodeTaskGui position="0 0" />
+        <NodeTaskGui position="7 578" />
     </NotEngine>
+    <DiagonalMass id="-725045552">
+        <NodeTaskGui position="326 -482" />
+    </DiagonalMass>
+    <SofaContext id="1572270608">
+        <NodeTaskGui position="-125.234 -413.473" />
+    </SofaContext>
+    <DiagonalMass id="255312288">
+        <NodeTaskGui position="-500 -254" />
+    </DiagonalMass>
+    <PyExecuteFunction id="-15772656">
+        <NodeTaskGui position="269.529 264.466" />
+    </PyExecuteFunction>
 </Node>
