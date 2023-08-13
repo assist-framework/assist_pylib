@@ -161,7 +161,7 @@ public:
             for (unsigned i=0;i<nargs;i++) {
                 core::BaseDataLinkIn * arg_i = m_in_args[i];
                 if (arg_i) {
-                    PyObject * arg = AssistPythonTypeFactory::get(arg_i->getTypeInfo())->makePy(arg_i->getLinked()->getValueVoid());
+                    PyObject * arg = AssistPythonTypeFactory::get(arg_i->getTypeInfo())->makePy(arg_i->getLinked()->beginEditVoid());
                     PyTuple_SetItem(tuple_args,i,arg);
                 } else {
                     std::cerr << "Argument " << i << " cannot be found " << std::endl;
@@ -199,7 +199,7 @@ public:
                     return;
                 }
 
-                if (AssistPythonTypeFactory::get(arg_res->getTypeInfo())->getPy(res,arg_res->getLinked()->getValueVoid()))
+                if (AssistPythonTypeFactory::get(arg_res->getTypeInfo())->getPy(res,arg_res->getLinked()->beginEditVoid()))
                 {
                     core::TaskEvent::SPtr tempEvent = core::TaskEvent_Modification::create(arg_res->getLinked());
                     arg_res->getLinked()->notify_event(tempEvent);
@@ -261,7 +261,7 @@ public:
                             }
 
                             if (AssistPythonTypeFactory::get(m_out_args[i]->getTypeInfo())->getPy(res_args[i],
-                                                                                                m_out_args[i]->getLinked()->getValueVoid()))
+                                                                                                m_out_args[i]->getLinked()->beginEditVoid()))
                             {
                                 //                                std::cout << "NOTIFY " << i << ": " << m_out_args[i]->getLinked()->getValueString() << std::endl;
                                 m_out_args[i]->getLinked()->endEdit();
