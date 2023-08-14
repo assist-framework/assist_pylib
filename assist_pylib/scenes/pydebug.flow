@@ -4,19 +4,26 @@
     <RequiredPlugin plugin="assist_pylib" />
     <RequiredPlugin plugin="assist_sofa" />
     <RequiredPlugin plugin="assist_utils" />
-    <DataNode classname="bool" name="bool1" saveValue="1" value="1" id="1577594880" />
-    <DataNode classname="bool" name="bool2" saveValue="1" value="0" id="1577661584" />
-    <DataNode classname="bool" name="bool3" saveValue="1" value="1" id="1577819856" />
     <DataNode classname="SofaRoot" name="SofaRoot4" saveValue="1" value="" id="-725269528" />
-    <NotEngine name="NotEngine5" printLog="0" trigger="1" id="1577845648">
-        <Connection in="input" data_id="1577661584" />
-        <Connection out="output" data_id="1577594880" />
-        <Connection out="output2" data_id="1577819856" />
-    </NotEngine>
-    <DiagonalMass template="sofa::defaulttype::StdRigidTypes&lt;2u, double&gt;, sofa::defaulttype::StdRigidTypes&lt;2u, double&gt; " name="DiagonalMass6" printLog="0" tags="" bbox="1.79769e+308 1.79769e+308 1.79769e+308 -1.79769e+308 -1.79769e+308 -1.79769e+308" componentState="Undefined" listening="0" isCompliance="0" rayleighStiffness="0" separateGravity="0" rayleighMass="0" vertexMass="" massDensity="1" totalMass="1" computeMassOnRest="1" showGravityCenter="0" showAxisSizeFactor="1" filename="" id="-725045552" />
+    <DiagonalMass template="sofa::defaulttype::StdRigidTypes&lt;2u, double&gt;, sofa::defaulttype::StdRigidTypes&lt;2u, double&gt; " name="DiagonalMass6" printLog="0" ParamExporter="" id="-725045552">
+        <Connection inout="SofaObject" task_id="1572270608" link_out="context" />
+    </DiagonalMass>
     <SofaContext name="SofaContext7" printLog="0" id="1572270608">
         <Connection in="root" data_id="-725269528" />
     </SofaContext>
-    <DiagonalMass template="sofa::defaulttype::StdRigidTypes&lt;2u, double&gt;, sofa::defaulttype::StdRigidTypes&lt;2u, double&gt; " name="DiagonalMass8" printLog="0" tags="" bbox="1.79769e+308 1.79769e+308 1.79769e+308 -1.79769e+308 -1.79769e+308 -1.79769e+308" componentState="Undefined" listening="0" isCompliance="0" rayleighStiffness="0" separateGravity="0" rayleighMass="0" vertexMass="" massDensity="1" totalMass="1" computeMassOnRest="1" showGravityCenter="0" showAxisSizeFactor="1" filename="" id="255312288" />
-    <PyExecuteFunction name="PyExecuteFunction9" printLog="0" function="__main__|" input="" ouput="" id="-15772656" />
+    <EulerImplicitSolver name="EulerImplicitSolver14" printLog="0" ParamExporter="" id="1451110096">
+        <Connection inout="SofaObject" task_id="1572270608" link_out="context" />
+    </EulerImplicitSolver>
+    <CGLinearSolver template="sofa::linearalgebra::CompressedRowSparseMatrixMechanical&lt;sofa::type::Mat&lt;2u, 2u, double&gt;, sofa::linearalgebra::CRSMechanicalPolicy&gt;, sofa::linearalgebra::FullVector&lt;double&gt; " name="CGLinearSolver13" printLog="0" ParamExporter="" id="558737472">
+        <Connection inout="SofaObject" task_id="1572270608" link_out="context" />
+    </CGLinearSolver>
+    <SofaContext name="RegularGrid" printLog="0" id="558850144">
+        <Connection in="root" data_id="-725269528" />
+    </SofaContext>
+    <TetrahedronSetTopologyContainer name="TetrahedronSetTopologyContainer17" printLog="0" ParamExporter="" id="558915104">
+        <Connection inout="SofaObject" task_id="558850144" link_out="context" />
+    </TetrahedronSetTopologyContainer>
+    <RegularGridTopology name="HexaTop" printLog="0" ParamExporter="" max="1 1 1" min="0 0 0" n="2 8 8" id="-205613104">
+        <Connection inout="SofaObject" task_id="558850144" link_out="context" />
+    </RegularGridTopology>
 </Node>

@@ -1,42 +1,42 @@
 <?xml version="1.0" ?>
 <Node>
     <Context>
-        <CustomGuiContext window="" main_window_name="Assist blueprint" main_window_frequency="25" x="0" y="29" w="1920" h="1021">
+        <CustomGuiContext window="" main_window_name="Assist blueprint" main_window_frequency="25" x="1920" y="29" w="1920" h="1021">
             <PythonTerminal name="PythonTerminal93825006957632" window="" script="pydebug.py" />
-            <NodeView name="NodeView93825007374720" window="Assist blueprint" alpha="0.95" task_color="0.156863 0.156863 0.156863 1" data_color="0.392157 0.0784314 0.0784314 1" viewLocation="-1374 -768.423 1357.3 830.737" resizePadding="4" nodeRounding="12" borderWidth="1.5" selectionWidth="200" />
+            <NodeView name="NodeView93825007374720" window="Assist blueprint" alpha="0.95" task_color="0.156863 0.156863 0.156863 1" data_color="0.392157 0.0784314 0.0784314 1" viewLocation="-728.286 -1660.24 1086.3 -597.81" resizePadding="4" nodeRounding="12" borderWidth="1.5" selectionWidth="200" />
             <PythonTerminal name="PythonTerminal94184322052688" window="" script="../../../../../../../test.py" />
             <GLRenderingFrame name="GLRenderingFrame94485265103072" window="" backgroundColor="0.2 0.2 0.2" menu="GLModelInsight" camera="AbsoluteCamera" interaction="CameraInteraction" renderingSize="Full-size" selectionWidth="200">
                 <Camera show="1" fovy="40" position="0 0 0" orientation="0 0 0 1" />
             </GLRenderingFrame>
         </CustomGuiContext>
     </Context>
-    <DataNode id="1577594880">
-        <DataNodeGui position="7 578" size="78 40" />
-    </DataNode>
-    <DataNode id="1577661584">
-        <DataNodeGui position="7 578" size="71 40" />
-    </DataNode>
-    <DataNode id="1577819856">
-        <DataNodeGui position="7 578" size="85 40" />
-    </DataNode>
     <DataNode id="-725269528">
-        <DataNodeGui position="-564 -516" size="325.84 174.988" />
+        <DataNodeGui position="-660 -740" size="325.84 174.988" />
     </DataNode>
-    <NotEngine id="1577845648">
-        <NodeTaskGui position="7 578" />
-    </NotEngine>
     <DiagonalMass id="-725045552">
         <SofaObjectDrawer show="1" />
-        <NodeTaskGui position="326 -482" />
+        <NodeTaskGui position="124 -382" />
     </DiagonalMass>
     <SofaContext id="1572270608">
-        <NodeTaskGui position="-125.234 -413.473" />
+        <NodeTaskGui position="-212 -574" />
     </SofaContext>
-    <DiagonalMass id="255312288">
+    <EulerImplicitSolver id="1451110096">
         <SofaObjectDrawer show="1" />
-        <NodeTaskGui position="-500 -254" />
-    </DiagonalMass>
-    <PyExecuteFunction id="-15772656">
-        <NodeTaskGui position="269.529 264.466" />
-    </PyExecuteFunction>
+        <NodeTaskGui position="124 -686" />
+    </EulerImplicitSolver>
+    <CGLinearSolver id="558737472">
+        <SofaObjectDrawer show="1" />
+        <NodeTaskGui position="108 -526" />
+    </CGLinearSolver>
+    <SofaContext id="558850144">
+        <NodeTaskGui position="-187 -1070" />
+    </SofaContext>
+    <TetrahedronSetTopologyContainer id="558915104">
+        <SofaObjectDrawer show="1" />
+        <NodeTaskGui position="84 -974" />
+    </TetrahedronSetTopologyContainer>
+    <RegularGridTopology id="-205613104">
+        <SofaObjectDrawer show="1" />
+        <NodeTaskGui position="138 -1246" />
+    </RegularGridTopology>
 </Node>
