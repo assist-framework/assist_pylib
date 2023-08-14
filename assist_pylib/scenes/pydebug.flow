@@ -5,25 +5,28 @@
     <RequiredPlugin plugin="assist_sofa" />
     <RequiredPlugin plugin="assist_utils" />
     <DataNode classname="SofaRoot" name="SofaRoot4" saveValue="1" value="" id="-725269528" />
-    <DiagonalMass template="sofa::defaulttype::StdRigidTypes&lt;2u, double&gt;, sofa::defaulttype::StdRigidTypes&lt;2u, double&gt; " name="DiagonalMass6" printLog="0" ParamExporter="" id="-725045552">
-        <Connection inout="SofaObject" task_id="1572270608" link_out="context" />
-    </DiagonalMass>
     <SofaContext name="SofaContext7" printLog="0" id="1572270608">
         <Connection in="root" data_id="-725269528" />
     </SofaContext>
     <EulerImplicitSolver name="EulerImplicitSolver14" printLog="0" ParamExporter="" id="1451110096">
-        <Connection inout="SofaObject" task_id="1572270608" link_out="context" />
+        <Connection in="Context" task_id="1572270608" link_out="context" />
     </EulerImplicitSolver>
-    <CGLinearSolver template="sofa::linearalgebra::CompressedRowSparseMatrixMechanical&lt;sofa::type::Mat&lt;2u, 2u, double&gt;, sofa::linearalgebra::CRSMechanicalPolicy&gt;, sofa::linearalgebra::FullVector&lt;double&gt; " name="CGLinearSolver13" printLog="0" ParamExporter="" id="558737472">
-        <Connection inout="SofaObject" task_id="1572270608" link_out="context" />
-    </CGLinearSolver>
     <SofaContext name="RegularGrid" printLog="0" id="558850144">
         <Connection in="root" data_id="-725269528" />
     </SofaContext>
-    <TetrahedronSetTopologyContainer name="TetrahedronSetTopologyContainer17" printLog="0" ParamExporter="" id="558915104">
-        <Connection inout="SofaObject" task_id="558850144" link_out="context" />
+    <TetrahedronSetTopologyContainer name="TetraContainer" printLog="0" ParamExporter="" id="558915104">
+        <Connection in="position" task_id="-205613104" link_out="position" />
+        <Connection in="Context" task_id="558850144" link_out="context" />
     </TetrahedronSetTopologyContainer>
-    <RegularGridTopology name="HexaTop" printLog="0" ParamExporter="" max="1 1 1" min="0 0 0" n="2 8 8" id="-205613104">
-        <Connection inout="SofaObject" task_id="558850144" link_out="context" />
+    <RegularGridTopology name="HexaTop" printLog="0" ParamExporter="" n="5 8 8" id="-205613104">
+        <Connection in="Context" task_id="558850144" link_out="context" />
     </RegularGridTopology>
+    <TetrahedronSetTopologyModifier name="Modifier" printLog="0" ParamExporter="" id="107835344">
+        <Connection in="Context" task_id="558850144" link_out="context" />
+    </TetrahedronSetTopologyModifier>
+    <MechanicalObject template="Vec3d" name="MechanicalObject8" printLog="0" ParamExporter="" id="1453939776">
+        <Connection in="position" task_id="-205613104" link_out="position" />
+        <Connection in="rest_position" task_id="-205613104" link_out="position" />
+        <Connection in="Context" task_id="1572270608" link_out="context" />
+    </MechanicalObject>
 </Node>
