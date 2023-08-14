@@ -1,9 +1,10 @@
 <?xml version="1.0" ?>
 <Node>
     <Context>
-        <CustomGuiContext window="" main_window_name="Assist blueprint" main_window_frequency="25" x="1920" y="29" w="1920" h="1021">
+        <CustomGuiContext window="Assist blueprint" main_window_name="Assist blueprint" main_window_frequency="25" x="1920" y="29" w="1920" h="1021">
+            <ExternalWindow name="external_window_140723748444136" frequency="25" x="2240" y="179" w="1280" h="720" />
             <PythonTerminal name="PythonTerminal93825006957632" window="" script="pydebug.py" />
-            <NodeView name="NodeView93825007374720" window="" alpha="0.95" task_color="0.156863 0.156863 0.156863 1" data_color="0.392157 0.0784314 0.0784314 1" viewLocation="-406.792 -1404.05 1517.2 -80.9676" resizePadding="4" nodeRounding="12" borderWidth="1.5" selectionWidth="452" />
+            <NodeView name="NodeView93825007374720" window="external_window_140723748444136" alpha="0.95" task_color="0.156863 0.156863 0.156863 1" data_color="0.392157 0.0784314 0.0784314 1" viewLocation="-844.858 -1096.11 227.142 -157.439" resizePadding="4" nodeRounding="12" borderWidth="1.5" selectionWidth="452" />
             <PythonTerminal name="PythonTerminal94184322052688" window="" script="../../../../../../../test.py" />
             <GLRenderingFrame name="GLRenderingFrame94485265103072" window="Assist blueprint" backgroundColor="0.2 0.2 0.2" menu="GLMenu" camera="AbsoluteCamera" interaction="CameraInteraction" renderingSize="Full-size" selectionWidth="200">
                 <Camera show="1" fovy="40" position="0 0 1.79769e+308" orientation="0 0 0 1" />
@@ -39,4 +40,7 @@
         <SofaObjectDrawer show="1" />
         <NodeTaskGui position="475 -586" />
     </MechanicalObject>
+    <SofaSimulationDrawer id="-1105909416">
+        <NodeTaskGui position="-244 -430" />
+    </SofaSimulationDrawer>
 </Node>

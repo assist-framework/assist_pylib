@@ -29,4 +29,5 @@
         <Connection in="rest_position" task_id="-205613104" link_out="position" />
         <Connection in="Context" task_id="1572270608" link_out="context" />
     </MechanicalObject>
+    <SofaSimulationDrawer name="SofaSimulationDrawer9" printLog="0" id="-1105909416" />
 </Node>
