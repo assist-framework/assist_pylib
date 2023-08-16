@@ -4,38 +4,38 @@
     <RequiredPlugin plugin="assist_pylib" />
     <RequiredPlugin plugin="assist_sofa" />
     <RequiredPlugin plugin="assist_utils" />
-    <DataNode classname="SofaRoot" name="SofaRoot4" saveValue="1" value="" id="-725269528" />
-    <SofaContext name="SofaContext7" printLog="0" id="1572270608">
-        <Connection in="root" data_id="-725269528" />
+    <DataNode classname="SofaRoot" id="18446744072984282088" name="SofaRoot4" saveValue="1" value="" />
+    <SofaContext id="1572270608" name="SofaContext7" printLog="0">
+        <Connection data_id="18446744072984282088" in="root" />
     </SofaContext>
-    <EulerImplicitSolver name="EulerImplicitSolver14" printLog="0" ParamExporter="" id="1451110096">
-        <Connection in="Context" task_id="1572270608" link_out="context" />
+    <EulerImplicitSolver ParamExporter="" id="1451110096" name="EulerImplicitSolver14" printLog="0">
+        <Connection in="Context" link_out="context" task_id="1572270608" />
     </EulerImplicitSolver>
-    <SofaContext name="RegularGrid" printLog="0" id="558850144">
-        <Connection in="root" data_id="-725269528" />
+    <SofaContext id="558850144" name="RegularGrid" printLog="0">
+        <Connection data_id="18446744072984282088" in="root" />
     </SofaContext>
-    <TetrahedronSetTopologyContainer name="TetraContainer" printLog="0" ParamExporter="" id="558915104">
-        <Connection in="position" task_id="-205613104" link_out="position" />
-        <Connection in="Context" task_id="558850144" link_out="context" />
+    <TetrahedronSetTopologyContainer ParamExporter="" id="558915104" name="TetraContainer" printLog="0">
+        <Connection in="position" link_out="position" task_id="18446744073503938512" />
+        <Connection in="Context" link_out="context" task_id="558850144" />
     </TetrahedronSetTopologyContainer>
-    <RegularGridTopology name="HexaTop" printLog="0" ParamExporter="" n="5 8 8" id="-205613104">
-        <Connection in="Context" task_id="558850144" link_out="context" />
+    <RegularGridTopology ParamExporter="" id="18446744073503938512" n="5 8 8" name="HexaTop" printLog="0">
+        <Connection in="Context" link_out="context" task_id="558850144" />
     </RegularGridTopology>
-    <TetrahedronSetTopologyModifier name="Modifier" printLog="0" ParamExporter="" id="107835344">
-        <Connection in="Context" task_id="558850144" link_out="context" />
+    <TetrahedronSetTopologyModifier ParamExporter="" id="107835344" name="Modifier" printLog="0">
+        <Connection in="Context" link_out="context" task_id="558850144" />
     </TetrahedronSetTopologyModifier>
-    <MechanicalObject template="Vec3d" name="MechanicalObject8" printLog="0" ParamExporter="" id="1453939776">
-        <Connection in="position" task_id="-205613104" link_out="position" />
-        <Connection in="rest_position" task_id="-205613104" link_out="position" />
-        <Connection in="Context" task_id="1572270608" link_out="context" />
+    <MechanicalObject ParamExporter="" id="1453939776" name="MechanicalObject8" printLog="0" template="Vec3d">
+        <Connection in="Context" link_out="context" task_id="1572270608" />
+        <Connection in="position" link_out="position" task_id="18446744073503938512" />
+        <Connection in="rest_position" link_out="position" task_id="18446744073503938512" />
     </MechanicalObject>
-    <SofaSimulationDrawer name="SofaSimulationDrawer9" printLog="0" id="-1105909416">
-        <Connection in="input" data_id="-725269528" />
+    <SofaSimulationDrawer id="18446744072603642200" name="SofaSimulationDrawer9" printLog="0">
+        <Connection data_id="18446744072984282088" in="input" />
     </SofaSimulationDrawer>
-    <CGLinearSolver template="GraphScattered" name="CGLinearSolver11" printLog="0" ParamExporter="" id="656797568">
-        <Connection in="Context" task_id="1572270608" link_out="context" />
+    <CGLinearSolver ParamExporter="" id="656797568" name="CGLinearSolver11" printLog="0" template="GraphScattered">
+        <Connection in="Context" link_out="context" task_id="1572270608" />
     </CGLinearSolver>
-    <DiagonalMass template="Vec3d,Vec3d" name="DiagonalMass10" printLog="0" ParamExporter="" id="658280480">
-        <Connection in="Context" task_id="1572270608" link_out="context" />
+    <DiagonalMass ParamExporter="" id="658280480" name="DiagonalMass10" printLog="0" template="Vec3d,Vec3d">
+        <Connection in="Context" link_out="context" task_id="1572270608" />
     </DiagonalMass>
 </Node>

@@ -1,18 +1,17 @@
 <?xml version="1.0" ?>
 <Node>
     <Context>
-        <CustomGuiContext window="Assist blueprint" main_window_name="Assist blueprint" main_window_frequency="25" x="1920" y="29" w="1920" h="1021">
-            <ExternalWindow name="external_window_140723748444136" frequency="25" x="0" y="29" w="1920" h="1021" />
-            <PythonTerminal name="PythonTerminal93825006957632" window="" script="pydebug.py" />
-            <NodeView name="NodeView93825007374720" window="external_window_140723748444136" alpha="0.95" task_color="0.156863 0.156863 0.156863 1" data_color="0.392157 0.0784314 0.0784314 1" viewLocation="-549.455 -1178.53 1102.02 -29.134" resizePadding="4" nodeRounding="12" borderWidth="1.5" selectionWidth="452" />
-            <PythonTerminal name="PythonTerminal94184322052688" window="" script="../../../../../../../test.py" />
-            <GLRenderingFrame name="GLRenderingFrame94485265103072" window="Assist blueprint" backgroundColor="0.2 0.2 0.2" menu="GLMenu" camera="AbsoluteCamera" interaction="CameraInteraction" renderingSize="Full-size" selectionWidth="200">
-                <Camera show="1" fovy="40" position="2 3.5 7.53385" orientation="0 0 0 1" />
+        <CustomGuiContext h="1021" main_window_frequency="25" main_window_name="Assist blueprint" w="1920" window="Assist blueprint" x="1920" y="29">
+            <PythonTerminal name="PythonTerminal93825006957632" script="pydebug.py" window="" />
+            <SofaGui name="SofaGui93825010925600" sofaSimulationName="" window="Assist blueprint" />
+            <NodeView alpha="0.95" borderWidth="1.5" data_color="0.392157 0.0784314 0.0784314 1" name="NodeView93825007374720" nodeRounding="12" resizePadding="4" selectionWidth="452" task_color="0.156863 0.156863 0.156863 1" viewLocation="-958.97 -1463.55 1511.54 255.885" window="" />
+            <PythonTerminal name="PythonTerminal94184322052688" script="../../../../../../../test.py" window="" />
+            <GLRenderingFrame backgroundColor="0.2 0.2 0.2" camera="AbsoluteCamera" interaction="CameraInteraction" menu="GLMenu" name="GLRenderingFrame94485265103072" renderingSize="Full-size" selectionWidth="200" window="Assist blueprint">
+                <Camera fovy="40" orientation="0 0 0 1" position="2 3.5 7.53385" show="1" />
             </GLRenderingFrame>
-            <SofaGui name="SofaGui93825010925600" window="Assist blueprint" sofaSimulationName="" />
         </CustomGuiContext>
     </Context>
-    <DataNode id="-725269528">
+    <DataNode id="18446744072984282088">
         <DataNodeGui position="-660 -740" size="325.84 174.988" />
     </DataNode>
     <SofaContext id="1572270608">
@@ -29,7 +28,7 @@
         <SofaObjectDrawer show="1" />
         <NodeTaskGui position="444 -1150" />
     </TetrahedronSetTopologyContainer>
-    <RegularGridTopology id="-205613104">
+    <RegularGridTopology id="18446744073503938512">
         <SofaObjectDrawer show="1" />
         <NodeTaskGui position="108 -1214" />
     </RegularGridTopology>
@@ -41,8 +40,8 @@
         <SofaObjectDrawer show="1" />
         <NodeTaskGui position="475 -586" />
     </MechanicalObject>
-    <SofaSimulationDrawer id="-1105909416">
-        <SofaSimulationViewer show="1" params="" />
+    <SofaSimulationDrawer id="18446744072603642200">
+        <SofaSimulationViewer params="" show="1" />
         <NodeTaskGui position="-244 -430" />
     </SofaSimulationDrawer>
     <CGLinearSolver id="656797568">
