@@ -170,7 +170,7 @@ int bind_rootNode = AssistPython::RegisterCommand()
     assist::core::Context * root = AssistPython::reinterpret_self<assist::core::Context>(self);
     if (root == NULL) return AssistPython::returnError("Error the root context is not initialized");
 
-    assist::core::helper::XmlLoader::loadXML(*filename,root);
+    root->loadXML(*filename);
 
     return AssistPython::returnNone();
 })
