@@ -307,8 +307,7 @@ public:
         constexpr unsigned vec3d_size = sizeof(Vec3d);
 
         const int ND{ 2 };
-        npy_intp npysize[2] ={(npy_intp) vec->size() , (npy_intp) vec3d_size / sizeof(double)};
-        std::cout << "Vector of Vec3d len:" << vec->size() << std::endl;
+        npy_intp npysize[2] ={(npy_intp) vec->size() , (npy_intp) vec3d_size / sizeof(double)};        
         NPY_TYPES type = AssistPythonTypeConversion<double>::getNpyType();
         PyObject * obj = PyArray_SimpleNew(ND,npysize,type);
         void * pyData = PyArray_DATA((PyArrayObject*) obj);
@@ -409,7 +408,7 @@ public:
     static char getNpyChar() { return 'O'; }
     static bool getPy(PyObject * args, std::vector<Vec2u> * vec)
     {
-        PyArrayObject * array = (PyArrayObject*) args;
+        PyArrayObject * array = (PyArrayObject*) args;        
         NPY_TYPES type = (NPY_TYPES) PyArray_TYPE(array);
         if (type != AssistPythonTypeConversion<unsigned>::getNpyType()) {
             std::cout << "getNpyType:  " << AssistPythonTypeConversion<unsigned>::getNpyType() << std::endl;
