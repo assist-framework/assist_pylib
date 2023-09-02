@@ -17,7 +17,7 @@ int bind_rootNode = AssistPython::RegisterCommand()
     assist::core::Context * root = AssistPython::reinterpret_self<assist::core::Context>(self);
     if (root == NULL) return AssistPython::returnError("Error the root context is not initialized");
 
-    assist::core::TaskNode::WPtr obj = root->getLocalTask(*objectPath);
+    assist::core::TaskNode::WPtr obj = root->getTask(*objectPath);
     auto task = obj.lock();
     if (! task)
         return AssistPython::returnError(std::string("ERROR the object ") + *objectPath + std::string(" does not exists"));
@@ -33,7 +33,7 @@ int bind_rootNode = AssistPython::RegisterCommand()
     assist::core::Context * root = AssistPython::reinterpret_self<assist::core::Context>(self);
     if (root == NULL) return AssistPython::returnError("Error the root context is not initialized");
 
-    assist::core::BaseDataNode::WPtr obj = root->getLocalData(*objectPath);
+    assist::core::BaseDataNode::WPtr obj = root->getData(*objectPath);
     auto data = obj.lock();
 
     if (! data)
