@@ -1,12 +1,12 @@
 <?xml version="1.0" ?>
 <Node>
     <Context>
-        <CustomGuiContext h="1015" main_window_frequency="25" main_window_name="Assist blueprint" w="1920" window="Assist blueprint" x="1920" y="29">
+        <CustomGuiContext h="1015" main_window_frequency="25" main_window_name="Assist blueprint" w="1920" window="" x="1920" y="29">
             <PythonTerminal name="PythonTerminal93825006957632" script="pydebug.py" window="" />
-            <SofaGui name="SofaGui93825010925600" sofaSimulationName="" window="Assist blueprint" />
-            <NodeView alpha="0.95" borderWidth="1.5" data_color="0.392157 0.0784314 0.0784314 1" name="NodeView93825007374720" nodeRounding="12" resizePadding="4" selectionWidth="452" task_color="0.156863 0.156863 0.156863 1" viewLocation="-1417.16 -1734.36 1969.73 526.694" window="Assist blueprint" />
+            <SofaGui name="SofaGui93825010925600" sofaSimulationName="" window="" />
+            <NodeView alpha="0.95" borderWidth="1.5" data_color="0.392157 0.0784314 0.0784314 1" name="NodeView93825007374720" nodeRounding="12" resizePadding="4" selectionWidth="452" task_color="0.156863 0.156863 0.156863 1" viewLocation="-2075.18 -2254.27 2095.18 596.255" window="Assist blueprint" />
             <PythonTerminal name="PythonTerminal94184322052688" script="" window="" />
-            <GLRenderingFrame backgroundColor="0.2 0.2 0.2" camera="AbsoluteCamera" interaction="CameraInteraction" menu="GLMenu" name="GLRenderingFrame94485265103072" renderingSize="Full-size" selectionWidth="200" window="Assist blueprint">
+            <GLRenderingFrame backgroundColor="0.2 0.2 0.2" camera="AbsoluteCamera" interaction="CameraInteraction" menu="GLMenu" name="GLRenderingFrame94485265103072" renderingSize="Full-size" selectionWidth="200" window="">
                 <Camera fovy="40" orientation="0 0 0 1" position="2 3.5 7.53385" show="1" />
             </GLRenderingFrame>
         </CustomGuiContext>

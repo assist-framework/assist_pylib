@@ -4,8 +4,11 @@
     <RequiredPlugin plugin="assist_pylib" />
     <RequiredPlugin plugin="assist_sofa" />
     <RequiredPlugin plugin="assist_utils" />
-    
+
+    <!--Data-->
     <DataNode classname="SofaRoot" id="18446744072984282088" name="SofaRoot4" saveValue="1" value="" />
+
+    <!--Tasks-->
     <SofaContext id="1572270608" name="SofaContext7" printLog="0" />
     <EulerImplicitSolver ParamExporter="" id="1451110096" name="EulerImplicitSolver14" printLog="0" />
     <SofaContext id="558850144" name="RegularGrid" printLog="0" />
@@ -16,7 +19,8 @@
     <SofaSimulationDrawer id="18446744072603642200" name="SofaSimulationDrawer9" printLog="0" />
     <CGLinearSolver ParamExporter="" id="656797568" name="CGLinearSolver11" printLog="0" template="GraphScattered" />
     <DiagonalMass ParamExporter="" id="658280480" name="DiagonalMass10" printLog="0" template="Vec3d,Vec3d" />
-    
+
+    <!--Connections-->
     <Connection dst_id="18446744072984282088" dst_type="data" src_id="1572270608" src_pin="root" src_type="in" />
     <Connection dst_id="1572270608" dst_pin="context" dst_type="out" src_id="1451110096" src_pin="Context" src_type="in" />
     <Connection dst_id="18446744072984282088" dst_type="data" src_id="558850144" src_pin="root" src_type="in" />
@@ -25,8 +29,8 @@
     <Connection dst_id="558850144" dst_pin="context" dst_type="out" src_id="18446744073503938512" src_pin="Context" src_type="in" />
     <Connection dst_id="558850144" dst_pin="context" dst_type="out" src_id="107835344" src_pin="Context" src_type="in" />
     <Connection dst_id="1572270608" dst_pin="context" dst_type="out" src_id="1453939776" src_pin="Context" src_type="in" />
-    <Connection dst_id="18446744073503938512" dst_pin="position" dst_type="out" src_id="1453939776" src_pin="position" src_type="in" />
     <Connection dst_id="18446744073503938512" dst_pin="position" dst_type="out" src_id="1453939776" src_pin="rest_position" src_type="in" />
+    <Connection dst_id="18446744073503938512" dst_pin="position" dst_type="out" src_id="1453939776" src_pin="position" src_type="in" />
     <Connection dst_id="18446744072984282088" dst_type="data" src_id="18446744072603642200" src_pin="input" src_type="in" />
     <Connection dst_id="1572270608" dst_pin="context" dst_type="out" src_id="656797568" src_pin="Context" src_type="in" />
     <Connection dst_id="1572270608" dst_pin="context" dst_type="out" src_id="658280480" src_pin="Context" src_type="in" />
