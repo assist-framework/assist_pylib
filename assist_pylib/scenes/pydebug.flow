@@ -4,38 +4,30 @@
     <RequiredPlugin plugin="assist_pylib" />
     <RequiredPlugin plugin="assist_sofa" />
     <RequiredPlugin plugin="assist_utils" />
+    
     <DataNode classname="SofaRoot" id="18446744072984282088" name="SofaRoot4" saveValue="1" value="" />
-    <SofaContext id="1572270608" name="SofaContext7" printLog="0">
-        <Connection data_id="18446744072984282088" in="root" />
-    </SofaContext>
-    <EulerImplicitSolver ParamExporter="" id="1451110096" name="EulerImplicitSolver14" printLog="0">
-        <Connection in="Context" link_out="context" task_id="1572270608" />
-    </EulerImplicitSolver>
-    <SofaContext id="558850144" name="RegularGrid" printLog="0">
-        <Connection data_id="18446744072984282088" in="root" />
-    </SofaContext>
-    <TetrahedronSetTopologyContainer ParamExporter="" id="558915104" name="TetraContainer" printLog="0">
-        <Connection in="position" link_out="position" task_id="18446744073503938512" />
-        <Connection in="Context" link_out="context" task_id="558850144" />
-    </TetrahedronSetTopologyContainer>
-    <RegularGridTopology ParamExporter="" id="18446744073503938512" n="5 8 8" name="HexaTop" printLog="0">
-        <Connection in="Context" link_out="context" task_id="558850144" />
-    </RegularGridTopology>
-    <TetrahedronSetTopologyModifier ParamExporter="" id="107835344" name="Modifier" printLog="0">
-        <Connection in="Context" link_out="context" task_id="558850144" />
-    </TetrahedronSetTopologyModifier>
-    <MechanicalObject ParamExporter="" id="1453939776" name="MechanicalObject8" printLog="0" template="Vec3d">
-        <Connection in="Context" link_out="context" task_id="1572270608" />
-        <Connection in="position" link_out="position" task_id="18446744073503938512" />
-        <Connection in="rest_position" link_out="position" task_id="18446744073503938512" />
-    </MechanicalObject>
-    <SofaSimulationDrawer id="18446744072603642200" name="SofaSimulationDrawer9" printLog="0">
-        <Connection data_id="18446744072984282088" in="input" />
-    </SofaSimulationDrawer>
-    <CGLinearSolver ParamExporter="" id="656797568" name="CGLinearSolver11" printLog="0" template="GraphScattered">
-        <Connection in="Context" link_out="context" task_id="1572270608" />
-    </CGLinearSolver>
-    <DiagonalMass ParamExporter="" id="658280480" name="DiagonalMass10" printLog="0" template="Vec3d,Vec3d">
-        <Connection in="Context" link_out="context" task_id="1572270608" />
-    </DiagonalMass>
+    <SofaContext id="1572270608" name="SofaContext7" printLog="0" />
+    <EulerImplicitSolver ParamExporter="" id="1451110096" name="EulerImplicitSolver14" printLog="0" />
+    <SofaContext id="558850144" name="RegularGrid" printLog="0" />
+    <TetrahedronSetTopologyContainer ParamExporter="" id="558915104" name="TetraContainer" printLog="0" />
+    <RegularGridTopology ParamExporter="" id="18446744073503938512" n="5 8 8" name="HexaTop" printLog="0" />
+    <TetrahedronSetTopologyModifier ParamExporter="" id="107835344" name="Modifier" printLog="0" />
+    <MechanicalObject ParamExporter="" id="1453939776" name="MechanicalObject8" printLog="0" template="Vec3d" />
+    <SofaSimulationDrawer id="18446744072603642200" name="SofaSimulationDrawer9" printLog="0" />
+    <CGLinearSolver ParamExporter="" id="656797568" name="CGLinearSolver11" printLog="0" template="GraphScattered" />
+    <DiagonalMass ParamExporter="" id="658280480" name="DiagonalMass10" printLog="0" template="Vec3d,Vec3d" />
+    
+    <Connection dst_id="18446744072984282088" dst_type="data" src_id="1572270608" src_pin="root" src_type="in" />
+    <Connection dst_id="1572270608" dst_pin="context" dst_type="out" src_id="1451110096" src_pin="Context" src_type="in" />
+    <Connection dst_id="18446744072984282088" dst_type="data" src_id="558850144" src_pin="root" src_type="in" />
+    <Connection dst_id="18446744073503938512" dst_pin="position" dst_type="out" src_id="558915104" src_pin="position" src_type="in" />
+    <Connection dst_id="558850144" dst_pin="context" dst_type="out" src_id="558915104" src_pin="Context" src_type="in" />
+    <Connection dst_id="558850144" dst_pin="context" dst_type="out" src_id="18446744073503938512" src_pin="Context" src_type="in" />
+    <Connection dst_id="558850144" dst_pin="context" dst_type="out" src_id="107835344" src_pin="Context" src_type="in" />
+    <Connection dst_id="1572270608" dst_pin="context" dst_type="out" src_id="1453939776" src_pin="Context" src_type="in" />
+    <Connection dst_id="18446744073503938512" dst_pin="position" dst_type="out" src_id="1453939776" src_pin="position" src_type="in" />
+    <Connection dst_id="18446744073503938512" dst_pin="position" dst_type="out" src_id="1453939776" src_pin="rest_position" src_type="in" />
+    <Connection dst_id="18446744072984282088" dst_type="data" src_id="18446744072603642200" src_pin="input" src_type="in" />
+    <Connection dst_id="1572270608" dst_pin="context" dst_type="out" src_id="656797568" src_pin="Context" src_type="in" />
+    <Connection dst_id="1572270608" dst_pin="context" dst_type="out" src_id="658280480" src_pin="Context" src_type="in" />
 </Node>

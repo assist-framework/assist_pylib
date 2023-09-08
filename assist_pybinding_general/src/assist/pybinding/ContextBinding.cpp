@@ -54,9 +54,12 @@ int bind_rootNode = AssistPython::RegisterCommand()
     core::BaseObjectDescription arg;
     arg.className = *cn;
 
+    std::map<std::string,std::string> py_args;
+
     if (kwds != NULL && Py_SIZE(kwds)>0) {
         PyObject *PyKey, *PyValue;
         Py_ssize_t PyPos = 0;
+
         while (PyDict_Next(kwds, &PyPos, &PyKey, &PyValue)) {
             PyObject * key_bytes = PyUnicode_AsEncodedString(PyKey, "UTF-8", "strict");
             std::string key (PyBytes_AS_STRING(key_bytes));
@@ -65,7 +68,7 @@ int bind_rootNode = AssistPython::RegisterCommand()
             if (! AssistPythonType::getPy(parse_string,PyValue)) continue;
 
             if (key=="template") arg.templateName = parse_string;
-            else arg.attributes[key] = parse_string;
+            else py_args[key] = parse_string;
         }
     }
 
@@ -73,6 +76,10 @@ int bind_rootNode = AssistPython::RegisterCommand()
     auto o = obj.lock();
     if (! o) {
         return AssistPython::returnError(std::string("ERROR the object ") + arg.className + std::string(" is not in the factory"));
+    }
+
+    for (auto it=py_args.cbegin();it!=py_args.cend();it++) {
+        o->setAttribute(it->first,it->second);
     }
 
     return AssistPython::makePyPtr(o.get());
@@ -91,6 +98,8 @@ int bind_rootNode = AssistPython::RegisterCommand()
     core::BaseObjectDescription arg;
     arg.className = *cn;
 
+    std::map<std::string,std::string> py_args;
+
     if (kwds != NULL && Py_SIZE(kwds)>0) {
         PyObject *PyKey, *PyValue;
         Py_ssize_t PyPos = 0;
@@ -102,7 +111,7 @@ int bind_rootNode = AssistPython::RegisterCommand()
             if (! AssistPythonType::getPy(parse_string,PyValue)) continue;
 
             if (key=="template") arg.templateName = parse_string;
-            else arg.attributes[key] = parse_string;
+            else py_args[key] = parse_string;
         }
     }
 
@@ -110,6 +119,10 @@ int bind_rootNode = AssistPython::RegisterCommand()
     auto o = obj.lock();
     if (! o) {
         return AssistPython::returnError(std::string("ERROR the object ") + arg.className + std::string(" is not in the factory"));
+    }
+
+    for (auto it=py_args.cbegin();it!=py_args.cend();it++) {
+        o->setAttribute(it->first,it->second);
     }
 
     return AssistPython::makePyPtr(o.get());

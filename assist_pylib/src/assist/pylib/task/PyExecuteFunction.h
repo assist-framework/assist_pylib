@@ -311,10 +311,8 @@ public:
         args.className=decodeClassName(p_in_args.getValue().getTypes()[i]);
         args.templateName=decodeTemplateName(p_in_args.getValue().getTypes()[i]);
 
-        args.setAttribute("name",args_name.c_str());
-        args.setAttribute("help",p_in_args.getValue().getTypes()[i].c_str());
-
-        core::BaseDataLinkIn * link = assist::core::LinkFactory::create_link_in(&args,this);
+        core::BaseDataLinkIn * link = assist::core::LinkFactory::create_link_in(&args,args_name,
+                                                                                p_in_args.getValue().getTypes()[i],this);
 
         m_inputs_trigger->addInput(link);
         m_required_trigger->addLink(link);
@@ -351,10 +349,8 @@ public:
         args.className=decodeClassName(p_out_args.getValue().getTypes()[i]);
         args.templateName=decodeTemplateName(p_out_args.getValue().getTypes()[i]);
 
-        args.setAttribute("name",args_name.c_str());
-        args.setAttribute("help",p_out_args.getValue().getTypes()[i].c_str());
-
-        return assist::core::LinkFactory::create_link_out(&args,this);
+        return assist::core::LinkFactory::create_link_out(&args,args_name,
+                                                          p_out_args.getValue().getTypes()[i],this);
     }
 
     inline void update_output() {
