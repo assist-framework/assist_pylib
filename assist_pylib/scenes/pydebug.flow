@@ -1,37 +1,49 @@
 <?xml version="1.0" ?>
 <Node>
+    <RequiredPlugin plugin="SofaAsyncSolvers" />
+    <RequiredPlugin plugin="SofaCUDA" />
+    <RequiredPlugin plugin="SofaCUDASolvers" />
+    <RequiredPlugin plugin="SofaCUDAUtils" />
     <RequiredPlugin plugin="assist_gl" />
     <RequiredPlugin plugin="assist_pylib" />
     <RequiredPlugin plugin="assist_sofa" />
     <RequiredPlugin plugin="assist_utils" />
 
     <!--Data-->
-    <DataNode classname="SofaRoot" id="18446744072984282088" name="SofaRoot4" saveValue="1" value="" />
+    <DataNode classname="SofaRoot" id="18446744072984282088" name="SofaRoot4">
+        <GenericConstraintSolver maxIterations="100" name="GenericConstraintSolver3" resolutionMethod="ProjectedGaussSeidel" tolerance="1e-05" />
+        <GenericConstraintCorrection name="GenericConstraintCorrection4" />
+        <Node name="RegularGrid" printLog="0">
+            <SparseGridTopology cellWidth="0.7" filename="data/mesh/Armadillo_simplified.obj" name="HexaTop" />
+            <TetrahedronSetTopologyContainer name="TetraContainer" />
+            <TetrahedronSetTopologyModifier name="Modifier" />
+        </Node>
+        <Node name="DeformArmadillo1" printLog="0">
+            <EulerImplicitSolver name="EulerImplicitSolver7" />
+            <ShewchukPCGLinearSolver iterations="50" listening="1" name="ShewchukPCGLinearSolver8" template="GraphScattered" tolerance="0.0001" update_step="1" use_precond="1" />
+            <WarpPreconditioner name="warpingsolver" template="CudaRotationMatrixf" />
+            <CudaSparseLDLSolver name="precond" template="CompressedRowSparseMatrixMat3x3f" />
+            <TetrahedronSetTopologyContainer name="Container" position="" tetrahedra="" />
+            <TetrahedronSetTopologyModifier name="Modifier" />
+            <MechanicalObject bbox="0 0 0 0 0 0" externalForce="0 0 0" force="0 0 0" name="mstate" position="0 0 0" showObject="0" size="1" template="CudaVec3f" velocity="0 0 0" />
+            <UniformMass filename="unused" name="UniformMass9" template="CudaVec3f" totalMass="5" />
+            <Node name="Surf" printLog="0">
+                <TriangleSetTopologyContainer name="Container" tags="LDI" />
+                <TriangleSetTopologyModifier name="Modifier" />
+                <Tetra2TriangleTopologicalMapping flipNormals="0" name="Tetra2TriangleTopologicalMapping10" />
+                <MechanicalObject bbox="0 0 0 0 0 0" externalForce="0 0 0" force="0 0 0" name="ms" position="0 0 0" size="1" template="CudaVec3f" velocity="0 0 0" />
+                <CudaVisualModel computeNormals="1" diffuse="0 1 0 1" name="CudaVisualModel11" template="CudaVec3f" useVBO="1" />
+                <IdentityMapping mapForces="0" mapMasses="0" name="IdentityMapping12" template="CudaVec3f,CudaVec3f" />
+            </Node>
+        </Node>
+        <Node name="Floor" printLog="0">
+            <CubeTopology edges="0 1 0 4 0 32 1 2 1 5 1 33 2 3 2 6 2 34 3 7 3 35 4 5 4 8 4 40 5 6 5 9 6 7 6 10 7 11 7 42 8 9 8 12 8 41 9 10 9 13 10 11 10 14 11 15 11 43 12 13 12 36 13 14 13 37 14 15 14 38 15 39 32 33 32 40 32 44 33 34 33 45 34 35 34 46 35 42 35 47 40 41 40 52 42 43 42 54 41 36 41 53 43 39 43 55 36 37 36 48 37 38 37 49 38 39 38 50 39 51 44 45 44 52 44 16 45 46 45 17 46 47 46 18 47 54 47 19 52 53 52 20 54 55 54 23 53 48 53 24 55 51 55 27 48 49 48 28 49 50 49 29 50 51 50 30 51 31 16 17 16 20 17 18 17 21 18 19 18 22 19 23 20 21 20 24 21 22 21 25 22 23 22 26 23 27 24 25 24 28 25 26 25 29 26 27 26 30 27 31 28 29 29 30 30 31" max="50 -10 50" min="-50 -20 -50" name="CubeTopology13" nx="4" ny="4" nz="4" position="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0" quads="0 4 5 1 1 5 6 2 2 6 7 3 4 8 9 5 5 9 10 6 6 10 11 7 8 12 13 9 9 13 14 10 10 14 15 11 16 17 21 20 17 18 22 21 18 19 23 22 20 21 25 24 21 22 26 25 22 23 27 26 24 25 29 28 25 26 30 29 26 27 31 30 0 1 33 32 1 2 34 33 2 3 35 34 32 33 45 44 33 34 46 45 34 35 47 46 44 45 17 16 45 46 18 17 46 47 19 18 12 36 37 13 13 37 38 14 14 38 39 15 36 48 49 37 37 49 50 38 38 50 51 39 48 28 29 49 49 29 30 50 50 30 31 51 0 32 40 4 4 40 41 8 8 41 36 12 32 44 52 40 40 52 53 41 41 53 48 36 44 16 20 52 52 20 24 53 53 24 28 48 3 7 42 35 7 11 43 42 11 15 39 43 35 42 54 47 42 43 55 54 43 39 51 55 47 54 23 19 54 55 27 23 55 51 31 27" tags="LDI" />
+            <MechanicalObject bbox="0 0 0 0 0 0" externalForce="0 0 0" force="0 0 0" name="MechanicalObject14" position="0 0 0" size="1" template="CudaVec3f" velocity="0 0 0" />
+            <CudaVisualModel computeNormals="1" diffuse="1 1 1 1" name="CudaVisualModel15" template="CudaVec3f" useVBO="1" />
+        </Node>
+    </DataNode>
 
     <!--Tasks-->
-    <SofaContext id="1572270608" name="SofaContext7" printLog="0" />
-    <EulerImplicitSolver ParamExporter="" id="1451110096" name="EulerImplicitSolver14" printLog="0" />
-    <SofaContext id="558850144" name="RegularGrid" printLog="0" />
-    <TetrahedronSetTopologyContainer ParamExporter="" id="558915104" name="TetraContainer" printLog="0" />
-    <RegularGridTopology ParamExporter="" id="18446744073503938512" n="5 8 8" name="HexaTop" printLog="0" />
-    <TetrahedronSetTopologyModifier ParamExporter="" id="107835344" name="Modifier" printLog="0" />
-    <MechanicalObject ParamExporter="" id="1453939776" name="MechanicalObject8" printLog="0" template="Vec3d" />
-    <SofaSimulationDrawer id="18446744072603642200" name="SofaSimulationDrawer9" printLog="0" />
-    <CGLinearSolver ParamExporter="" id="656797568" name="CGLinearSolver11" printLog="0" template="GraphScattered" />
-    <DiagonalMass ParamExporter="" id="658280480" name="DiagonalMass10" printLog="0" template="Vec3d,Vec3d" />
 
     <!--Connections-->
-    <Connection dst_id="18446744072984282088" dst_type="data" src_id="1572270608" src_pin="root" src_type="in" />
-    <Connection dst_id="1572270608" dst_pin="context" dst_type="out" src_id="1451110096" src_pin="Context" src_type="in" />
-    <Connection dst_id="18446744072984282088" dst_type="data" src_id="558850144" src_pin="root" src_type="in" />
-    <Connection dst_id="18446744073503938512" dst_pin="position" dst_type="out" src_id="558915104" src_pin="position" src_type="in" />
-    <Connection dst_id="558850144" dst_pin="context" dst_type="out" src_id="558915104" src_pin="Context" src_type="in" />
-    <Connection dst_id="558850144" dst_pin="context" dst_type="out" src_id="18446744073503938512" src_pin="Context" src_type="in" />
-    <Connection dst_id="558850144" dst_pin="context" dst_type="out" src_id="107835344" src_pin="Context" src_type="in" />
-    <Connection dst_id="1572270608" dst_pin="context" dst_type="out" src_id="1453939776" src_pin="Context" src_type="in" />
-    <Connection dst_id="18446744073503938512" dst_pin="position" dst_type="out" src_id="1453939776" src_pin="rest_position" src_type="in" />
-    <Connection dst_id="18446744073503938512" dst_pin="position" dst_type="out" src_id="1453939776" src_pin="position" src_type="in" />
-    <Connection dst_id="18446744072984282088" dst_type="data" src_id="18446744072603642200" src_pin="input" src_type="in" />
-    <Connection dst_id="1572270608" dst_pin="context" dst_type="out" src_id="656797568" src_pin="Context" src_type="in" />
-    <Connection dst_id="1572270608" dst_pin="context" dst_type="out" src_id="658280480" src_pin="Context" src_type="in" />
 </Node>
