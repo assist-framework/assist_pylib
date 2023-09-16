@@ -2,12 +2,14 @@
 <Node>
     <Context>
         <CustomGuiContext h="1015" main_window_frequency="25" main_window_name="Assist blueprint" w="1920" window="" x="1920" y="29">
-            <ExternalWindow frequency="25" h="720" name="external_window_140735488743000" w="1280" x="363" y="156" />
-            <NodeView alpha="0.95" borderWidth="1.5" data_color="0.392157 0.0784314 0.0784314 1" name="NodeView93825007374720" nodeRounding="12" resizePadding="4" selectionWidth="452" task_color="0.156863 0.156863 0.156863 1" viewLocation="-2877.82 -745.574 -1222.56 385.826" window="Assist blueprint" />
+            <ExternalWindow frequency="25" h="720" name="OpenGL" w="1280" x="363" y="156" />
+            <ExternalWindow frequency="25" h="720" name="NodeView" w="1280" x="2240" y="179" />
+            <NodeView alpha="0.95" borderWidth="1.5" data_color="0.392157 0.0784314 0.0784314 1" name="NodeView93825007374720" nodeRounding="12" resizePadding="4" selectionWidth="1" task_color="0.156863 0.156863 0.156863 1" viewLocation="-4359.57 -1542.28 660.429 1273.72" window="NodeView" />
             <PythonTerminal name="PythonTerminal94184322052688" script="" window="" />
+            <ShowStats filer="" name="ShowStats94513782163680" window="Assist blueprint" />
             <SofaGui name="SofaGui93825010925600" sofaSimulationName="" window="" />
-            <GLRenderingFrame backgroundColor="0.2 0.2 0.2" camera="AbsoluteCamera" interaction="CameraInteraction" menu="GLMenu" name="GLRenderingFrame94485265103072" renderingSize="Full-size" selectionWidth="200" window="external_window_140735488743000">
-                <Camera fovy="40" orientation="-0.0199002 -0.105791 -0.00142897 0.994188" position="-6.11955 1.47741 28.8064" show="1" />
+            <GLRenderingFrame backgroundColor="0.2 0.2 0.2" camera="AbsoluteCamera" interaction="CameraInteraction" menu="GLModelInsight" name="GLRenderingFrame94485265103072" renderingSize="Full-size" selectionWidth="200" window="OpenGL">
+                <Camera fovy="40" orientation="-0.0189445 -0.136556 -0.000674921 0.990451" position="-10.4689 1.32131 27.7341" show="1" />
             </GLRenderingFrame>
             <PythonTerminal name="PythonTerminal93825006957632" script="pydebug.py" window="" />
         </CustomGuiContext>
@@ -23,26 +25,29 @@
     <SofaAnimate id="94583826021472">
         <NodeTaskGui context="0" position="-2260 -142" />
     </SofaAnimate>
+    <RTScheduler id="94730641463696">
+        <NodeTaskGui context="0" position="-2772.36 -150.643" />
+    </RTScheduler>
     <RequiredPlugin id="13558005521371444820">
-        <SofaObjectDrawer show="80" />
+        <SofaObjectDrawer show="224" />
     </RequiredPlugin>
     <RequiredPlugin id="7615238488554044334">
-        <SofaObjectDrawer show="0" />
+        <SofaObjectDrawer show="144" />
     </RequiredPlugin>
     <RequiredPlugin id="8032140947121347877">
-        <SofaObjectDrawer show="80" />
+        <SofaObjectDrawer show="96" />
     </RequiredPlugin>
     <RequiredPlugin id="6332644028518334183">
-        <SofaObjectDrawer show="128" />
+        <SofaObjectDrawer show="16" />
     </RequiredPlugin>
     <RequiredPlugin id="11650976249613073404">
-        <SofaObjectDrawer show="128" />
+        <SofaObjectDrawer show="96" />
     </RequiredPlugin>
     <RequiredPlugin id="11460775336262189815">
-        <SofaObjectDrawer show="192" />
+        <SofaObjectDrawer show="16" />
     </RequiredPlugin>
     <RequiredPlugin id="17504565799828328647">
-        <SofaObjectDrawer show="96" />
+        <SofaObjectDrawer show="48" />
     </RequiredPlugin>
     <VisualStyle id="1530117807188259160">
         <SofaObjectDrawer show="1" />
@@ -189,7 +194,4 @@
         <SofaObjectDrawer show="1" />
         <NodeTaskGui context="0" position="-916 -398" />
     </DefaultAnimationLoop>
-    <RTScheduler id="94730641463696">
-        <NodeTaskGui context="0" position="-2772.36 -150.643" />
-    </RTScheduler>
 </Node>
