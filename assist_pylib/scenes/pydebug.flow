@@ -14,10 +14,7 @@
 
     <!--Tasks-->
     <SofaLoader filename="../../../../../../gitlab.inria.fr/courtecu/redactioncourte/Plugin/hadrienPlugin/scenes/Armadillo.scn" id="13216513" name="SofaXML2" printLog="0" />
-    <SofaAnimate id="94583826021472" name="SofaAnimate3" printLog="0" />
-    <RTScheduler ellapsed="25" id="94730641463696" name="RTScheduler6" printLog="0" />
 
     <!--Connections-->
     <Connection dst_id="18446744072984282088" dst_type="data" src_id="13216513" src_pin="root" src_type="out" />
-    <Connection dst_id="18446744072984282088" dst_type="data" src_id="94583826021472" src_pin="root" src_type="out" />
 </Node>
