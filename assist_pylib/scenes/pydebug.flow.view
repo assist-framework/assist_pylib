@@ -2,16 +2,12 @@
 <Node>
     <Context>
         <CustomGuiContext h="1015" main_window_frequency="25" main_window_name="Assist blueprint" w="1920" window="" x="1920" y="29">
-            <ExternalWindow frequency="25" h="720" name="OpenGL" w="1280" x="363" y="156" />
-            <ExternalWindow frequency="25" h="720" name="NodeView" w="1280" x="2240" y="179" />
-            <ShowStats filer="" name="ShowStats94513782163680" window="Assist blueprint" />
+            <ShowStats filer="" name="ShowStats94513782163680" window="" />
             <SofaGui name="SofaGui93825010925600" sofaSimulationName="" window="" />
-            <NodeView alpha="0.95" borderWidth="1.5" data_color="0.392157 0.0784314 0.0784314 1" name="NodeView93825007374720" nodeRounding="12" resizePadding="4" selectionWidth="1" task_color="0.156863 0.156863 0.156863 1" viewLocation="-3826.39 -576.989 -1316.39 831.011" window="NodeView" />
-            <PythonTerminal name="PythonTerminal94184322052688" script="" window="" />
-            <GLRenderingFrame backgroundColor="0.2 0.2 0.2" camera="AbsoluteCamera" interaction="CameraInteraction" menu="GLModelInsight" name="GLRenderingFrame94485265103072" renderingSize="Full-size" selectionWidth="200" window="OpenGL">
-                <Camera fovy="40" orientation="-0.0889233 -0.273807 -0.018024 0.957496" position="-23.401 9.49637 34.3254" show="1" />
+            <GLRenderingFrame backgroundColor="0.2 0.2 0.2" camera="AbsoluteCamera" interaction="CameraInteraction" menu="GLModelInsight" name="GLRenderingFrame94485265103072" renderingSize="Full-size" selectionWidth="200" window="Assist blueprint">
+                <Camera fovy="40" orientation="-0.0889233 -0.273807 -0.018024 0.957495" position="-23.401 9.49637 34.3254" show="1" />
             </GLRenderingFrame>
-            <PythonTerminal name="PythonTerminal93825006957632" script="pydebug.py" window="" />
+            <NodeView alpha="0.95" borderWidth="1.5" data_color="0.392157 0.0784314 0.0784314 1" name="NodeView93825007374720" nodeRounding="12" resizePadding="4" selectionWidth="1" task_color="0.156863 0.156863 0.156863 1" viewLocation="-4050.11 -702.489 -1092.66 956.511" window="" />
         </CustomGuiContext>
     </Context>
     <DataNode id="18446744072984282088">
@@ -22,64 +18,33 @@
     <SofaLoader id="13216513">
         <NodeTaskGui context="0" position="-2362 -462" />
     </SofaLoader>
-    <RequiredPlugin id="13558005521371444820">
-        <SofaObjectDrawer VisualFlags="" show="128" />
-    </RequiredPlugin>
-    <RequiredPlugin id="7615238488554044334">
-        <SofaObjectDrawer VisualFlags="" show="128" />
-    </RequiredPlugin>
-    <RequiredPlugin id="8032140947121347877">
-        <SofaObjectDrawer VisualFlags="" show="128" />
-    </RequiredPlugin>
-    <RequiredPlugin id="6332644028518334183">
-        <SofaObjectDrawer VisualFlags="" show="128" />
-    </RequiredPlugin>
-    <RequiredPlugin id="11650976249613073404">
-        <SofaObjectDrawer VisualFlags="" show="128" />
-    </RequiredPlugin>
-    <RequiredPlugin id="11460775336262189815">
-        <SofaObjectDrawer VisualFlags="" show="128" />
-    </RequiredPlugin>
-    <RequiredPlugin id="17504565799828328647">
-        <SofaObjectDrawer VisualFlags="" show="128" />
-    </RequiredPlugin>
-    <VisualStyle id="1530117807188259160">
-        <SofaObjectDrawer VisualFlags="" show="1" />
-        <NodeTaskGui context="0" position="-1108 -478" />
-    </VisualStyle>
-    <DefaultVisualManagerLoop id="17027596815391197978">
-        <SofaObjectDrawer VisualFlags="" show="1" />
-        <NodeTaskGui context="0" position="-1044 -190" />
-    </DefaultVisualManagerLoop>
+    <FreeMotionAnimationLoop id="9799152849051121219">
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
+    </FreeMotionAnimationLoop>
     <GenericConstraintSolver id="16521157341576278950">
-        <SofaObjectDrawer VisualFlags="" show="1" />
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
         <NodeTaskGui context="0" position="-884 -286" />
     </GenericConstraintSolver>
-    <GenericConstraintCorrection id="15559866117378879938">
-        <SofaObjectDrawer VisualFlags="" show="1" />
-        <NodeTaskGui context="0" position="-884 -78" />
-    </GenericConstraintCorrection>
     <CudaRasterizer id="12833640191245460194">
-        <SofaObjectDrawer VisualFlags="" show="1" />
-        <NodeTaskGui context="0" position="-1108 -382" />
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="144" />
     </CudaRasterizer>
     <Node id="6691995621227714701">
         <NodeTaskGui context="0" position="-84 690" />
     </Node>
     <SparseGridTopology id="5410601229525218293">
-        <SofaObjectDrawer VisualFlags="" show="1" />
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
         <NodeTaskGui context="0" position="332 994" />
     </SparseGridTopology>
     <TetrahedronSetTopologyContainer id="12938950682418258359">
-        <SofaObjectDrawer VisualFlags="" show="1" />
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
         <NodeTaskGui context="0" position="508 914" />
     </TetrahedronSetTopologyContainer>
     <TetrahedronSetTopologyModifier id="794703278563067246">
-        <SofaObjectDrawer VisualFlags="" show="1" />
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
         <NodeTaskGui context="0" position="508 786" />
     </TetrahedronSetTopologyModifier>
     <Hexa2TetraTopologicalMapping id="9396574859621585610">
-        <SofaObjectDrawer VisualFlags="" show="1" />
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
         <NodeTaskGui context="0" position="492 610" />
     </Hexa2TetraTopologicalMapping>
     <Node id="7201465245747377842">
@@ -87,71 +52,67 @@
         <NodeTaskGui context="2" position="-1300 -334" />
     </Node>
     <EulerImplicitSolver id="11907955571423203806">
-        <SofaObjectDrawer VisualFlags="" show="1" />
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
         <NodeTaskGui context="0" position="-756 -1246" />
         <NodeTaskGui context="2" position="-964 -622" />
     </EulerImplicitSolver>
     <ShewchukPCGLinearSolver id="11927460564045980809">
-        <SofaObjectDrawer VisualFlags="" show="1" />
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
         <NodeTaskGui context="0" position="-516 -1662" />
         <NodeTaskGui context="2" position="-724 -1038" />
     </ShewchukPCGLinearSolver>
-    <WarpPreconditioner id="11256617899023151383">
-        <SofaObjectDrawer VisualFlags="" show="1" />
-        <NodeTaskGui context="0" position="-772 -1438" />
-        <NodeTaskGui context="2" position="-980 -814" />
-    </WarpPreconditioner>
     <CudaSparseLDLSolver id="17162489283334373530">
-        <SofaObjectDrawer VisualFlags="" show="1" />
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
         <NodeTaskGui context="0" position="-676 -1566" />
         <NodeTaskGui context="2" position="-884 -942" />
     </CudaSparseLDLSolver>
     <TetrahedronSetTopologyContainer id="11799302581671853538">
-        <SofaObjectDrawer VisualFlags="" show="1" />
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
         <NodeTaskGui context="0" position="-388 -1150" />
         <NodeTaskGui context="2" position="-596 -526" />
     </TetrahedronSetTopologyContainer>
     <TetrahedronSetTopologyModifier id="9634887472456490040">
-        <SofaObjectDrawer VisualFlags="" show="1" />
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
         <NodeTaskGui context="0" position="-484 -1246" />
         <NodeTaskGui context="2" position="-692 -622" />
     </TetrahedronSetTopologyModifier>
     <MechanicalObject id="15550591124646226981">
-        <SofaObjectDrawer VisualFlags="" show="1" />
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
         <NodeTaskGui context="0" position="-548 -1470" />
         <NodeTaskGui context="2" position="-756 -846" />
     </MechanicalObject>
     <UniformMass id="7648113186731070022">
-        <SofaObjectDrawer VisualFlags="" show="1" />
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
         <NodeTaskGui context="0" position="-532 -1374" />
         <NodeTaskGui context="2" position="-740 -750" />
     </UniformMass>
     <CudaTetrahedronFEMForceFieldOptim id="17940042634542941731">
-        <SofaObjectDrawer VisualFlags="showForceFields " show="1" />
-        <NodeTaskGui context="0" position="-548 -1006" />
-        <NodeTaskGui context="2" position="-756 -382" />
+        <SofaObjectDrawer VisualFlags="showForceFields showVisualModels " show="16" />
     </CudaTetrahedronFEMForceFieldOptim>
+    <LinearSolverConstraintCorrection id="5265274319060770566">
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
+    </LinearSolverConstraintCorrection>
     <Node id="917529536916511578">
         <NodeTaskGui context="0" position="21 -750" />
         <NodeTaskGui context="2" position="-187 -126" />
     </Node>
     <TriangleSetTopologyContainer id="14396078286609303356">
-        <SofaObjectDrawer VisualFlags="" show="1" />
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
         <NodeTaskGui context="0" position="492 -1006" />
         <NodeTaskGui context="2" position="284 -382" />
     </TriangleSetTopologyContainer>
     <TriangleSetTopologyModifier id="16356533559932981789">
-        <SofaObjectDrawer VisualFlags="" show="1" />
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
         <NodeTaskGui context="0" position="492 -878" />
         <NodeTaskGui context="2" position="284 -254" />
     </TriangleSetTopologyModifier>
     <Tetra2TriangleTopologicalMapping id="8628772683972744190">
-        <SofaObjectDrawer VisualFlags="" show="1" />
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
         <NodeTaskGui context="0" position="460 -734" />
         <NodeTaskGui context="2" position="252 -110" />
     </Tetra2TriangleTopologicalMapping>
     <MechanicalObject id="14762762550363945709">
-        <SofaObjectDrawer VisualFlags="" show="1" />
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
         <NodeTaskGui context="0" position="844 -830" />
         <NodeTaskGui context="2" position="636 -206" />
     </MechanicalObject>
@@ -161,7 +122,7 @@
         <NodeTaskGui context="2" position="556 -14" />
     </CudaVisualModel>
     <IdentityMapping id="18150912978011015310">
-        <SofaObjectDrawer VisualFlags="" show="1" />
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
         <NodeTaskGui context="0" position="684 -558" />
         <NodeTaskGui context="2" position="476 66" />
     </IdentityMapping>
@@ -170,12 +131,12 @@
         <NodeTaskGui context="1" position="-1307 -478" />
     </Node>
     <CubeTopology id="5962047280446641248">
-        <SofaObjectDrawer VisualFlags="" show="1" />
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
         <NodeTaskGui context="0" position="-813 1186" />
         <NodeTaskGui context="1" position="-948 -590" />
     </CubeTopology>
     <MechanicalObject id="5816454047337268514">
-        <SofaObjectDrawer VisualFlags="" show="1" />
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
         <NodeTaskGui context="0" position="-669 1330" />
         <NodeTaskGui context="1" position="-804 -446" />
     </MechanicalObject>
@@ -184,8 +145,7 @@
         <NodeTaskGui context="0" position="-685 1458" />
         <NodeTaskGui context="1" position="-820 -318" />
     </CudaVisualModel>
-    <DefaultAnimationLoop id="14565186390501691117">
-        <SofaObjectDrawer VisualFlags="" show="1" />
-        <NodeTaskGui context="0" position="-916 -398" />
-    </DefaultAnimationLoop>
+    <DefaultVisualManagerLoop id="5785876396042850416">
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
+    </DefaultVisualManagerLoop>
 </Node>

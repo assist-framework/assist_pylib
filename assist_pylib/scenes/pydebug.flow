@@ -2,10 +2,11 @@
 <Node>
     <RequiredPlugin plugin="SofaAsyncSolvers" />
     <RequiredPlugin plugin="SofaCUDA" />
+    <RequiredPlugin plugin="SofaCUDADev" />
+    <RequiredPlugin plugin="SofaCUDALDI" />
     <RequiredPlugin plugin="SofaCUDASolvers" />
     <RequiredPlugin plugin="SofaCUDAUtils" />
     <RequiredPlugin plugin="assist_gl" />
-    <RequiredPlugin plugin="assist_pylib" />
     <RequiredPlugin plugin="assist_sofa" />
     <RequiredPlugin plugin="assist_utils" />
 
