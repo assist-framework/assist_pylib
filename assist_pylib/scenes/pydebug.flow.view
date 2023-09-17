@@ -3,10 +3,10 @@
     <Context>
         <CustomGuiContext h="1015" main_window_frequency="25" main_window_name="Assist blueprint" w="1920" window="" x="1920" y="29">
             <ShowStats filer="" name="ShowStats94513782163680" window="" />
-            <SofaGui name="SofaGui93825010925600" sofaSimulationName="" window="" />
-            <GLRenderingFrame backgroundColor="0.2 0.2 0.2" camera="AbsoluteCamera" interaction="CameraInteraction" menu="GLModelInsight" name="GLRenderingFrame94485265103072" renderingSize="Full-size" selectionWidth="200" window="Assist blueprint">
+            <GLRenderingFrame backgroundColor="0.2 0.2 0.2" camera="AbsoluteCamera" interaction="CameraInteraction" menu="SofaCustomGui" name="GLRenderingFrame94485265103072" renderingSize="Full-size" selectionWidth="200" window="Assist blueprint">
                 <Camera fovy="40" orientation="-0.0889233 -0.273807 -0.018024 0.957495" position="-23.401 9.49637 34.3254" show="1" />
             </GLRenderingFrame>
+            <SofaGui name="SofaGui93825010925600" sofaSimulationName="" window="" />
             <NodeView alpha="0.95" borderWidth="1.5" data_color="0.392157 0.0784314 0.0784314 1" name="NodeView93825007374720" nodeRounding="12" resizePadding="4" selectionWidth="1" task_color="0.156863 0.156863 0.156863 1" viewLocation="-4050.11 -702.489 -1092.66 956.511" window="" />
         </CustomGuiContext>
     </Context>
@@ -18,6 +18,24 @@
     <SofaLoader id="13216513">
         <NodeTaskGui context="0" position="-2362 -462" />
     </SofaLoader>
+    <RequiredPlugin id="13558005521371444820">
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
+    </RequiredPlugin>
+    <RequiredPlugin id="6332644028518334183">
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
+    </RequiredPlugin>
+    <RequiredPlugin id="7615238488554044334">
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
+    </RequiredPlugin>
+    <RequiredPlugin id="8032140947121347877">
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
+    </RequiredPlugin>
+    <RequiredPlugin id="11650976249613073404">
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
+    </RequiredPlugin>
+    <RequiredPlugin id="11460775336262189815">
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
+    </RequiredPlugin>
     <FreeMotionAnimationLoop id="9799152849051121219">
         <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
     </FreeMotionAnimationLoop>
@@ -25,8 +43,11 @@
         <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
         <NodeTaskGui context="0" position="-884 -286" />
     </GenericConstraintSolver>
+    <GenericConstraintCorrection id="15559866117378879938">
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
+    </GenericConstraintCorrection>
     <CudaRasterizer id="12833640191245460194">
-        <SofaObjectDrawer VisualFlags="showVisualModels " show="144" />
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
     </CudaRasterizer>
     <Node id="6691995621227714701">
         <NodeTaskGui context="0" position="-84 690" />
@@ -61,6 +82,9 @@
         <NodeTaskGui context="0" position="-516 -1662" />
         <NodeTaskGui context="2" position="-724 -1038" />
     </ShewchukPCGLinearSolver>
+    <WarpPreconditioner id="11256617899023151383">
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
+    </WarpPreconditioner>
     <CudaSparseLDLSolver id="17162489283334373530">
         <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
         <NodeTaskGui context="0" position="-676 -1566" />
@@ -87,11 +111,8 @@
         <NodeTaskGui context="2" position="-740 -750" />
     </UniformMass>
     <CudaTetrahedronFEMForceFieldOptim id="17940042634542941731">
-        <SofaObjectDrawer VisualFlags="showForceFields showVisualModels " show="16" />
+        <SofaObjectDrawer VisualFlags="showForceFields showVisualModels " show="1" />
     </CudaTetrahedronFEMForceFieldOptim>
-    <LinearSolverConstraintCorrection id="5265274319060770566">
-        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
-    </LinearSolverConstraintCorrection>
     <Node id="917529536916511578">
         <NodeTaskGui context="0" position="21 -750" />
         <NodeTaskGui context="2" position="-187 -126" />
