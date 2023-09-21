@@ -1,11 +1,11 @@
 <?xml version="1.0" ?>
 <Node>
     <Context>
-        <CustomGuiContext h="1015" main_window_frequency="25" main_window_name="Assist blueprint" w="1920" window="" x="1920" y="29">
-            <ShowStats filer="" name="ShowStats94513782163680" window="" />
-            <GLRenderingFrame backgroundColor="0.2 0.2 0.2" camera="AbsoluteCamera" interaction="CameraInteraction" menu="SofaCustomGui" name="GLRenderingFrame94485265103072" renderingSize="Full-size" selectionWidth="200" window="Assist blueprint">
+        <CustomGuiContext h="1015" main_window_frequency="25" main_window_name="Assist blueprint" w="1920" window="" x="3840" y="29">
+            <GLRenderingFrame backgroundColor="0.2 0.2 0.2" camera="AbsoluteCamera" interaction="SofaSpringInteraction" menu="SofaCustomGui" name="GLRenderingFrame94485265103072" renderingSize="Full-size" selectionWidth="200" window="Assist blueprint">
                 <Camera fovy="40" orientation="-0.0889233 -0.273807 -0.018024 0.957495" position="-23.401 9.49637 34.3254" show="1" />
             </GLRenderingFrame>
+            <ShowStats filer="" name="ShowStats94513782163680" window="" />
             <SofaGui name="SofaGui93825010925600" sofaSimulationName="" window="" />
             <NodeView alpha="0.95" borderWidth="1.5" data_color="0.392157 0.0784314 0.0784314 1" name="NodeView93825007374720" nodeRounding="12" resizePadding="4" selectionWidth="1" task_color="0.156863 0.156863 0.156863 1" viewLocation="-4050.11 -702.489 -1092.66 956.511" window="" />
         </CustomGuiContext>

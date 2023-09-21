@@ -1,7 +1,6 @@
 <?xml version="1.0" ?>
 <Node>
     <RequiredPlugin plugin="SofaAsyncSolvers" />
-    <RequiredPlugin plugin="SofaCUDA" />
     <RequiredPlugin plugin="SofaCUDADev" />
     <RequiredPlugin plugin="SofaCUDALDI" />
     <RequiredPlugin plugin="SofaCUDASolvers" />
