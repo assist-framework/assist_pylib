@@ -5,7 +5,9 @@
     <RequiredPlugin plugin="SofaCUDALDI" />
     <RequiredPlugin plugin="SofaCUDASolvers" />
     <RequiredPlugin plugin="SofaCUDAUtils" />
+    <RequiredPlugin plugin="assist_cv" />
     <RequiredPlugin plugin="assist_gl" />
+    <RequiredPlugin plugin="assist_image" />
     <RequiredPlugin plugin="assist_sofa" />
     <RequiredPlugin plugin="assist_utils" />
 
@@ -14,6 +16,7 @@
 
     <!--Tasks-->
     <SofaLoader filename="../../../../../../gitlab.inria.fr/courtecu/redactioncourte/Plugin/hadrienPlugin/scenes/Armadillo.scn" id="13216513" name="SofaXML2" printLog="0" />
+    < ParamExporter="" id="3418218621879229396" name="MouseForceField" printLog="0" stiffness="1" />
 
     <!--Connections-->
     <Connection dst_id="18446744072984282088" dst_type="data" src_id="13216513" src_pin="root" src_type="out" />
