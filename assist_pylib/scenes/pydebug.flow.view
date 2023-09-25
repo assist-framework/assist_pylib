@@ -1,14 +1,14 @@
 <?xml version="1.0" ?>
 <Node>
     <Context>
-        <CustomGuiContext h="1021" main_window_frequency="25" main_window_name="Assist blueprint" w="1920" window="" x="0" y="29">
-            <ExternalWindow frequency="25" h="1021" name="external_window_140721864111736" w="1920" x="1920" y="29" />
+        <CustomGuiContext h="1015" main_window_frequency="25" main_window_name="Assist blueprint" w="1920" window="" x="0" y="29">
+            <ExternalWindow frequency="25" h="1015" name="external_window_140721864111736" w="1920" x="1920" y="29" />
             <GLRenderingFrame backgroundColor="0.2 0.2 0.2" camera="AbsoluteCamera" interaction="SofaSpringInteraction" menu="SofaCustomGui" name="GLRenderingFrame94485265103072" renderingSize="Full-size" selectionWidth="200" window="Assist blueprint">
                 <Camera fovy="40" orientation="0.0202565 -0.984129 -0.152884 -0.0877891" position="10.1457 8.94941 -49.8714" show="1" />
             </GLRenderingFrame>
             <ShowStats filer="" name="ShowStats94513782163680" window="" />
             <SofaGui name="SofaGui93825010925600" sofaSimulationName="" window="" />
-            <NodeView alpha="0.95" borderWidth="1.5" data_color="0.392157 0.0784314 0.0784314 1" name="NodeView93825007374720" nodeRounding="12" resizePadding="4" selectionWidth="305" task_color="0.156863 0.156863 0.156863 1" viewLocation="-2480.08 -1273.4 366.077 524.457" window="external_window_140721864111736" />
+            <NodeView alpha="0.95" borderWidth="1.5" data_color="0.392157 0.0784314 0.0784314 1" name="NodeView93825007374720" nodeRounding="12" resizePadding="4" selectionWidth="305" task_color="0.156863 0.156863 0.156863 1" viewLocation="-1304.53 -107.809 -31.7282 691.391" window="external_window_140721864111736" />
         </CustomGuiContext>
     </Context>
     <DataNode id="18446744072984282088">
@@ -19,6 +19,13 @@
     <SofaLoader id="13216513">
         <NodeTaskGui context="0" position="-2362 -462" />
     </SofaLoader>
+    <CollisionLoop id="5391235382251957957">
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
+        <NodeTaskGui context="0" position="-1092 98" />
+    </CollisionLoop>
+    <BaseGeometry id="94268740853216">
+        <NodeTaskGui context="0" position="-692 194" />
+    </BaseGeometry>
     <RequiredPlugin id="13558005521371444820">
         <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
     </RequiredPlugin>
@@ -176,5 +183,7 @@
         <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
         <NodeTaskGui context="0" position="-884 -574" />
     </DefaultVisualManagerLoop>
-    < id="3418218621879229396" />
+    <MouseSofaInteraction id="3418218621879229396">
+        <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
+    </MouseSofaInteraction>
 </Node>
