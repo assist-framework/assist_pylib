@@ -14,16 +14,30 @@
 
     <!--Data-->
     <DataNode classname="SofaRoot" id="18446744072984282088" name="SofaRoot4" saveValue="1" value="" />
+    <DataNode classname="ProjectionMatrixData" id="94184607990336" name="ProjectionMatrixData8" saveValue="1" value="1 0 0 0 0 1 0 0 0 0 1 0 " />
+    <DataNode classname="OpenCVImageData" id="94185187062040" name="OpenCVImageData10" saveValue="1" value="" />
 
     <!--Tasks-->
     <SofaLoader filename="../../../../../../gitlab.inria.fr/courtecu/redactioncourte/Plugin/hadrienPlugin/scenes/Armadillo.scn" id="13216513" name="SofaXML2" printLog="0" />
     <CollisionLoop ParamExporter="" id="5391235382251957957" name="CollisionLoop3" printLog="0" />
     <BaseGeometry id="94268740853216" name="BaseGeometry4" printLog="0" />
     <OpenCVProjectionCamera id="94620738192128" keepRatio="0" name="OpenCVProjectionCamera5" printLog="0" />
+    <TextureRendering id="94185186556608" name="TextureRendering6" printLog="0" />
+    <OpenCVProjectionToCorners depth="1" drawCamera="0" id="94185187032080" name="OpenCVProjectionToCorners7" printLog="0" />
+    <OpenCVCameraStreamer autofocusOff="1" cameraID="0" id="94185187213904" name="OpenCVCameraStreamer9" printLog="0" />
     <MouseSofaInteraction ParamExporter="" id="3418218621879229396" name="MouseForceField" printLog="0" stiffness="1" />
+    <RTScheduler ellapsed="25" id="94169475655920" name="RTScheduler13" printLog="0" />
 
     <!--Connections-->
     <Connection dst_id="18446744072984282088" dst_type="data" src_id="13216513" src_pin="root" src_type="out" />
     <Connection dst_id="18446744072984282088" dst_type="data" src_id="5391235382251957957" src_pin="root" src_type="in" />
     <Connection dst_id="5391235382251957957" dst_pin="loop" dst_type="out" src_id="94268740853216" src_pin="in" src_type="in" />
+    <Connection dst_id="94184607990336" dst_type="data" src_id="94620738192128" src_pin="projection" src_type="in" />
+    <Connection dst_id="94185187213904" dst_pin="resolution" dst_type="out" src_id="94620738192128" src_pin="resolution" src_type="in" />
+    <Connection dst_id="94185187062040" dst_type="data" src_id="94185186556608" src_pin="inputImage" src_type="in" />
+    <Connection dst_id="94185187032080" dst_pin="corners" dst_type="out" src_id="94185186556608" src_pin="corners" src_type="in" />
+    <Connection dst_id="94184607990336" dst_type="data" src_id="94185187032080" src_pin="projectionMatrix" src_type="in" />
+    <Connection dst_id="94185187213904" dst_pin="resolution" dst_type="out" src_id="94185187032080" src_pin="resolution" src_type="in" />
+    <Connection dst_id="94185187062040" dst_type="data" src_id="94185187213904" src_pin="image" src_type="out" />
+    <Connection dst_id="94169475655920" dst_pin="signal" dst_type="out" src_id="94185187213904" src_pin="scheduler" src_type="inout" />
 </Node>

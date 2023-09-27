@@ -8,13 +8,19 @@
             </GLRenderingFrame>
             <ShowStats filer="" name="ShowStats94513782163680" window="" />
             <SofaGui name="SofaGui93825010925600" sofaSimulationName="" window="" />
-            <NodeView alpha="0.95" borderWidth="1.5" data_color="0.392157 0.0784314 0.0784314 1" name="NodeView93825007374720" nodeRounding="12" resizePadding="4" selectionWidth="305" task_color="0.156863 0.156863 0.156863 1" viewLocation="-2797.29 -713.399 -132.502 959.841" window="external_window_140721864111736" />
+            <NodeView alpha="0.95" borderWidth="1.5" data_color="0.392157 0.0784314 0.0784314 1" name="NodeView93825007374720" nodeRounding="12" resizePadding="4" selectionWidth="305" task_color="0.156863 0.156863 0.156863 1" viewLocation="-3666.5 -1296.83 -1545.16 35.1744" window="external_window_140721864111736" />
         </CustomGuiContext>
     </Context>
     <DataNode id="18446744072984282088">
         <DataNodeGui context="0" position="-2004 -36" size="325.84 174.988" />
         <DataNodeGui context="1" position="-1828 -292" size="325.84 174.988" />
         <DataNodeGui context="2" position="-1828 -292" size="325.84 174.988" />
+    </DataNode>
+    <DataNode id="94184607990336">
+        <DataNodeGui context="0" position="-3169.61 -756.913" size="183 119.2" />
+    </DataNode>
+    <DataNode id="94185187062040">
+        <DataNodeGui context="0" position="-2523 -532" size="155 139.087" />
     </DataNode>
     <SofaLoader id="13216513">
         <NodeTaskGui context="0" position="-2362 -462" />
@@ -27,8 +33,18 @@
         <NodeTaskGui context="0" position="-692 194" />
     </BaseGeometry>
     <OpenCVProjectionCamera id="94620738192128">
-        <NodeTaskGui context="0" position="-2633.77 -598.057" />
+        <NodeTaskGui context="0" position="-2708 -682" />
     </OpenCVProjectionCamera>
+    <TextureRendering id="94185186556608">
+        <TextureRenderingGL activated="1" drawcolor="1 1 1 1" show="1" />
+        <NodeTaskGui context="0" position="-2228 -846" />
+    </TextureRendering>
+    <OpenCVProjectionToCorners id="94185187032080">
+        <NodeTaskGui context="0" position="-2735 -894" />
+    </OpenCVProjectionToCorners>
+    <OpenCVCameraStreamer id="94185187213904">
+        <NodeTaskGui context="0" position="-3044 -442" />
+    </OpenCVCameraStreamer>
     <RequiredPlugin id="13558005521371444820">
         <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
     </RequiredPlugin>
@@ -189,4 +205,7 @@
     <MouseSofaInteraction id="3418218621879229396">
         <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
     </MouseSofaInteraction>
+    <RTScheduler id="94169475655920">
+        <NodeTaskGui context="0" position="-3407.83 -440.826" />
+    </RTScheduler>
 </Node>
