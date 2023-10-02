@@ -8,11 +8,7 @@
             </GLRenderingFrame>
             <ShowStats filer="" name="ShowStats94513782163680" window="" />
             <SofaGui name="SofaGui93825010925600" sofaSimulationName="" window="" />
-<<<<<<< Updated upstream
             <NodeView alpha="0.95" borderWidth="1.5" data_color="0.392157 0.0784314 0.0784314 1" name="NodeView93825007374720" nodeRounding="12" resizePadding="4" selectionWidth="305" task_color="0.156863 0.156863 0.156863 1" viewLocation="-3666.5 -1296.83 -1545.16 35.1744" window="external_window_140721864111736" />
-=======
-            <NodeView alpha="0.95" borderWidth="1.5" data_color="0.392157 0.0784314 0.0784314 1" name="NodeView93825007374720" nodeRounding="12" resizePadding="4" selectionWidth="305" task_color="0.156863 0.156863 0.156863 1" viewLocation="-2705.37 -1415.71 591.364 666.765" window="external_window_140721864111736" />
->>>>>>> Stashed changes
         </CustomGuiContext>
     </Context>
     <DataNode id="18446744072984282088">
@@ -209,10 +205,7 @@
     <MouseSofaInteraction id="3418218621879229396">
         <SofaObjectDrawer VisualFlags="showVisualModels " show="1" />
     </MouseSofaInteraction>
-<<<<<<< Updated upstream
     <RTScheduler id="94169475655920">
         <NodeTaskGui context="0" position="-3407.83 -440.826" />
     </RTScheduler>
-=======
->>>>>>> Stashed changes
 </Node>
