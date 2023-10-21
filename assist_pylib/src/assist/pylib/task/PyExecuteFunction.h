@@ -284,7 +284,6 @@ public:
                     return;
                 }
 
-                std::cout << "HERE " << std::endl;
                 m_out_args[0]->writePy(res);
             } else if (m_out_args.size()>1) {
                 if (Py_SIZE(res) != (long int) m_out_args.size()) {
