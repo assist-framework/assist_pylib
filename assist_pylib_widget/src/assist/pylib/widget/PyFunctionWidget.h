@@ -63,49 +63,5 @@ private:
 
 };
 
-
-
-class PyArgumentWidget : public assist::visual::TWidgetData<PyFunctionArgument> {
-public:
-
-    typedef TWidgetData<PyFunctionArgument> Inherit;
-    typedef Inherit::DATA DATA;
-
-    PyArgumentWidget(typename DATA::WPtr p)
-    : Inherit(p) {}
-
-    void internal_draw(DATA * data,float /*width*/, float /*height*/) override {
-        if (ImGui::BeginCombo("Add Input", " ")) {
-            const core::LinkFactory::EntryMap & map = core::LinkFactory::getEntries();
-            for (auto it=map.cbegin();it!=map.cend();it++) {
-                for (auto it_template=it->second.cbegin();it_template!=it->second.cend();it_template++) {
-                    std::string name = it_template->second._classname;
-                    if (it_template->second._templateName.size())
-                        name+=std::string("<") + it_template->second._templateName + std::string(">");
-
-                    if (ImGui::Selectable(name.c_str(), false)) {
-                        data->beginEdit().addType(name.c_str());
-                        data->endEdit();
-                    }
-                }
-            }
-
-            ImGui::EndCombo();
-        }
-
-
-        for (unsigned n = 0; n < data->getValue().getTypes().size(); n++) {
-            const std::string & type_i = data->getValue().getTypes()[n];
-            if (ImGui::Button(type_i.c_str())) {
-                data->beginEdit().delIndex(n);
-                data->endEdit();
-            }
-        }
-    }
-
-};
-
-
-
 }
 

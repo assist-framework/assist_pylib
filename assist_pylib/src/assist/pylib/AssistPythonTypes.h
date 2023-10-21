@@ -427,62 +427,62 @@ public:
 
 };
 
-class AssistPythonTypeConv {
-public:
-    typedef std::shared_ptr<AssistPythonTypeConv> SPtr;
+//class AssistPythonTypeConv {
+//public:
+//    typedef std::shared_ptr<AssistPythonTypeConv> SPtr;
 
-    virtual PyObject * makePy(void * data) const = 0;
+//    virtual PyObject * makePy(void * data) const = 0;
 
-    virtual bool getPy(PyObject *obj,void * data) const = 0;
+//    virtual bool getPy(PyObject *obj,void * data) const = 0;
 
-    virtual NPY_TYPES getNpyType() const = 0;
+//    virtual NPY_TYPES getNpyType() const = 0;
 
-    virtual char getNpyChar() const = 0;
-};
+//    virtual char getNpyChar() const = 0;
+//};
 
-class AssistPythonTypeFactory {
-public:
-    typedef bool (*GetPyFUNC)(...);
-    typedef PyObject* (*MakePyFUNC)(...);
-    typedef NPY_TYPES (*GetNpyType)();
-    typedef char (*GetNpyChar)();
+//class AssistPythonTypeFactory {
+//public:
+//    typedef bool (*GetPyFUNC)(...);
+//    typedef PyObject* (*MakePyFUNC)(...);
+//    typedef NPY_TYPES (*GetNpyType)();
+//    typedef char (*GetNpyChar)();
 
-    template<class T>
-    static inline int add() {
-        addIntenral(typeid(T),
-                    (GetPyFUNC) &AssistPythonTypeConversion<T>::getPy,
-                    (MakePyFUNC) &AssistPythonTypeConversion<T>::makePy,
-                    (GetNpyType) &AssistPythonTypeConversion<T>::getNpyType,
-                    (GetNpyChar) &AssistPythonTypeConversion<T>::getNpyChar);
+//    template<class T>
+//    static inline int add() {
+//        addIntenral(typeid(T),
+//                    (GetPyFUNC) &AssistPythonTypeConversion<T>::getPy,
+//                    (MakePyFUNC) &AssistPythonTypeConversion<T>::makePy,
+//                    (GetNpyType) &AssistPythonTypeConversion<T>::getNpyType,
+//                    (GetNpyChar) &AssistPythonTypeConversion<T>::getNpyChar);
 
-        return 0;
-    }
+//        return 0;
+//    }
 
-    static AssistPythonTypeConv::SPtr get(const std::type_info& info);
+//    static AssistPythonTypeConv::SPtr get(const std::type_info& info);
 
-private:
+//private:
 
-    static void addIntenral(const std::type_info& info,
-                            GetPyFUNC getPyFUNC,
-                            MakePyFUNC makePyFUNC,
-                            GetNpyType getNpyType,
-                            GetNpyChar getNpyChar);
-};
+//    static void addIntenral(const std::type_info& info,
+//                            GetPyFUNC getPyFUNC,
+//                            MakePyFUNC makePyFUNC,
+//                            GetNpyType getNpyType,
+//                            GetNpyChar getNpyChar);
+//};
 
-class RegisterPyTypeConversion {
-public:
+//class RegisterPyTypeConversion {
+//public:
 
-    RegisterPyTypeConversion(const std::string& /*description*/) {}
+//    RegisterPyTypeConversion(const std::string& /*description*/) {}
 
-    template<class RealObject>
-    RegisterPyTypeConversion& add() {
-        AssistPythonTypeFactory::add<RealObject>();
-        return *this;
-    }
+//    template<class RealObject>
+//    RegisterPyTypeConversion& add() {
+//        AssistPythonTypeFactory::add<RealObject>();
+//        return *this;
+//    }
 
-    operator int() { return 0; }
+//    operator int() { return 0; }
 
-};
+//};
 
 class AssistPythonType {
 public:
