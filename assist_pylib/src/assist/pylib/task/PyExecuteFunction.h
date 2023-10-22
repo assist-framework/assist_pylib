@@ -267,16 +267,19 @@ public:
         }
 
         if (res) {
-            //            std::cout << "SIZE = " << Py_SIZE(res) << std::endl;
-            //            std::cout << "m_out_args.size:" << m_out_args.size() << std::endl;
-            if (getOutputLinks().size()==0)
-            {
-                if (res == AssistPython::returnNone())
-                    return; //no return
 
-                std::cerr << "The function has returned arguments but the component has no output" << std::endl;
-            }  else if (m_out_args.size()==1)
-            {
+            if (res == Py_None) {
+                if (m_out_args.size() != 0)
+                    std::cerr << "The python function has return NONE but the PyExecuteFunction has "  << m_out_args.size() << " output arguments" << std::endl;
+                return;
+            }
+
+            if (PyTuple_Check(res) == false) {
+                if (m_out_args.size() != 1) {
+                    std::cerr << "The python function has return ONE argument but the PyExecuteFunction has "  << m_out_args.size() << " output arguments" << std::endl;
+                    return;
+                }
+
                 core::BaseDataLinkOut * arg_res = m_out_args[0];
                 if (!arg_res->isConnected())
                 {
@@ -285,65 +288,53 @@ public:
                 }
 
                 m_out_args[0]->writePy(res);
-            } else if (m_out_args.size()>1) {
+            } else {
                 if (Py_SIZE(res) != (long int) m_out_args.size()) {
-                    std::cerr << "Wrong number of result arguments : the pyfunction returned => " << Py_SIZE(res) << " arguments whereas the component needs " << m_out_args.size() << " arguments " << std::endl;
+                    std::cerr << "The python function has return " << Py_SIZE(res) << " arguments but the PyExecuteFunction has "  << m_out_args.size() << " output arguments" << std::endl;
                     Py_DECREF(res);
-                    return ;
+                    return;
                 }
-                std::string parse;
-                bool error = false;
                 for (unsigned i=0;i<m_out_args.size();i++) {
-                    core::BaseDataLinkOut * arg_i = m_out_args[i];
-                    if (arg_i) parse += "O";
-                    //                    if (arg_i) parse += AssistPythonTypeFactory::get(arg_i->getTypeInfo())->getNpyChar();
-                    else {
-                        std::cerr << "Argument " << i << " cannot be found " << std::endl;
-                        error = true;
+                    if (!m_out_args[i]->isConnected()) {
+                        std::cerr << "The output is not connected" << std::endl;
+                        Py_DECREF(res);
+                        return;
                     }
                 }
 
-                //                std::cout << "PARSE = " << parse << std::endl;
+                std::string parse;
+                for (unsigned i=0;i<m_out_args.size();i++) {
+                    parse += "O";
+                }
 
+                std::vector<PyObject*> res_args;
+                res_args.resize(m_out_args.size(),NULL);
 
-                if (! error) {
-                    std::vector<PyObject*> res_args;
-                    res_args.resize(m_out_args.size(),NULL);
+                bool parsing = false;
+                if (m_out_args.size()==1)
+                    parsing = PyArg_ParseTuple(res, parse.c_str(), &res_args[0]);
+                else if (m_out_args.size()==2)
+                    parsing = PyArg_ParseTuple(res, parse.c_str(), &res_args[0], &res_args[1]);
+                else if (m_out_args.size()==3)
+                    parsing = PyArg_ParseTuple(res, parse.c_str(), &res_args[0], &res_args[1], &res_args[2]);
+                else if (m_out_args.size()==4)
+                    parsing = PyArg_ParseTuple(res, parse.c_str(), &res_args[0], &res_args[1], &res_args[2], &res_args[3]);
+                else if (m_out_args.size()==5)
+                    parsing = PyArg_ParseTuple(res, parse.c_str(), &res_args[0], &res_args[1], &res_args[2], &res_args[3], &res_args[4]);
+                else if (m_out_args.size()==6)
+                    parsing = PyArg_ParseTuple(res, parse.c_str(), &res_args[0], &res_args[1], &res_args[2], &res_args[3], &res_args[4], &res_args[5]);
+                else {
+                    std::cerr << "Cannot parse return argument with string " << parse << std::endl;
+                    parsing = false;
+                }
 
-                    bool parsing = false;
-                    if (m_out_args.size()==1)
-                        parsing = PyArg_ParseTuple(res, parse.c_str(), &res_args[0]);
-                    else if (m_out_args.size()==2)
-                        parsing = PyArg_ParseTuple(res, parse.c_str(), &res_args[0], &res_args[1]);
-                    else if (m_out_args.size()==3)
-                        parsing = PyArg_ParseTuple(res, parse.c_str(), &res_args[0], &res_args[1], &res_args[2]);
-                    else if (m_out_args.size()==4)
-                        parsing = PyArg_ParseTuple(res, parse.c_str(), &res_args[0], &res_args[1], &res_args[2], &res_args[3]);
-                    else if (m_out_args.size()==5)
-                        parsing = PyArg_ParseTuple(res, parse.c_str(), &res_args[0], &res_args[1], &res_args[2], &res_args[3], &res_args[4]);
-                    else if (m_out_args.size()==6)
-                        parsing = PyArg_ParseTuple(res, parse.c_str(), &res_args[0], &res_args[1], &res_args[2], &res_args[3], &res_args[4], &res_args[5]);
-                    else {
-                        std::cerr << "Cannot parse return argument with string " << parse << std::endl;
-                        parsing = false;
+                if (parsing) {
+                    for (unsigned i=0;i<res_args.size();i++) {
+                        m_out_args[i]->writePy(res_args[i]);
+                        Py_DECREF(res_args[i]);
                     }
-
-                    if (parsing) {
-                        for (unsigned i=0;i<res_args.size();i++) {
-                            if (!m_out_args[i]->isConnected())
-                            {
-                                std::cerr << "The output is not connected" << std::endl;
-                                Py_DECREF(res_args[i]);
-                                continue;
-                            }
-
-                            m_out_args[i]->writePy(res_args[i]);
-
-                            Py_DECREF(res_args[i]);
-                        }
-                    } else {
-                        std::cerr << "Cannot parse out arguments" << std::endl;
-                    }
+                } else {
+                    std::cerr << "Cannot parse out arguments" << std::endl;
                 }
             }
 
@@ -351,29 +342,6 @@ public:
         } else {
             PyErr_Print();
         }
-    }
-
-    /// Decode the template name (removing namespaces and class name)
-    std::string decodeClassName(std::string realname) {
-        size_t ntemplate = realname.find_first_of('<');
-        if (ntemplate!=std::string::npos) {
-            realname = realname.substr(0,ntemplate);
-        }
-
-        size_t npos = realname.find_last_of(':');
-        if (npos==std::string::npos) return realname;
-        else return realname.substr(npos+1,realname.size());
-    }
-
-    /// Decode the template name (removing namespaces and class name)
-    std::string decodeTemplateName(std::string realname) {
-        size_t ntemplate_begin = realname.find_first_of('<');
-        size_t ntemplate_end = realname.find_last_of('>');
-        if (ntemplate_begin!=std::string::npos && ntemplate_end!=std::string::npos) {
-            return realname.substr(ntemplate_begin+1,ntemplate_end-ntemplate_begin-1);
-        }
-
-        return "";
     }
 
     inline void update_input() {
