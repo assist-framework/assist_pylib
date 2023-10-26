@@ -211,21 +211,23 @@ class PyExecuteFunction : public assist::core::TaskNode {
 public:
 
 //    Signal d_signal;
+    Signal d_signal;
     Params<DataPyFunction> d_function;
     Params<unsigned> p_in_args;
     Params<unsigned> p_out_args;
 
     PyExecuteFunction()
-    : d_function(initParams(&d_function,"function","Link to funciton"))
+    : d_signal(initLink(&d_signal,"signal","Execute on mofification of signal"))
+    , d_function(initParams(&d_function,"function","Link to funciton"))
     , p_in_args(initParams(&p_in_args, (unsigned) 0, "input","number of input params"))
-    , p_out_args(initParams(&p_out_args,"ouput","types of output params")) {
+    , p_out_args(initParams(&p_out_args,(unsigned) 0, "ouput","types of output params")) {
 
         m_required_trigger = core::TaskRequirement_Connected::SPtr(new core::TaskRequirement_Connected({}));
         m_inputs_trigger = core::TaskInput_OnModification::SPtr(new core::TaskInput_OnModification({}));
 
         installTask("PyExecuteFunction", std::bind(&PyExecuteFunction::execute,this,std::placeholders::_1))
         .addRequirements(m_required_trigger)
-        .addInputs(m_inputs_trigger);
+        .addInputs(core::TaskInput_OnModification::create({&d_signal}));
 
         p_in_args.addCallback(std::bind(&PyExecuteFunction::update_input,this));
         p_out_args.addCallback(std::bind(&PyExecuteFunction::update_output,this));
