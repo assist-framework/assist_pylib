@@ -7,8 +7,6 @@
 #include <assist/pylib/AssistPython.h>
 #include <assist/core/type/FileName.h>
 #include <assist/core/model/TaskPolicy.h>
-#include <assist/core/factory/LinkFactory.h>
-#include <assist/core/factory/TypeConvFactory.h>
 
 namespace assist::python {
 
@@ -306,7 +304,7 @@ public:
 
                 std::string parse;
                 for (unsigned i=0;i<m_out_args.size();i++) {
-                    parse += "O";
+                    parse += 'O';
                 }
 
                 std::vector<PyObject*> res_args;

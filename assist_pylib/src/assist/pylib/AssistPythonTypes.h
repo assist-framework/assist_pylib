@@ -6,9 +6,15 @@
 #include <numpy/arrayobject.h>
 #include <iostream>
 #include <vector>
-#include <assist/pylib/module/AssistPythonModule.h>
+#include <iostream>
+#include <sstream>
+#include <memory>
+
 #include <assist/core/type/RigidTypes.h>
 #include <assist/core/type/vector.h>
+
+#include <assist/pylib/module/AssistPythonModule.h>
+#include <assist/core/factory/TypeConvFactory.h>
 
 namespace assist::python {
 
@@ -170,7 +176,7 @@ template<>
 class AssistPythonTypeConversion<Vec3d> {
 public:
     static NPY_TYPES getNpyType(){ return NPY_OBJECT; }
-    static PyObject * makePy(Vec3d * vec)
+    static PyObject * makePy(const Vec3d * vec)
     {
         _import_array();
         const int ND{ 1 };
@@ -179,7 +185,7 @@ public:
         PyObject * obj = PyArray_SimpleNew(ND,&npysize,type);
         void * pyData = PyArray_DATA((PyArrayObject*) obj);
 
-        memcpy(pyData,vec->data(),vec->size()*sizeof(double));
+        memcpy(pyData,&vec[0],vec->size()*sizeof(double));
         return obj;
 
     }
@@ -211,7 +217,7 @@ template<>
 class AssistPythonTypeConversion<Rigid3d> {
 public:
     static NPY_TYPES getNpyType(){ return NPY_OBJECT; }
-    static PyObject * makePy(Rigid3d * vec)
+    static PyObject * makePy(const Rigid3d * vec)
     {
         _import_array();
         const int ND{ 1 };
@@ -220,7 +226,7 @@ public:
         PyObject * obj = PyArray_SimpleNew(ND,&npysize,type);
         void * pyData = PyArray_DATA((PyArrayObject*) obj);
 
-        memcpy(pyData,vec->data(),vec->size()*sizeof(double));
+        memcpy(pyData,&vec[0],vec->size()*sizeof(double));
         return obj;
 
     }
@@ -440,49 +446,71 @@ public:
 //    virtual char getNpyChar() const = 0;
 //};
 
-//class AssistPythonTypeFactory {
-//public:
-//    typedef bool (*GetPyFUNC)(...);
-//    typedef PyObject* (*MakePyFUNC)(...);
-//    typedef NPY_TYPES (*GetNpyType)();
-//    typedef char (*GetNpyChar)();
+class AssistPythonTypeFactory {
+public:
+    typedef bool (*GetPyFUNC)(...);
+    typedef PyObject* (*MakePyFUNC)(...);
+    typedef NPY_TYPES (*GetNpyType)();
+    typedef char (*GetNpyChar)();
 
-//    template<class T>
-//    static inline int add() {
-//        addIntenral(typeid(T),
-//                    (GetPyFUNC) &AssistPythonTypeConversion<T>::getPy,
-//                    (MakePyFUNC) &AssistPythonTypeConversion<T>::makePy,
-//                    (GetNpyType) &AssistPythonTypeConversion<T>::getNpyType,
-//                    (GetNpyChar) &AssistPythonTypeConversion<T>::getNpyChar);
+    template<class T>
+    static inline int add() {
+        core::TypeConvFactory::RegisterConversion conv("PythonConv");
 
-//        return 0;
-//    }
+        conv.add<T,PyObject*>([](const T * in,PyObject* * out) {
+            *out = AssistPythonTypeConversion<T>::makePy(in);
+        });
 
-//    static AssistPythonTypeConv::SPtr get(const std::type_info& info);
+        conv.add<PyObject*,T>([](PyObject * const * in,T * out) {
+            if(! AssistPythonTypeConversion<T>::getPy(*in,out)) PyErr_Print();
+        });
 
-//private:
+        (*getRegisteredTypes())[typeid(T).hash_code()] = AssistPythonTypeConversion<T>::getNpyType();
+        (*getRegisteredChar())[typeid(T).hash_code()] = AssistPythonTypeConversion<T>::getNpyChar();
 
-//    static void addIntenral(const std::type_info& info,
-//                            GetPyFUNC getPyFUNC,
-//                            MakePyFUNC makePyFUNC,
-//                            GetNpyType getNpyType,
-//                            GetNpyChar getNpyChar);
-//};
+        return 0;
+    }
 
-//class RegisterPyTypeConversion {
-//public:
+    static inline NPY_TYPES getNpyType(const std::type_info& info) {
+        auto it = getRegisteredTypes()->find(info.hash_code());
+        if (it == getRegisteredTypes()->cend()) return NPY_USERDEF;
+        return it->second;
+    }
 
-//    RegisterPyTypeConversion(const std::string& /*description*/) {}
+    static inline char getNpyChar(const std::type_info& info) {
+        auto it = getRegisteredChar()->find(info.hash_code());
+        if (it == getRegisteredChar()->cend()) return 0;
+        return it->second;
+    }
 
-//    template<class RealObject>
-//    RegisterPyTypeConversion& add() {
-//        AssistPythonTypeFactory::add<RealObject>();
-//        return *this;
-//    }
+private:
 
-//    operator int() { return 0; }
+    static inline std::map<std::size_t,NPY_TYPES> * getRegisteredTypes() {
+        static std::map<std::size_t,NPY_TYPES> s_npy_type;
+        return &s_npy_type;
+    }
 
-//};
+    static inline std::map<std::size_t,char> * getRegisteredChar() {
+        static std::map<std::size_t,char> s_npy_char;
+        return &s_npy_char;
+    }
+
+};
+
+class RegisterPyTypeConversion {
+public:
+
+    RegisterPyTypeConversion(const std::string& /*description*/) {}
+
+    template<class RealObject>
+    RegisterPyTypeConversion& add() {
+        AssistPythonTypeFactory::add<RealObject>();
+        return *this;
+    }
+
+    operator int() { return 0; }
+
+};
 
 class AssistPythonType {
 public:

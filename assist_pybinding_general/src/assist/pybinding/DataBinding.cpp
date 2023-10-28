@@ -1,6 +1,5 @@
 
 #include <assist/pylib/AssistPython.h>
-//#include <assist/pybinding/TypeConversion.h>
 
 //////////////////////////////////////////////////////
 /////Evil hack to access private members            //
@@ -14,7 +13,7 @@
 #undef protected
 #undef private
 
-//#include <assist/core/components/RTScheduler.h>
+#include <assist/pybinding/TypeConversion.h>
 
 namespace assist::python::binding {
 

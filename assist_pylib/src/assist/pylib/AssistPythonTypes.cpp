@@ -1,4 +1,6 @@
 #include <assist/pylib/AssistPythonTypes.h>
+#include <assist/pylib/AssistPython.h>
+#include <assist/core/factory/TypeConvFactory.h>
 
 namespace assist::python {
 
@@ -79,35 +81,28 @@ namespace assist::python {
 //                                        GetNpyType getNpyType,
 //                                        GetNpyChar getNpyChar) {
 
-//    s_map_py_typconv[info.hash_code()] = AssistPythonTypeConv::SPtr(new AssistPythonTypeConvInFactory(getPyFUNC,makePyFUNC,getNpyType,getNpyChar));
+////    s_map_py_typconv[info.hash_code()] = AssistPythonTypeConv::SPtr(new AssistPythonTypeConvInFactory(getPyFUNC,makePyFUNC,getNpyType,getNpyChar));
 
 //}
 
-//AssistPythonTypeConv::SPtr AssistPythonTypeFactory::get(const std::type_info& info) {
-//    auto it = s_map_py_typconv.find(info.hash_code());
-//    if (it==s_map_py_typconv.cend()) return AssistPythonTypeConv::SPtr(new AssistPythonTypeConvDefault(info));
-//    else return it->second;
-//}
-
-
-//static int typ_conv_int = RegisterPyTypeConversion("RegisterPyTypeConversion")
-//.add<int>()
-//.add<float>()
-//.add<double>()
-//.add<unsigned>()
-//.add<bool>()
-//.add<std::vector<int> >()
-//.add<std::vector<float> >()
-//.add<std::vector<double> >()
-//.add<std::vector<unsigned> >()
-////.add<std::vector<bool> >() //-> not possible with the current implementation because std::vector<bool> is specialized and the method data() is deleted (the space is optimized to use only one bit per bool, which is not transcriptable to the usual way)
-//.add<std::string>()
-//.add<Vec3d>()
-//.add<Rigid3d>()
-//.add<std::vector<Vec3d>>()
-//.add<std::vector<Vec2i>>()
-//.add<std::vector<Vec2u>>()
-//.add<std::vector<Rigid3d>>();
+static int typ_conv_int = RegisterPyTypeConversion("RegisterPyTypeConversion")
+.add<int>()
+.add<float>()
+.add<double>()
+.add<unsigned>()
+.add<bool>()
+.add<std::vector<int> >()
+.add<std::vector<float> >()
+.add<std::vector<double> >()
+.add<std::vector<unsigned> >()
+//.add<std::vector<bool> >() //-> not possible with the current implementation because std::vector<bool> is specialized and the method data() is deleted (the space is optimized to use only one bit per bool, which is not transcriptable to the usual way)
+.add<std::string>()
+.add<Vec3d>()
+.add<Rigid3d>()
+.add<std::vector<Vec3d>>()
+.add<std::vector<Vec2i>>()
+.add<std::vector<Vec2u>>()
+.add<std::vector<Rigid3d>>();
 
 
 }
