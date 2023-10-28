@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.5)
-project(assist_pylib_widget)
+project(assist_pylib_imgui)
 
 set(CMAKE_CXX_STANDARD 20)
 add_compile_options(-Wall -Wextra -Wpedantic)

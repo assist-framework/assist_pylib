@@ -8,7 +8,7 @@ namespace assist::python {
 
 PyMODINIT_FUNC PyInit_libassist_pybinding_general(void) {
     static PyObject* m_assistObject = NULL;
-    if (m_assistObject == NULL) m_assistObject = PyModule_Create(Pybinding_general::getModule());
+    if (m_assistObject == NULL) m_assistObject = PyModule_Create(PyModule_general::getModule());
     return m_assistObject;
 }
 

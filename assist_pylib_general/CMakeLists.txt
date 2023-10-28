@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.5)
-project(assist_pybinding_general)
+project(assist_pylib_general)
 
 set(CMAKE_CXX_STANDARD 17)
 add_compile_options(-Wall -Wextra -Wpedantic)

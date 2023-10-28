@@ -71,7 +71,7 @@ PyObject * PyLibModule::assist_list_plugins(PyObject */*self*/, PyObject */*args
 
 
 PyObject * PyLibModule::assist_start(PyObject */*self*/, PyObject */*args*/)  {
-    std::cout << "Starting scheduler in python..."  << std::endl;
+//    std::cout << "Starting scheduler in python..."  << std::endl;
     new std::thread([=]() {
         assist::core::helper::Scheduler::start();
     });

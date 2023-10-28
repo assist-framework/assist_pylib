@@ -4,21 +4,20 @@
 
 namespace assist::python {
 
-class Pybinding_general {
+class PyModule_imgui {
 public:
 
-    static PyObject * new_vec_d(PyObject */*self*/, PyObject */*args*/);
-
+    static PyObject * open_gui(PyObject */*self*/, PyObject */*args*/);
 
     static PyModuleDef * getModule() {
         static PyMethodDef module_commands[] = {
-            {"new_vec_d",  new_vec_d, METH_VARARGS, "Get the root context."},
+            {"open_gui",  open_gui, METH_NOARGS, "Open a gui"},
             {NULL, NULL, 0, NULL}        /* Sentinel */
         };
 
-        static struct PyModuleDef libassist_pybinding_general_Module = {
+        static struct PyModuleDef libassist_pylib_imgui_Module = {
             PyModuleDef_HEAD_INIT,
-            "pybinding_general",   /* name of module */
+            "pylib_imgui",   /* name of module */
             NULL, /* module documentation, may be NULL */
             -1,       /* size of per-interpreter state of the module,
                          or -1 if the module keeps state in global variables. */
@@ -29,7 +28,7 @@ public:
             NULL
         };
 
-        return &libassist_pybinding_general_Module;
+        return &libassist_pylib_imgui_Module;
     }
 
 };
