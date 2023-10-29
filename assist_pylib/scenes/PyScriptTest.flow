@@ -1,7 +1,6 @@
 <?xml version="1.0" ?>
 <Node>
     <RequiredPlugin plugin="assist_core" />
-    <RequiredPlugin plugin="assist_glfw" />
     <RequiredPlugin plugin="assist_imgui" />
     <RequiredPlugin plugin="assist_node-editor" />
     <RequiredPlugin plugin="assist_pybinding_general" />

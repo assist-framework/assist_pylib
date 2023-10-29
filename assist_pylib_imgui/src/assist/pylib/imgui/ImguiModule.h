@@ -7,11 +7,11 @@ namespace assist::python {
 class PyModule_imgui {
 public:
 
-    static PyObject * open_gui(PyObject */*self*/, PyObject */*args*/);
+//    static PyObject * open_gui(PyObject */*self*/, PyObject */*args*/);
 
     static PyModuleDef * getModule() {
         static PyMethodDef module_commands[] = {
-            {"open_gui",  open_gui, METH_NOARGS, "Open a gui"},
+//            {"open_gui",  open_gui, METH_NOARGS, "Open a gui"},
             {NULL, NULL, 0, NULL}        /* Sentinel */
         };
 

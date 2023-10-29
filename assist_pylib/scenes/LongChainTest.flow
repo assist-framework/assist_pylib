@@ -1,7 +1,6 @@
 <?xml version="1.0" ?>
 <Node>
     <RequiredPlugin plugin="ros2_flow" />
-    <RequiredPlugin plugin="ros2_glfw" />
     <RequiredPlugin plugin="ros2_imgui" />
     <RequiredPlugin plugin="ros2_node-editor" />
     <RequiredPlugin plugin="ros2_pybinding_general" />
