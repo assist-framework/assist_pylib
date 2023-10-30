@@ -17,11 +17,12 @@ file(GLOB_RECURSE SOURCE_FILES
 
 find_package(assist_core REQUIRED)
 find_package(assist_imgui REQUIRED)
+find_package(assist_node-editor REQUIRED)
 find_package(assist_pylib REQUIRED)
 find_package(imguicolortextedit REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
-target_link_libraries(${PROJECT_NAME} assist_core assist_imgui assist_pylib imguicolortextedit)
+target_link_libraries(${PROJECT_NAME} assist_core assist_imgui assist_pylib  assist_node-editor imguicolortextedit)
 #set_target_properties(${PROJECT_NAME} PROPERTIES LINKER_LANGUAGE CXX)
 
 create_package()
