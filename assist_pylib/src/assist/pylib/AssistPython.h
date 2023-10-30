@@ -203,6 +203,11 @@ public:
         return AssistPythonType::makePyNew<T>(args...);
     }
 
+    template<typename T>
+    static inline PyObject* makePyNew(T * obj) {
+        return AssistPythonType::makePyNew<T>(obj);
+    }
+
     class RegisterCommand {
     public:
 

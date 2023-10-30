@@ -24,6 +24,7 @@ target_link_libraries(${PROJECT_NAME}
     assist_core
     assist_pylib
     assist_imgui
+    GL GLU GLEW
 )
 
 create_package()

@@ -4,19 +4,20 @@
 
 namespace assist::python {
 
-//PyObject * PyModule_imgui::open_gui(PyObject */*self*/, PyObject * /*args*/) {
+PyObject * PyModule_imgui::get_io(PyObject */*self*/, PyObject * /*args*/) {
+    return AssistPython::makePyPtr(&ImGui::GetIO());
+}
 
-//    assist::core::helper::Scheduler::executeLater([]() {
-//        auto window_glfw = assist::visual::MainWindow::create<assist::visual::ImGuiMainWindow>("Assist blueprint", false, 25);
-//        if (window_glfw==NULL) std::cerr << "Cannot create glfw window" << std::endl;
+PyObject * PyModule_imgui::get_draw_data(PyObject */*self*/, PyObject * /*args*/) {
+    return AssistPython::makePyPtr(ImGui::GetDrawData());
+}
 
-//        assist::core::Context::getRootContext()->internalData().get_or_create<assist::visual::CustomGuiContext>()->setWindow(window_glfw);
+PyObject * PyModule_imgui::INDEX_SIZE(PyObject */*self*/, PyObject * /*args*/) {
+    return AssistPython::makePy<unsigned>(sizeof(ImDrawIdx));
+}
 
-//        std::cout << "OPEN GUI..." << std::endl;
-//    });
-
-//    return AssistPython::returnNone();
-//}
-
+PyObject * PyModule_imgui::VERTEX_SIZE(PyObject */*self*/, PyObject * /*args*/) {
+    return AssistPython::makePy<unsigned>(sizeof(ImDrawVert));
+}
 
 }

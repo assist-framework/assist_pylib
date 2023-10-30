@@ -549,11 +549,17 @@ public:
         return AssistPythonModule::createPyObject(wrapper);
     }
 
-
     //copy data to python object (delete if python delete the object)
     template<class T, typename... Args>
     static inline PyObject * makePyNew(Args&&... args) {
         T * obj = new T(args...);
+        PyWrapper::SPtr wrapper(new TPyWrapperNew<T>(obj));
+        return AssistPythonModule::createPyObject(wrapper);
+    }
+
+    //copy data to python object (delete if python delete the object)
+    template<class T>
+    static inline PyObject * makePyNew(T * obj) {
         PyWrapper::SPtr wrapper(new TPyWrapperNew<T>(obj));
         return AssistPythonModule::createPyObject(wrapper);
     }
