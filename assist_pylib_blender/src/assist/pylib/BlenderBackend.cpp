@@ -52,8 +52,19 @@ void BlenderBackend::pollEvents() {
     io.DisplaySize[0] = DisplaySize[0];
     io.DisplaySize[1] = DisplaySize[1];
 
+    io.WantCaptureMouse = true;
+    io.WantCaptureKeyboard = true;
+    io.WantTextInput = true;
+
     for (unsigned i=0;i<ImGuiKey_COUNT;i++) {
         io.AddKeyEvent((ImGuiKey) i, keys[i]);
+
+        if (! keys[i]) continue;
+        if (io.KeysData[i].DownDuration>=0.) continue;
+
+        if (i>=ImGuiKey_A && i<=ImGuiKey_Z) {
+            io.AddInputCharacter(i-ImGuiKey_A+'a');
+        }
     }
 
 //    io.AddKeyEvent(ImGuiKey_A, true);

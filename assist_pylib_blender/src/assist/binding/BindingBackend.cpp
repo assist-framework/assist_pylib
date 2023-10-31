@@ -120,8 +120,10 @@ int bind_backend = AssistPython::RegisterCommand()
         return AssistPython::returnError("Wrong type of keys");
 
     unsigned totalSize = PyArray_SIZE(array);
-    if (totalSize != ImGuiKey_COUNT)
+    if (totalSize != ImGuiKey_COUNT) {
+        std::cerr << "Script Size = " << totalSize << " whereas imgui size = " << ImGuiKey_COUNT << std::endl;
         return AssistPython::returnError("Wrong size of keys");
+    }
 
     int * data = (int*) PyArray_DATA(array);
 

@@ -21,7 +21,7 @@ class GlobalImgui:
     mouse_middle_pressed = False
     ui_scale = 1.0
     mouse_wheel = 0
-    keys = numpy.zeros(652, dtype=numpy.int32)
+    keys = numpy.zeros(pylib_blender.get_size_key(), dtype=numpy.int32)
     
     @classmethod
     def get(cls):

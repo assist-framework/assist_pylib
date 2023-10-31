@@ -11,4 +11,8 @@ PyObject * PyModule_blender::get_backend(PyObject */*self*/, PyObject * /*args*/
     return AssistPython::makePyPtr(BlenderBackend::getBlenderBackend());
 }
 
+PyObject * PyModule_blender::get_size_key(PyObject */*self*/, PyObject * /*args*/) {
+    return AssistPython::makePy<unsigned>((unsigned) ImGuiKey_COUNT);
+}
+
 }
