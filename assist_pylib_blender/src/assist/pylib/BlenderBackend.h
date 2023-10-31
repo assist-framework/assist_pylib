@@ -9,7 +9,11 @@ namespace assist::python {
 class BlenderBackend : public visual::WindowBackend {
 public:
 
-    BlenderBackend() {
+    BlenderBackend()
+    : m_create_object_func(NULL)
+    , m_delete_object_func(NULL)
+    , m_rename_object_func(NULL)
+    , m_pos_to_blender_func(NULL) {
         core::Context::getRootContext()->internalData().get_or_create<visual::CustomGuiContext>(this);
 
         MousePos[0] = 0;
@@ -51,6 +55,22 @@ public:
 
     void update();
 
+    PyObject * create_blender_object(const std::string & name);
+
+    PyObject * delete_blender_object(PyObject * obj);
+
+    PyObject * rename_blender_object(PyObject * obj,const std::string & name);
+
+    PyObject * pos_to_blender(PyObject * obj,const std::vector<Vec3d> & pos);
+
+    void set_create_object_func(PyObject * f) { m_create_object_func = f; }
+
+    void set_delete_object_func(PyObject * f) { m_delete_object_func = f; }
+
+    void set_rename_object_func(PyObject * f) { m_rename_object_func = f; }
+
+    void set_pos_to_blender_func(PyObject * f) { m_pos_to_blender_func = f; }
+
     static BlenderBackend * getBlenderBackend();
 
     int MouseWheel;
@@ -61,9 +81,13 @@ public:
     int DisplaySize[2];
     int keys[ImGuiKey_COUNT];
     float frequency;
-
 private:
     void pollEvents();
+
+    PyObject * m_create_object_func;
+    PyObject * m_delete_object_func;
+    PyObject * m_rename_object_func;
+    PyObject * m_pos_to_blender_func;
 };
 
 }

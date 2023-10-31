@@ -233,7 +233,7 @@ public:
 
     void execute (core::TaskEvent* ) {
         auto func = AssistPython::getPyFunction(d_function.getValue().getFunctionName().c_str(),
-                                              d_function.getValue().getModule().c_str());
+                                                d_function.getValue().getModule().c_str());
 
         if (!func.isValid())  {
             std::cerr << "Function is not valid or does not exists" << std::endl;

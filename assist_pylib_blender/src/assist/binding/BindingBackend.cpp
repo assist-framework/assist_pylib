@@ -157,6 +157,54 @@ int bind_backend = AssistPython::RegisterCommand()
 
     return AssistPython::returnNone();
 })
+.add<BlenderBackend>("set_create_object_func", "Get an object from the graph",
+[] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
+    BlenderBackend * backend = AssistPython::reinterpret_self<BlenderBackend>(self);
+    if (backend == NULL) return AssistPython::returnError("Error io is not initialized");
+
+    PyObject * func;
+    if (!PyArg_ParseTuple(args, "O", &func)) return AssistPython::returnError("Cannot parse array");
+
+    backend->set_create_object_func(func);
+
+    return AssistPython::returnNone();
+})
+.add<BlenderBackend>("set_delete_object_func", "Get an object from the graph",
+[] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
+    BlenderBackend * backend = AssistPython::reinterpret_self<BlenderBackend>(self);
+    if (backend == NULL) return AssistPython::returnError("Error io is not initialized");
+
+    PyObject * func;
+    if (!PyArg_ParseTuple(args, "O", &func)) return AssistPython::returnError("Cannot parse array");
+
+    backend->set_delete_object_func(func);
+
+    return AssistPython::returnNone();
+})
+.add<BlenderBackend>("set_rename_object_func", "Get an object from the graph",
+[] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
+    BlenderBackend * backend = AssistPython::reinterpret_self<BlenderBackend>(self);
+    if (backend == NULL) return AssistPython::returnError("Error io is not initialized");
+
+    PyObject * func;
+    if (!PyArg_ParseTuple(args, "O", &func)) return AssistPython::returnError("Cannot parse array");
+
+    backend->set_rename_object_func(func);
+
+    return AssistPython::returnNone();
+})
+.add<BlenderBackend>("set_pos_to_blender_func", "Get an object from the graph",
+[] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
+    BlenderBackend * backend = AssistPython::reinterpret_self<BlenderBackend>(self);
+    if (backend == NULL) return AssistPython::returnError("Error io is not initialized");
+
+    PyObject * func;
+    if (!PyArg_ParseTuple(args, "O", &func)) return AssistPython::returnError("Cannot parse array");
+
+    backend->set_pos_to_blender_func(func);
+
+    return AssistPython::returnNone();
+})
 ;
 
 }

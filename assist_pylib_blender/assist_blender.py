@@ -3,6 +3,7 @@ import bgl as gl
 import gpu
 from bpy.props import IntProperty, FloatProperty
 import numpy
+import bmesh
 
 import libassist_pylib as pylib
 import libassist_pylib_blender as pylib_blender
@@ -168,3 +169,7 @@ class ModalOperator(bpy.types.Operator):
     
 bpy.utils.register_class(ModalOperator)
 bpy.ops.object.modal_operator('INVOKE_DEFAULT')
+
+
+def assist_create_object(NAME):
+    print(NAME)
