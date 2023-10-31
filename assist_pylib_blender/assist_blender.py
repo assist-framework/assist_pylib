@@ -6,7 +6,49 @@ import numpy
 import bmesh
 
 import libassist_pylib as pylib
+import libassist_pylib_imgui as pylib_imgui
 import libassist_pylib_blender as pylib_blender
+
+def assist_create_object(NAME):
+    for obj in bpy.context.scene.objects:
+        if obj.name == NAME:
+            return obj
+
+    mesh_data = bpy.data.meshes.new(NAME)
+    mesh_data.update()
+
+    obj = bpy.data.objects.new(NAME, mesh_data)
+    scene = bpy.context.scene
+    bpy.context.collection.objects.link(obj)
+    return obj
+
+def assist_delete_object(OBJ):
+    bpy.context.collection.objects.unlink(OBJ)
+
+
+def assist_rename_object(OBJ,NAME):
+    for obj in bpy.context.scene.objects:
+        if obj == OBJ:
+            obj.name = NAME
+
+def assist_set_pos_to_blender(OBJ,POS):
+    print(POS)
+    for obj in bpy.context.scene.objects:
+        if obj == OBJ:
+            mesh=obj.data
+            if len(mesh.vertices)*3 == len(POS):
+                print("SAME SIZE")
+                mesh.vertices.foreach_set('co',POS)
+            else :
+                mesh.clear_geometry()
+                pos_sz=int(len(POS)/3)
+                pos = numpy.reshape(POS, (pos_sz, 3)).tolist()
+                mesh.from_pydata(pos, [], [])
+                mesh.update()
+            obj.update_tag(refresh={'DATA'})
+            return
+
+    print("CANNOT FIND OBJECT")
 
 class GlobalImgui:
     # Simple Singleton pattern, use GlobalImgui.get() rather
@@ -23,19 +65,27 @@ class GlobalImgui:
     ui_scale = 1.0
     mouse_wheel = 0
     keys = numpy.zeros(pylib_blender.get_size_key(), dtype=numpy.int32)
-    
+
     @classmethod
     def get(cls):
         if cls._instance is None:
             cls._instance = GlobalImgui()
-            cls._instance.init()            
+            cls._instance.init()
         return cls._instance
-    
+
     def init(self):
         backend = pylib_blender.get_backend()
+        backend.set_create_object_func(assist_create_object)
+        backend.set_delete_object_func(assist_delete_object)
+        backend.set_rename_object_func(assist_rename_object)
+        backend.set_pos_to_blender_func(assist_set_pos_to_blender)
         backend.init()
-        bpy.types.SpaceConsole.draw_handler_add(self.draw, (bpy.types.SpaceConsole,), 'WINDOW', 'POST_PIXEL')        
-    
+
+        if "Assist_scene" in bpy.context.scene.collection:
+            backend.load_scene(bpy.context.scene.collection["Assist_scene"])
+
+        bpy.types.SpaceConsole.draw_handler_add(self.draw, (bpy.types.SpaceConsole,), 'WINDOW', 'POST_PIXEL')
+
     def draw(self, CurrentSpaceType):
         backend = pylib_blender.get_backend()
         backend.set_display_size(self.window_width,self.window_height)
@@ -45,11 +95,13 @@ class GlobalImgui:
         backend.mouse_wheel(self.mouse_wheel)
         backend.set_keys(self.keys)
         self.mouse_wheel = 0
-        
-        backend.update()
-        
+
+        backend.draw()
+
+        bpy.context.scene.collection["Assist_scene"] = backend.get_scene_path()
+
         #print("Mouse coords are",self.mouse_x,self.mouse_y)
-        
+
 class ModalOperator(bpy.types.Operator):
     """Move an object with the mouse, example"""
     bl_idname = "object.modal_operator"
@@ -63,60 +115,69 @@ class ModalOperator(bpy.types.Operator):
                 GUI.keys[IMGUI_KEY] = 0
             return True
         return False
-                
+
     def redraw(self, GUI, area, event):
-        
         if event.type=='LEFTMOUSE':
             if event.value == 'PRESS':
                 GUI.mouse_left_pressed = True
-            elif event.value == 'RELEASE':  
-                GUI.mouse_left_pressed = False  
+            elif event.value == 'RELEASE':
+                GUI.mouse_left_pressed = False
         elif event.type=='RIGHTMOUSE':
             if event.value == 'PRESS':
                 GUI.mouse_right_pressed = True
-            elif event.value == 'RELEASE':  
-                GUI.mouse_right_pressed = False 
-        elif event.type=='MIDDLEMOUSE': 
+            elif event.value == 'RELEASE':
+                GUI.mouse_right_pressed = False
+        elif event.type=='MIDDLEMOUSE':
             if event.value == 'PRESS':
                 GUI.mouse_middle_pressed = True
-            elif event.value == 'RELEASE':  
-                GUI.mouse_middle_pressed = False 
-        elif event.type=='WHEELUPMOUSE': 
+            elif event.value == 'RELEASE':
+                GUI.mouse_middle_pressed = False
+        elif event.type=='WHEELUPMOUSE':
             GUI.mouse_wheel = 1
         elif event.type=='WHEELDOWNMOUSE':
             GUI.mouse_wheel = -1
         elif event.type == 'TIMER':
             area.tag_redraw()
-            
+
         x = event.mouse_x
-        y = event.mouse_y            
+        y = event.mouse_y
         GUI.ui_scale = bpy.context.preferences.view.ui_scale
         GUI.window_width = int(area.width)
         GUI.window_height = int(area.height-25)
         GUI.mouse_x = int(x-area.x)
         GUI.mouse_y = int((area.height - (y - area.y+25)))
-        
+
         #Test keys only if we are inside the window (the return true/false also block blender-clicks when mouse is on imgui
         if GUI.mouse_x>0 and GUI.mouse_x<area.x+area.width and GUI.mouse_y>0 and GUI.mouse_y<GUI.window_height:
             self.testKey(GUI,event,'LEFT_ARROW',513)
             self.testKey(GUI,event,'RIGHT_ARROW',514)
             self.testKey(GUI,event,'UP_ARROW',515)
             self.testKey(GUI,event,'DOWN_ARROW',516)
-                        
+
             self.testKey(GUI,event,'HOME', 519)
             self.testKey(GUI,event,'END', 520)
-            
+
             self.testKey(GUI,event,'DEL',522)
-                        
+
             self.testKey(GUI,event,'SPACE', 524)
-            
-            self.testKey(GUI,event,'LEFT_CTRL',527)            
+            self.testKey(GUI,event,'RET',525)
+
+            self.testKey(GUI,event,'LEFT_CTRL',527)
             self.testKey(GUI,event,'LEFT_SHIFT', 528)
-                        
+
             self.testKey(GUI,event,'RIGHT_CTRL', 531)
 
             self.testKey(GUI,event,'ZERO',536)
-            
+            self.testKey(GUI,event,'ONE',537)
+            self.testKey(GUI,event,'TWO',538)
+            self.testKey(GUI,event,'THREE',539)
+            self.testKey(GUI,event,'FOUR',540)
+            self.testKey(GUI,event,'FIVE',541)
+            self.testKey(GUI,event,'SIX',542)
+            self.testKey(GUI,event,'SEVEN',543)
+            self.testKey(GUI,event,'EIGHT',544)
+            self.testKey(GUI,event,'NINE',545)
+
             self.testKey(GUI,event,'A',546)
             self.testKey(GUI,event,'B',547)
             self.testKey(GUI,event,'C',548)
@@ -143,10 +204,18 @@ class ModalOperator(bpy.types.Operator):
             self.testKey(GUI,event,'X',569)
             self.testKey(GUI,event,'Y',570)
             self.testKey(GUI,event,'Z',571)
-            
+
             self.testKey(GUI,event,'NUMPAD_0',600)
             self.testKey(GUI,event,'NUMPAD_1',601)
-            
+            self.testKey(GUI,event,'NUMPAD_2',602)
+            self.testKey(GUI,event,'NUMPAD_3',603)
+            self.testKey(GUI,event,'NUMPAD_4',604)
+            self.testKey(GUI,event,'NUMPAD_5',605)
+            self.testKey(GUI,event,'NUMPAD_6',606)
+            self.testKey(GUI,event,'NUMPAD_7',607)
+            self.testKey(GUI,event,'NUMPAD_8',608)
+            self.testKey(GUI,event,'NUMPAD_9',609)
+
             return True
         return False
 
@@ -158,18 +227,18 @@ class ModalOperator(bpy.types.Operator):
                 INSIDE = self.redraw(GUI, area,event)
                 if INSIDE:
                     return {'RUNNING_MODAL'}
-        
+
         return {'PASS_THROUGH'}
 
     def invoke(self, context, event):
         self.m_timer = context.window_manager.event_timer_add(0.02, window=context.window)
         context.window_manager.modal_handler_add(self)
         return {'RUNNING_MODAL'}
-    
-    
+
+
 bpy.utils.register_class(ModalOperator)
 bpy.ops.object.modal_operator('INVOKE_DEFAULT')
 
 
-def assist_create_object(NAME):
-    print(NAME)
+
+

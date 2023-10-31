@@ -3,6 +3,7 @@
 #include <GL/glu.h>
 
 #include <assist/pylib/BlenderBackend.h>
+#include <assist/core/helper/FileRepository.h>
 
 namespace assist::python {
 
@@ -148,7 +149,7 @@ int bind_backend = AssistPython::RegisterCommand()
 
     return AssistPython::returnNone();
 })
-.add<BlenderBackend>("update", "Get an object from the graph",
+.add<BlenderBackend>("draw", "Get an object from the graph",
 [] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
     BlenderBackend * io = AssistPython::reinterpret_self<BlenderBackend>(self);
     if (io == NULL) return AssistPython::returnError("Error io is not initialized");
@@ -205,6 +206,44 @@ int bind_backend = AssistPython::RegisterCommand()
 
     return AssistPython::returnNone();
 })
+.add<BlenderBackend>("get_scene_path", "Get an object from the graph",
+[] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
+    BlenderBackend * backend = AssistPython::reinterpret_self<BlenderBackend>(self);
+    if (backend == NULL) return AssistPython::returnError("Error io is not initialized");
+
+    return AssistPython::makePy<std::string>(core::helper::FileRepository::getScenePath());
+})
+.add<BlenderBackend>("load_scene", "Get an object from the graph",
+[] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
+    BlenderBackend * backend = AssistPython::reinterpret_self<BlenderBackend>(self);
+    if (backend == NULL) return AssistPython::returnError("Error io is not initialized");
+
+    auto pargs = AssistPython::parseArguments<std::string>(args);
+    if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
+
+    std::string * filename = pargs->template get<0>();
+
+    if(filename->empty()) return AssistPython::returnNone();
+
+    std::cout << "LOADING " << *filename << std::endl;
+    if (assist::core::Context::getRootContext()->loadXML(*filename,true))
+    {
+        if (std::filesystem::exists(*filename + std::string(".view")))
+        {
+            if(! assist::core::Context::getRootContext()->loadView(*filename + std::string(".view")))
+            {
+                std::cerr << "View file not loaded" << std::endl;
+            }
+        }
+        else
+            std::cerr << "View file does not exist" << std::endl;
+    } else {
+        return AssistPython::returnError("FILE NOT LOADED");
+    }
+
+    return AssistPython::returnNone();
+})
+
 ;
 
 }
