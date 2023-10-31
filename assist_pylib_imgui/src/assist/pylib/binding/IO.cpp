@@ -103,30 +103,33 @@ int bind_io = AssistPython::RegisterCommand()
 })
 .add<ImGuiIO>("set_keys", "Get an object from the graph",
 [] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
-    _import_array();
+//    _import_array();
 
-    PyObject * obj;
-    if (!PyArg_ParseTuple(args, "O", &obj)) return AssistPython::returnError("Cannot parse array");
+//    PyObject * obj;
+//    if (!PyArg_ParseTuple(args, "O", &obj)) return AssistPython::returnError("Cannot parse array");
 
-//    std::cout << AssistPython::type(obj) << std::endl;
-    PyArrayObject * array = (PyArrayObject*) obj;
+////    std::cout << AssistPython::type(obj) << std::endl;
+//    PyArrayObject * array = (PyArrayObject*) obj;
 
-    NPY_TYPES type = (NPY_TYPES) PyArray_TYPE(array);
-    if (type != NPY_INT)
-        return AssistPython::returnError("Wrong type of keys");
+//    NPY_TYPES type = (NPY_TYPES) PyArray_TYPE(array);
+//    if (type != NPY_INT)
+//        return AssistPython::returnError("Wrong type of keys");
 
-    unsigned totalSize = PyArray_SIZE(array);
-    if (totalSize != ImGuiKey_COUNT)
-        return AssistPython::returnError("Wrong size of keys");
+//    unsigned totalSize = PyArray_SIZE(array);
+//    if (totalSize != ImGuiKey_COUNT)
+//        return AssistPython::returnError("Wrong size of keys");
 
-    int * data = (int*) PyArray_DATA(array);
+//    int * data = (int*) PyArray_DATA(array);
 
-    ImGuiIO * io = AssistPython::reinterpret_self<ImGuiIO>(self);
-    if (io == NULL) return AssistPython::returnError("Error io is not initialized");
+//    ImGuiIO * io = AssistPython::reinterpret_self<ImGuiIO>(self);
+//    if (io == NULL) return AssistPython::returnError("Error io is not initialized");
 
-    for (unsigned i=0;i<ImGuiKey_COUNT;i++) {
-        io->AddKeyEvent((ImGuiKey) i,data[i]);
-    }
+//    io->WantCaptureKeyboard = true;
+//    io->WantTextInput = true;
+
+//    for (unsigned i=0;i<ImGuiKey_COUNT;i++) {
+//        if (data[i]) io->AddKeyEvent((ImGuiKey) i,data[i]);
+//    }
 
     return AssistPython::returnNone();
 })

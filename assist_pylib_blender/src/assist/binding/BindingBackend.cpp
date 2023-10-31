@@ -1,0 +1,160 @@
+#include <GL/glew.h>
+#include <GL/gl.h>
+#include <GL/glu.h>
+
+#include <assist/pylib/BlenderBackend.h>
+
+namespace assist::python {
+
+int bind_backend = AssistPython::RegisterCommand()
+.add<BlenderBackend>("display_size", "Get an object from the graph",
+[] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
+    BlenderBackend * io = AssistPython::reinterpret_self<BlenderBackend>(self);
+    if (io == NULL) return AssistPython::returnError("Error the root context is not initialized");
+
+    int width = io->DisplaySize[0];
+    int height = io->DisplaySize[1];
+
+    return Py_BuildValue("II",width,height);
+})
+.add<BlenderBackend>("set_display_size", "Get an object from the graph",
+[] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
+    auto pargs = AssistPython::parseArguments<int,int>(args);
+    if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
+
+    BlenderBackend * io = AssistPython::reinterpret_self<BlenderBackend>(self);
+    if (io == NULL) return AssistPython::returnError("Error io is not initialized");
+
+    int * width = pargs->template get<0>();
+    int * height = pargs->template get<1>();
+
+    io->DisplaySize[0] = *width;
+    io->DisplaySize[1] = *height;
+
+    return AssistPython::returnNone();
+})
+//.add<BlenderBackend>("display_fb_scale", "Get an object from the graph",
+//[] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
+//    BlenderBackend * io = AssistPython::reinterpret_self<BlenderBackend>(self);
+//    if (io == NULL) return AssistPython::returnError("Error the root context is not initialized");
+
+//    int width = io->DisplayFramebufferScale[0];
+//    int height = io->DisplayFramebufferScale[1];
+
+//    return Py_BuildValue("II",width,height);
+//})
+.add<BlenderBackend>("set_font_global_scale", "Get an object from the graph",
+[] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
+    auto pargs = AssistPython::parseArguments<float>(args);
+    if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
+
+    BlenderBackend * io = AssistPython::reinterpret_self<BlenderBackend>(self);
+    if (io == NULL) return AssistPython::returnError("Error io is not initialized");
+
+    float * scale = pargs->template get<0>();
+
+    io->FontGlobalScale = *scale;
+
+    return AssistPython::returnNone();
+})
+.add<BlenderBackend>("set_mouse_pos", "Get an object from the graph",
+[] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
+    auto pargs = AssistPython::parseArguments<int,int>(args);
+    if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
+
+    BlenderBackend * io = AssistPython::reinterpret_self<BlenderBackend>(self);
+    if (io == NULL) return AssistPython::returnError("Error io is not initialized");
+
+    int * x = pargs->template get<0>();
+    int * y = pargs->template get<1>();
+
+    io->MousePos[0] = *x;
+    io->MousePos[1] = *y;
+
+    return AssistPython::returnNone();
+})
+.add<BlenderBackend>("mouse_state", "Get an object from the graph",
+[] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
+    auto pargs = AssistPython::parseArguments<bool,bool,bool>(args);
+    if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
+
+    BlenderBackend * io = AssistPython::reinterpret_self<BlenderBackend>(self);
+    if (io == NULL) return AssistPython::returnError("Error io is not initialized");
+
+    bool * pressed_left = pargs->template get<0>();
+    bool * pressed_right = pargs->template get<1>();
+    bool * pressed_middle = pargs->template get<2>();
+
+    io->MouseDown[0] = *pressed_left;
+    io->MouseDown[1] = *pressed_right;
+    io->MouseDown[2] = *pressed_middle;
+
+    return AssistPython::returnNone();
+})
+.add<BlenderBackend>("mouse_wheel", "Get an object from the graph",
+[] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
+    auto pargs = AssistPython::parseArguments<int>(args);
+    if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
+
+    BlenderBackend * io = AssistPython::reinterpret_self<BlenderBackend>(self);
+    if (io == NULL) return AssistPython::returnError("Error io is not initialized");
+
+    int * wheel = pargs->template get<0>();
+
+    io->MouseWheel = *wheel;
+
+    return AssistPython::returnNone();
+})
+.add<BlenderBackend>("set_keys", "Get an object from the graph",
+[] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
+    _import_array();
+
+    PyObject * obj;
+    if (!PyArg_ParseTuple(args, "O", &obj)) return AssistPython::returnError("Cannot parse array");
+
+//    std::cout << AssistPython::type(obj) << std::endl;
+    PyArrayObject * array = (PyArrayObject*) obj;
+
+    NPY_TYPES type = (NPY_TYPES) PyArray_TYPE(array);
+    if (type != NPY_INT)
+        return AssistPython::returnError("Wrong type of keys");
+
+    unsigned totalSize = PyArray_SIZE(array);
+    if (totalSize != ImGuiKey_COUNT)
+        return AssistPython::returnError("Wrong size of keys");
+
+    int * data = (int*) PyArray_DATA(array);
+
+    BlenderBackend * io = AssistPython::reinterpret_self<BlenderBackend>(self);
+    if (io == NULL) return AssistPython::returnError("Error io is not initialized");
+
+//    io->WantCaptureKeyboard = true;
+//    io->WantTextInput = true;
+
+    for (unsigned i=0;i<ImGuiKey_COUNT;i++) {
+        io->keys[i] = data[i];
+    }
+
+    return AssistPython::returnNone();
+})
+.add<BlenderBackend>("init", "Get an object from the graph",
+[] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
+    BlenderBackend * io = AssistPython::reinterpret_self<BlenderBackend>(self);
+    if (io == NULL) return AssistPython::returnError("Error io is not initialized");
+
+    io->init();
+
+    return AssistPython::returnNone();
+})
+.add<BlenderBackend>("update", "Get an object from the graph",
+[] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
+    BlenderBackend * io = AssistPython::reinterpret_self<BlenderBackend>(self);
+    if (io == NULL) return AssistPython::returnError("Error io is not initialized");
+
+    io->update();
+
+    return AssistPython::returnNone();
+})
+;
+
+}

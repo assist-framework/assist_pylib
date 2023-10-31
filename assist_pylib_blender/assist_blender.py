@@ -5,7 +5,6 @@ from bpy.props import IntProperty, FloatProperty
 import numpy
 
 import libassist_pylib as pylib
-import libassist_pylib_imgui as imgui
 import libassist_pylib_blender as pylib_blender
 
 class GlobalImgui:
@@ -32,20 +31,21 @@ class GlobalImgui:
         return cls._instance
     
     def init(self):
-        pylib_blender.create_window()
+        backend = pylib_blender.get_backend()
+        backend.init()
         bpy.types.SpaceConsole.draw_handler_add(self.draw, (bpy.types.SpaceConsole,), 'WINDOW', 'POST_PIXEL')        
     
     def draw(self, CurrentSpaceType):
-        io = imgui.get_io()
-        io.set_display_size(self.window_width,self.window_height)
-        io.set_mouse_pos(self.mouse_x,self.mouse_y)
-        io.set_font_global_scale(self.ui_scale)
-        io.mouse_state(self.mouse_left_pressed, self.mouse_right_pressed, self.mouse_middle_pressed)
-        io.mouse_wheel(self.mouse_wheel)
-        io.set_keys(self.keys)
+        backend = pylib_blender.get_backend()
+        backend.set_display_size(self.window_width,self.window_height)
+        backend.set_mouse_pos(self.mouse_x,self.mouse_y)
+        backend.set_font_global_scale(self.ui_scale)
+        backend.mouse_state(self.mouse_left_pressed, self.mouse_right_pressed, self.mouse_middle_pressed)
+        backend.mouse_wheel(self.mouse_wheel)
+        backend.set_keys(self.keys)
         self.mouse_wheel = 0
         
-        pylib_blender.update_imgui()
+        backend.update()
         
         #print("Mouse coords are",self.mouse_x,self.mouse_y)
         
@@ -60,6 +60,8 @@ class ModalOperator(bpy.types.Operator):
                 GUI.keys[IMGUI_KEY] = 1
             else:
                 GUI.keys[IMGUI_KEY] = 0
+            return True
+        return False
                 
     def redraw(self, GUI, area, event):
         
@@ -95,12 +97,49 @@ class ModalOperator(bpy.types.Operator):
         
         #Test keys only if we are inside the window (the return true/false also block blender-clicks when mouse is on imgui
         if GUI.mouse_x>0 and GUI.mouse_x<area.x+area.width and GUI.mouse_y>0 and GUI.mouse_y<GUI.window_height:
-            self.testKey(GUI,event,'A',65)
-            self.testKey(GUI,event,'B',66)
-            self.testKey(GUI,event,'C',67)
-            self.testKey(GUI,event,'D',68)
+            self.testKey(GUI,event,'A',546)
+            self.testKey(GUI,event,'B',547)
+            self.testKey(GUI,event,'C',548)
+            self.testKey(GUI,event,'D',549)
+            self.testKey(GUI,event,'E',550)
+            self.testKey(GUI,event,'F',551)
+            self.testKey(GUI,event,'G',552)
+            self.testKey(GUI,event,'H',553)
+            self.testKey(GUI,event,'I',554)
+            self.testKey(GUI,event,'J',555)
+            self.testKey(GUI,event,'K',556)
+            self.testKey(GUI,event,'L',557)
+            self.testKey(GUI,event,'M',558)
+            self.testKey(GUI,event,'N',559)
+            self.testKey(GUI,event,'O',560)
+            self.testKey(GUI,event,'P',561)
+            self.testKey(GUI,event,'Q',562)
+            self.testKey(GUI,event,'R',563)
+            self.testKey(GUI,event,'S',564)
+            self.testKey(GUI,event,'T',565)
+            self.testKey(GUI,event,'U',566)
+            self.testKey(GUI,event,'V',567)
+            self.testKey(GUI,event,'W',568)
+            self.testKey(GUI,event,'X',569)
+            self.testKey(GUI,event,'Y',570)
+            self.testKey(GUI,event,'Z',571)
             
             self.testKey(GUI,event,'ZERO',536)
+            
+            self.testKey(GUI,event,'DEL',522)
+            
+            self.testKey(GUI,event,'LEFT_ARROW',513)
+            self.testKey(GUI,event,'RIGHT_ARROW',514)
+            self.testKey(GUI,event,'UP_ARROW',515)
+            self.testKey(GUI,event,'DOWN_ARROW',516)
+            
+            self.testKey(GUI,event,'SPACE', 524)
+            
+            self.testKey(GUI,event,'RIGHT_CTRL', 531)
+            self.testKey(GUI,event,'LEFT_CTRL',527)
+            
+            self.testKey(GUI,event,'NUMPAD_0',600)
+            self.testKey(GUI,event,'NUMPAD_1',601)
             
             return True
         return False
