@@ -97,6 +97,25 @@ class ModalOperator(bpy.types.Operator):
         
         #Test keys only if we are inside the window (the return true/false also block blender-clicks when mouse is on imgui
         if GUI.mouse_x>0 and GUI.mouse_x<area.x+area.width and GUI.mouse_y>0 and GUI.mouse_y<GUI.window_height:
+            self.testKey(GUI,event,'LEFT_ARROW',513)
+            self.testKey(GUI,event,'RIGHT_ARROW',514)
+            self.testKey(GUI,event,'UP_ARROW',515)
+            self.testKey(GUI,event,'DOWN_ARROW',516)
+                        
+            self.testKey(GUI,event,'HOME', 519)
+            self.testKey(GUI,event,'END', 520)
+            
+            self.testKey(GUI,event,'DEL',522)
+                        
+            self.testKey(GUI,event,'SPACE', 524)
+            
+            self.testKey(GUI,event,'LEFT_CTRL',527)            
+            self.testKey(GUI,event,'LEFT_SHIFT', 528)
+                        
+            self.testKey(GUI,event,'RIGHT_CTRL', 531)
+
+            self.testKey(GUI,event,'ZERO',536)
+            
             self.testKey(GUI,event,'A',546)
             self.testKey(GUI,event,'B',547)
             self.testKey(GUI,event,'C',548)
@@ -123,20 +142,6 @@ class ModalOperator(bpy.types.Operator):
             self.testKey(GUI,event,'X',569)
             self.testKey(GUI,event,'Y',570)
             self.testKey(GUI,event,'Z',571)
-            
-            self.testKey(GUI,event,'ZERO',536)
-            
-            self.testKey(GUI,event,'DEL',522)
-            
-            self.testKey(GUI,event,'LEFT_ARROW',513)
-            self.testKey(GUI,event,'RIGHT_ARROW',514)
-            self.testKey(GUI,event,'UP_ARROW',515)
-            self.testKey(GUI,event,'DOWN_ARROW',516)
-            
-            self.testKey(GUI,event,'SPACE', 524)
-            
-            self.testKey(GUI,event,'RIGHT_CTRL', 531)
-            self.testKey(GUI,event,'LEFT_CTRL',527)
             
             self.testKey(GUI,event,'NUMPAD_0',600)
             self.testKey(GUI,event,'NUMPAD_1',601)

@@ -56,16 +56,29 @@ void BlenderBackend::pollEvents() {
     io.WantCaptureKeyboard = true;
     io.WantTextInput = true;
 
-    for (unsigned i=0;i<ImGuiKey_COUNT;i++) {
+    for (unsigned i=ImGuiKey_Tab;i<ImGuiKey_COUNT;i++) {
         io.AddKeyEvent((ImGuiKey) i, keys[i]);
 
         if (! keys[i]) continue;
-        if (io.KeysData[i].DownDuration>=0.) continue;
+        if (io.KeysData[i].DownDuration>=0) continue;
+
+        char cap = 'a';
+        if (keys[ImGuiKey_LeftShift]) cap = 'A';
 
         if (i>=ImGuiKey_A && i<=ImGuiKey_Z) {
-            io.AddInputCharacter(i-ImGuiKey_A+'a');
+            io.AddInputCharacter(i-ImGuiKey_A+cap);
         }
     }
+
+//    for (unsigned i=0;i<ImGuiKey_Tab;i++) {
+//        if (io.KeysData[i].Down) {
+//            std::cout << "KEY DATA DOWN" << std::endl;
+//        }
+
+//        if (io.KeysDown[i]) {
+//            std::cout << "KEY DOWN DOWN" << std::endl;
+//        }
+//    }
 
 //    io.AddKeyEvent(ImGuiKey_A, true);
 //    io.AddKeyEvent(ImGuiKey_LeftCtrl, true);
