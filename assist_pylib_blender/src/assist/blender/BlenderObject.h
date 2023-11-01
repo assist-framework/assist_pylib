@@ -11,6 +11,8 @@ namespace assist::blender {
 class BlenderObject : public core::TaskNode {
 public:
 
+    typedef std::shared_ptr<BlenderObject> SPtr;
+
     DataLinkIn<std::vector<Vec3d> > d_pos;
     DataLinkIn<std::vector<Vec3u> > d_triangles;
 
@@ -27,14 +29,16 @@ public:
         });
 
 
-        installTask("PositionToBlender", std::bind(&BlenderObject::pos_to_blender,this,std::placeholders::_1))
-        .addRequirements(core::TaskRequirement_Connected::create({&d_pos}))
-        .addInputs(core::TaskInput_OnModification::create({&d_pos}))
-        .addInputs(core::TaskInput_OnTaskValidation::create());
+//        installTask("PositionToBlender", std::bind(&BlenderObject::pos_to_blender,this,std::placeholders::_1))
+//        .addRequirements(core::TaskRequirement_Connected::create({&d_pos}))
+//        .addInputs(core::TaskInput_OnModification::create({&d_pos}))
+//        .addInputs(core::TaskInput_OnTaskValidation::create());
     }
 
-    void pos_to_blender(core::TaskEvent * ) {
-         BlenderBackend::getBlenderBackend()->pos_to_blender(m_blender_object,d_pos.getValue());
+    void update_to_blender() {
+        if (!d_pos.isConnected()) return;
+
+        BlenderBackend::getBlenderBackend()->pos_to_blender(m_blender_object,d_pos.getValue());
     }
 
     virtual ~BlenderObject() {

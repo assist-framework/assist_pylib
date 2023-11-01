@@ -245,7 +245,15 @@ int bind_backend = AssistPython::RegisterCommand()
 
     return AssistPython::returnNone();
 })
+.add<BlenderBackend>("update_mesh", "Get an object from the graph",
+[] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
+    BlenderBackend * backend = AssistPython::reinterpret_self<BlenderBackend>(self);
+    if (backend == NULL) return AssistPython::returnError("Error io is not initialized");
 
+    backend->update_mesh();
+
+    return AssistPython::returnNone();
+})
 ;
 
 }

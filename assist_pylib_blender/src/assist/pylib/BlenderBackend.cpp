@@ -3,6 +3,7 @@
 #include <GL/glu.h>
 
 #include <assist/pylib/BlenderBackend.h>
+#include <assist/blender/BlenderObject.h>
 
 namespace assist::blender {
 
@@ -232,5 +233,13 @@ PyObject * BlenderBackend::pos_to_blender(PyObject * obj,const std::vector<Vec3d
     return res;
 }
 
+void BlenderBackend::update_mesh() {
+    for (auto it = core::Context::getRootContext()->getTasks().cbegin();it!=core::Context::getRootContext()->getTasks().cend();it++) {
+        if (BlenderObject::SPtr obj = std::dynamic_pointer_cast<BlenderObject>(*it)) {
+            obj->update_to_blender();
+            std::cout << "UPDATE" << std::endl;
+        }
+    }
+}
 
 }

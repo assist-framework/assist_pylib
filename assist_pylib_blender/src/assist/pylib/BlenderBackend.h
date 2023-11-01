@@ -65,6 +65,8 @@ public:
 
     void getMainWindows(std::vector<visual::MainWindow *> & mw);
 
+    void update_mesh();
+
     const std::set<visual::BaseCustomGUI*> & getCustomGui(visual::MainWindow * );
 
     void init();
