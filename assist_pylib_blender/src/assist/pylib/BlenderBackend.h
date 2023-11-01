@@ -4,7 +4,9 @@
 #include <assist/visual/ImguiWindow.h>
 #include <assist/visual/custom_gui/CustomGUI/MainMenuBar.h>
 
-namespace assist::python {
+namespace assist::blender {
+
+class BlenderObject;
 
 class BlenderBackend : public visual::WindowBackend {
 public:
@@ -14,7 +16,9 @@ public:
     , m_delete_object_func(NULL)
     , m_rename_object_func(NULL)
     , m_pos_to_blender_func(NULL) {
-        visual::MainWindow::setBackend(this);
+        if (visual::MainWindow::getBackend()==NULL) {
+            visual::MainWindow::setBackend(this);
+        }
 
         MousePos[0] = 0;
         MousePos[1] = 0;
@@ -47,9 +51,21 @@ public:
 
     bool createWindow(visual::MainWindow * mw,double f) override;
 
-    void closeApplication() override {}
+    visual::MainWindow * getWindow(visual::BaseCustomGUI * mw) override;
+
+    void del_custom_gui_from_windows(visual::BaseCustomGUI * mw) override;
+
+    void setWindow(visual::BaseCustomGUI * gui, visual::MainWindow * mw) override;
+
+    void setWindow(visual::BaseCustomGUI * gui, const std::string & name) override;
+
+    void loadFromXml(core::helper::TreeElement::SPtr loadedInternalData) override;
+
+    void saveToXml(core::helper::TreeElement::SPtr currXmlElem) override;
 
     void getMainWindows(std::vector<visual::MainWindow *> & mw);
+
+    const std::set<visual::BaseCustomGUI*> & getCustomGui(visual::MainWindow * );
 
     void init();
 
@@ -81,6 +97,7 @@ public:
     int DisplaySize[2];
     int keys[ImGuiKey_COUNT];
     float frequency;
+
 private:
     void pollEvents();
 
@@ -88,6 +105,8 @@ private:
     PyObject * m_delete_object_func;
     PyObject * m_rename_object_func;
     PyObject * m_pos_to_blender_func;
+
+    std::set<BlenderObject*> m_blender_objects;
 };
 
 }

@@ -21,9 +21,9 @@ public:
 
         d_name.addCallback([this] {
              if (m_blender_object==NULL)
-                m_blender_object = python::BlenderBackend::getBlenderBackend()->create_blender_object(d_name.getValue());
+                m_blender_object = BlenderBackend::getBlenderBackend()->create_blender_object(d_name.getValue());
              else
-                python::BlenderBackend::getBlenderBackend()->rename_blender_object(m_blender_object,d_name.getValue());
+                BlenderBackend::getBlenderBackend()->rename_blender_object(m_blender_object,d_name.getValue());
         });
 
 
@@ -34,11 +34,11 @@ public:
     }
 
     void pos_to_blender(core::TaskEvent * ) {
-         python::BlenderBackend::getBlenderBackend()->pos_to_blender(m_blender_object,d_pos.getValue());
+         BlenderBackend::getBlenderBackend()->pos_to_blender(m_blender_object,d_pos.getValue());
     }
 
     virtual ~BlenderObject() {
-        python::BlenderBackend::getBlenderBackend()->delete_blender_object(m_blender_object);
+        BlenderBackend::getBlenderBackend()->delete_blender_object(m_blender_object);
     }
 
 private:

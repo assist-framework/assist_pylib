@@ -4,10 +4,11 @@
 
 #include <assist/pylib/BlenderBackend.h>
 
-namespace assist::python {
+namespace assist::blender {
 
-static std::set<visual::MainWindow*> s_callback_windows;
+static visual::MainWindow* s_windows = NULL;
 static BlenderBackend  * s_backend = NULL;
+static std::set<visual::BaseCustomGUI*> s_custom_in_window;
 
 bool BlenderBackend::createWindow(visual::MainWindow * mw,double ) {
     mw->setContext();
@@ -17,15 +18,13 @@ bool BlenderBackend::createWindow(visual::MainWindow * mw,double ) {
         return false;
     }
 
-    s_callback_windows.insert(mw);
+    s_windows = mw;
 
     return true;
 }
 
 void BlenderBackend::getMainWindows(std::vector<visual::MainWindow *> & mw) {
-    for (auto it = s_callback_windows.cbegin();it!=s_callback_windows.cend();it++) {
-        mw.push_back(*it);
-    }
+    mw.push_back(s_windows);
 }
 
 void BlenderBackend::pollEvents() {
@@ -94,26 +93,54 @@ void BlenderBackend::pollEvents() {
 }
 
 void BlenderBackend::update() {
-    if (s_callback_windows.empty()) return;
-
     double clear_color[4] = {0, 0, 0, 1.00f};
     glClearColor(clear_color[0], clear_color[1], clear_color[2], clear_color[3]);
     glClear(GL_COLOR_BUFFER_BIT);
 
-    for (auto it=s_callback_windows.cbegin();it!=s_callback_windows.cend();it++) {
-        (*it)->setContext();
+    s_windows->setContext();
 
-        pollEvents();
+    pollEvents();
 
-        (*it)->draw();
-    }
+    s_windows->draw(getBlenderBackend()->getMenu());
+}
+
+visual::MainWindow * BlenderBackend::getWindow(visual::BaseCustomGUI * mw) {
+    auto it = s_custom_in_window.find(mw);
+    if (it == s_custom_in_window.cend()) return NULL;
+    else return s_windows;
+}
+
+void BlenderBackend::del_custom_gui_from_windows(visual::BaseCustomGUI * gui) {
+    s_custom_in_window.erase(gui);
+}
+
+void BlenderBackend::setWindow(visual::BaseCustomGUI * gui, visual::MainWindow * mw) {
+    if (mw==NULL) s_custom_in_window.erase(gui);
+    else s_custom_in_window.insert(gui);
+}
+
+void BlenderBackend::setWindow(visual::BaseCustomGUI * gui, const std::string & name) {
+    if (name.empty()) s_custom_in_window.erase(gui);
+    else s_custom_in_window.insert(gui);
+}
+
+void BlenderBackend::loadFromXml(core::helper::TreeElement::SPtr /*loadedInternalData*/) {
+
+}
+
+void BlenderBackend::saveToXml(core::helper::TreeElement::SPtr /*currXmlElem*/) {
+
+}
+
+const std::set<visual::BaseCustomGUI*> & BlenderBackend::getCustomGui(visual::MainWindow * ) {
+    return s_custom_in_window;
 }
 
 void BlenderBackend::init() {
-    auto window_glfw = assist::visual::MainWindow::create<assist::visual::ImguiWindow>("Blender", false, 25);
-    if (window_glfw==NULL) std::cerr << "Cannot create glfw window" << std::endl;
+    getBlenderBackend()->setMenu<assist::visual::MainMenuBar>();
 
-    window_glfw->setMenu<assist::visual::MainMenuBar>();
+    auto window = assist::visual::MainWindow::create<assist::visual::ImguiWindow>("Blender", 25);
+    if (window==NULL) std::cerr << "Cannot create blender window" << std::endl;
 }
 
 BlenderBackend * BlenderBackend::getBlenderBackend() {
@@ -122,7 +149,7 @@ BlenderBackend * BlenderBackend::getBlenderBackend() {
 }
 
 PyObject * BlenderBackend::create_blender_object(const std::string & name) {
-    if (m_create_object_func==NULL) return AssistPython::returnError("create_blender_object not instantied!");
+    if (m_create_object_func==NULL) return python::AssistPython::returnError("create_blender_object not instantied!");
 
     PyObject * tuple_args = PyTuple_New(1);
     PyTuple_SetItem(tuple_args,0,python::AssistPython::makePy<std::string>(name));
@@ -135,12 +162,12 @@ PyObject * BlenderBackend::create_blender_object(const std::string & name) {
 }
 
 PyObject * BlenderBackend::delete_blender_object(PyObject * obj) {
-    if (m_delete_object_func==NULL) return AssistPython::returnError("delete_blender_object not instantied!");
+    if (m_delete_object_func==NULL) return python::AssistPython::returnError("delete_blender_object not instantied!");
     return PyObject_CallObject(m_delete_object_func,obj);
 }
 
 PyObject * BlenderBackend::rename_blender_object(PyObject * obj,const std::string & name) {
-    if (m_rename_object_func==NULL) return AssistPython::returnError("rename_blender_object not instantied!");
+    if (m_rename_object_func==NULL) return python::AssistPython::returnError("rename_blender_object not instantied!");
 
     PyObject * tuple_args = PyTuple_New(2);
     PyTuple_SetItem(tuple_args,0,obj);
@@ -152,7 +179,7 @@ PyObject * BlenderBackend::rename_blender_object(PyObject * obj,const std::strin
 }
 
 PyObject * BlenderBackend::pos_to_blender(PyObject * obj,const std::vector<Vec3d> & pos) {
-    if (m_pos_to_blender_func==NULL) return AssistPython::returnError("rename_blender_object not instantied!");
+    if (m_pos_to_blender_func==NULL) return python::AssistPython::returnError("rename_blender_object not instantied!");
 
     _import_array();
 

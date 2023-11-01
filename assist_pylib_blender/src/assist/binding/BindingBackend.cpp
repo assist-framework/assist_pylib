@@ -7,6 +7,8 @@
 
 namespace assist::python {
 
+using namespace blender;
+
 int bind_backend = AssistPython::RegisterCommand()
 .add<BlenderBackend>("display_size", "Get an object from the graph",
 [] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {

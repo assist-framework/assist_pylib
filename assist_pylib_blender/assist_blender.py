@@ -86,6 +86,12 @@ class GlobalImgui:
 
         bpy.types.SpaceConsole.draw_handler_add(self.draw, (bpy.types.SpaceConsole,), 'WINDOW', 'POST_PIXEL')
 
+    def getArea(self):
+        for area in bpy.context.screen.areas:
+            if area.type == 'CONSOLE':
+                return area
+        return None
+    
     def draw(self, CurrentSpaceType):
         backend = pylib_blender.get_backend()
         backend.set_display_size(self.window_width,self.window_height)
@@ -102,43 +108,25 @@ class GlobalImgui:
 
         #print("Mouse coords are",self.mouse_x,self.mouse_y)
 
-class ModalOperator(bpy.types.Operator):
+class MouseKeyOperator(bpy.types.Operator):
     """Move an object with the mouse, example"""
-    bl_idname = "object.modal_operator"
-    bl_label = "Simple Modal Operator"
+    bl_idname = "object.mouskey_operator"
+    bl_label = "Catch Mouse/Key for imgui"
 
     def testKey(self, GUI, event, EV_TYPE, IMGUI_KEY):
         if event.type==EV_TYPE:
-            if event.value == 'PRESS':
-                GUI.keys[IMGUI_KEY] = 1
-            else:
-                GUI.keys[IMGUI_KEY] = 0
+            if event.value == 'PRESS': GUI.keys[IMGUI_KEY] = 1
+            else: GUI.keys[IMGUI_KEY] = 0
             return True
         return False
+    
 
-    def redraw(self, GUI, area, event):
-        if event.type=='LEFTMOUSE':
-            if event.value == 'PRESS':
-                GUI.mouse_left_pressed = True
-            elif event.value == 'RELEASE':
-                GUI.mouse_left_pressed = False
-        elif event.type=='RIGHTMOUSE':
-            if event.value == 'PRESS':
-                GUI.mouse_right_pressed = True
-            elif event.value == 'RELEASE':
-                GUI.mouse_right_pressed = False
-        elif event.type=='MIDDLEMOUSE':
-            if event.value == 'PRESS':
-                GUI.mouse_middle_pressed = True
-            elif event.value == 'RELEASE':
-                GUI.mouse_middle_pressed = False
-        elif event.type=='WHEELUPMOUSE':
-            GUI.mouse_wheel = 1
-        elif event.type=='WHEELDOWNMOUSE':
-            GUI.mouse_wheel = -1
-        elif event.type == 'TIMER':
-            area.tag_redraw()
 
+    def modal(self, context, event):
+        GUI = GlobalImgui.get()
+        area = GUI.getArea()
+        if area==None : return {'PASS_THROUGH'}
+        
         x = event.mouse_x
         y = event.mouse_y
         GUI.ui_scale = bpy.context.preferences.view.ui_scale
@@ -149,6 +137,22 @@ class ModalOperator(bpy.types.Operator):
 
         #Test keys only if we are inside the window (the return true/false also block blender-clicks when mouse is on imgui
         if GUI.mouse_x>0 and GUI.mouse_x<area.x+area.width and GUI.mouse_y>0 and GUI.mouse_y<GUI.window_height:
+            bpy.context.window.cursor_modal_set("DEFAULT")
+            
+            if event.type=='LEFTMOUSE':
+                if event.value == 'PRESS': GUI.mouse_left_pressed = True
+                elif event.value == 'RELEASE': GUI.mouse_left_pressed = False
+            elif event.type=='RIGHTMOUSE':
+                if event.value == 'PRESS': GUI.mouse_right_pressed = True
+                elif event.value == 'RELEASE': GUI.mouse_right_pressed = False
+            elif event.type=='MIDDLEMOUSE':
+                if event.value == 'PRESS': GUI.mouse_middle_pressed = True
+                elif event.value == 'RELEASE': GUI.mouse_middle_pressed = False
+            elif event.type=='WHEELUPMOUSE':
+                GUI.mouse_wheel = 1 
+            elif event.type=='WHEELDOWNMOUSE':
+                GUI.mouse_wheel = -1
+            
             self.testKey(GUI,event,'LEFT_ARROW',513)
             self.testKey(GUI,event,'RIGHT_ARROW',514)
             self.testKey(GUI,event,'UP_ARROW',515)
@@ -216,29 +220,35 @@ class ModalOperator(bpy.types.Operator):
             self.testKey(GUI,event,'NUMPAD_8',608)
             self.testKey(GUI,event,'NUMPAD_9',609)
 
-            return True
-        return False
-
-    def modal(self, context, event):
-        # Update the object with the received data.
-        for area in bpy.context.screen.areas:
-            if area.type == 'CONSOLE':
-                GUI = GlobalImgui.get()
-                INSIDE = self.redraw(GUI, area,event)
-                if INSIDE:
-                    return {'RUNNING_MODAL'}
+            return {'RUNNING_MODAL'}
 
         return {'PASS_THROUGH'}
 
     def invoke(self, context, event):
-        self.m_timer = context.window_manager.event_timer_add(0.02, window=context.window)
+        context.window_manager.modal_handler_add(self)
+        return {'RUNNING_MODAL'}
+
+bpy.utils.register_class(MouseKeyOperator)
+bpy.ops.object.mouskey_operator('INVOKE_DEFAULT')
+
+
+class RedrawImguiOperator(bpy.types.Operator):
+    """Move an object with the mouse, example"""
+    bl_idname = "object.redraw_imgui_operator"
+    bl_label = "Redraw imgui"
+    
+    def modal(self, context, event):
+        GUI = GlobalImgui.get()
+        area = GUI.getArea()
+        if area!=None : area.tag_redraw()
+                    
+        return {'PASS_THROUGH'}
+
+    def invoke(self, context, event):
+        self.m_timer = context.window_manager.event_timer_add(0.05, window=context.window)
         context.window_manager.modal_handler_add(self)
         return {'RUNNING_MODAL'}
 
 
-bpy.utils.register_class(ModalOperator)
-bpy.ops.object.modal_operator('INVOKE_DEFAULT')
-
-
-
-
+bpy.utils.register_class(RedrawImguiOperator)
+bpy.ops.object.redraw_imgui_operator('INVOKE_DEFAULT')
