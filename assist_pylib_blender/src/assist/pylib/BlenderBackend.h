@@ -14,7 +14,7 @@ public:
     , m_delete_object_func(NULL)
     , m_rename_object_func(NULL)
     , m_pos_to_blender_func(NULL) {
-        core::Context::getRootContext()->internalData().get_or_create<visual::CustomGuiContext>(this);
+        visual::MainWindow::setBackend(this);
 
         MousePos[0] = 0;
         MousePos[1] = 0;

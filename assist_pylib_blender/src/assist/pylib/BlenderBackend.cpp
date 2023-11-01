@@ -57,6 +57,8 @@ void BlenderBackend::pollEvents() {
     io.WantTextInput = true;
 
     for (unsigned i=ImGuiKey_Tab;i<ImGuiKey_COUNT;i++) {
+        if (ImGui::IsAliasKey((ImGuiKey) i)) continue;
+
         io.AddKeyEvent((ImGuiKey) i, keys[i]);
 
         if (! keys[i]) continue;
@@ -108,8 +110,7 @@ void BlenderBackend::update() {
 }
 
 void BlenderBackend::init() {
-    auto window_glfw = assist::visual::MainWindow::create<assist::visual::ImguiWindow>(BlenderBackend::getBlenderBackend(),
-                                                                                       "Blender", false, 25);
+    auto window_glfw = assist::visual::MainWindow::create<assist::visual::ImguiWindow>("Blender", false, 25);
     if (window_glfw==NULL) std::cerr << "Cannot create glfw window" << std::endl;
 
     window_glfw->setMenu<assist::visual::MainMenuBar>();
