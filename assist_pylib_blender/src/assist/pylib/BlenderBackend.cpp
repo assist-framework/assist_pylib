@@ -10,7 +10,7 @@ static visual::MainWindow* s_windows = NULL;
 static BlenderBackend  * s_backend = NULL;
 static std::set<visual::BaseCustomGUI*> s_custom_in_window;
 
-bool BlenderBackend::createWindow(visual::MainWindow * mw,double ) {
+bool BlenderBackend::createWindow(const char * /*name*/, visual::MainWindow * mw,double ) {
     mw->setContext();
 
     if (! mw->init()) {
@@ -112,24 +112,58 @@ visual::MainWindow * BlenderBackend::getWindow(visual::BaseCustomGUI * mw) {
 
 void BlenderBackend::del_custom_gui_from_windows(visual::BaseCustomGUI * gui) {
     s_custom_in_window.erase(gui);
+    gui->p_window.setValue("");
 }
 
 void BlenderBackend::setWindow(visual::BaseCustomGUI * gui, visual::MainWindow * mw) {
     if (mw==NULL) s_custom_in_window.erase(gui);
-    else s_custom_in_window.insert(gui);
+    else {
+        s_custom_in_window.insert(gui);
+        gui->p_window.setValue("Blender");
+    }
 }
 
 void BlenderBackend::setWindow(visual::BaseCustomGUI * gui, const std::string & name) {
     if (name.empty()) s_custom_in_window.erase(gui);
-    else s_custom_in_window.insert(gui);
+    else {
+        s_custom_in_window.insert(gui);
+        gui->p_window.setValue("Blender");
+    }
 }
 
-void BlenderBackend::loadFromXml(core::helper::TreeElement::SPtr /*loadedInternalData*/) {
+void BlenderBackend::loadFromXml(core::helper::TreeElement::SPtr loadedInternalData) {
+    for (auto it=loadedInternalData->childs().cbegin();it!=loadedInternalData->childs().cend();it++) {
+        core::helper::TreeElement::SPtr e = *it;
+        if (e->Value() != std::string("ExternalWindow")) continue; // e have already processed that
 
+        if (! e->Attribute("name")) continue;
+        if (std::string(e->Attribute("name")) != std::string("Blender")) continue;
+
+        double freq = 25;
+        if (e->Attribute("frequency")) {
+            std::istringstream buffer(e->Attribute("frequency"));
+            buffer >> freq;
+        }
+
+        break;
+    }
+
+    visual::CustomGuiContext * gui_ctx = core::Context::getRootContext()->internalData().get<visual::CustomGuiContext>();
+    if (gui_ctx == NULL) return;
+
+    for (auto it=gui_ctx->getCustomGui().cbegin();it!=gui_ctx->getCustomGui().cend();it++) {
+        if ((*it)->p_window.getValue() == "Blender") {
+            getBlenderBackend()->setWindow(*it,s_windows);
+        }
+    }
 }
 
-void BlenderBackend::saveToXml(core::helper::TreeElement::SPtr /*currXmlElem*/) {
+void BlenderBackend::saveToXml(core::helper::TreeElement::SPtr currXmlElem) {
+    core::helper::TreeElement::SPtr component = core::helper::TreeElement::create("ExternalWindow");
+    component->setAttribute("name", "Blender");
+    component->setAttribute("frequency", s_windows->getFrequency());
 
+    currXmlElem->insertEndChild(component);
 }
 
 const std::set<visual::BaseCustomGUI*> & BlenderBackend::getCustomGui(visual::MainWindow * ) {

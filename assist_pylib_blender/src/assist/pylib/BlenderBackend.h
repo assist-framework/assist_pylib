@@ -49,7 +49,7 @@ public:
 
     void setFrequency(visual::MainWindow * , double f) override { frequency = f; }
 
-    bool createWindow(visual::MainWindow * mw,double f) override;
+    bool createWindow(const char * name, visual::MainWindow * mw,double f) override;
 
     visual::MainWindow * getWindow(visual::BaseCustomGUI * mw) override;
 
