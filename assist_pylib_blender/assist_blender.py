@@ -10,6 +10,8 @@ import libassist_pylib as pylib
 import libassist_pylib_imgui as pylib_imgui
 import libassist_pylib_blender as pylib_blender
 
+AssistArea = None
+
 def assist_get_object(NAME):
     for obj in bpy.context.scene.objects:
         if obj.name == NAME:
@@ -45,18 +47,28 @@ def assist_set_pos_to_blender(OBJ,POS):
     OBJ.update_tag(refresh={'DATA'})
 
 def redraw_imgui():
+    global AssistArea
+    
     backend = pylib_blender.get_backend()
     
     for area in bpy.context.screen.areas:
         if area.type == 'CONSOLE':
-            area.tag_redraw()
+            AssistArea = area
+            AssistArea.tag_redraw()
+            return backend.imgui_frequency()
         
     return backend.imgui_frequency()
 
 #post drawing of assist by blender
 #This is only called by blender if a console (Asssist) is visible
 def blender_post_draw_assist(CurrentSpaceType):
-    backend = pylib_blender.get_backend()
+    if AssistArea == None : return
+    
+    backend = pylib_blender.get_backend()    
+    backend.set_font_global_scale(bpy.context.preferences.view.ui_scale)
+    window_width = int(AssistArea.width)
+    window_height = int(AssistArea.height-25)
+    backend.set_display_size(window_width,window_height)  
     backend.draw_imgui()
     bpy.context.scene.collection["Assist_scene"] = backend.get_scene_path()
 
@@ -79,8 +91,6 @@ def redraw_blender():
         if area.type == 'VIEW_3D':
             backend.update_mesh()
             area.tag_redraw()
-            print("Blender")
-            sys.stdout.flush()
     
     return backend.blender_frequency()
 
@@ -92,157 +102,117 @@ class MouseKeyOperator(bpy.types.Operator):
     bl_idname = "object.mouskey_operator"
     bl_label = "Catch Mouse/Key for imgui"
 
-    def testKey(self, GUI, event, EV_TYPE, IMGUI_KEY):
-        if event.type==EV_TYPE:
-            if event.value == 'PRESS': GUI.keys_imgui[IMGUI_KEY] = True
-            else: keys_imgui[IMGUI_KEY] = False
-            return True
-        return False
-
-    def getImGuiArea(self):
-        for area in bpy.context.screen.areas:
-            if area.type == 'CONSOLE':
-                return area
-        return None
-    
-    def modal(self, context, event):    
+    def modal(self, context, event): 
+        bpy.context.window.cursor_modal_set("DEFAULT")  
         #Test is area is displayed
-        area = self.getImGuiArea()        
-        if area==None : 
-            return {'PASS_THROUGH'}
-        
-        
+        if AssistArea==None : return {'PASS_THROUGH'}
+                
         backend = pylib_blender.get_backend()
-        
-        backend.set_font_global_scale(bpy.context.preferences.view.ui_scale)
-        
-        window_width = int(area.width)
-        window_height = int(area.height-25)
-        backend.set_display_size(window_width,window_height)
-        
-        mouse_x = int(event.mouse_x - area.x)
-        mouse_y = int((area.height - (event.mouse_y - area.y+25)))
+        mouse_x = int(event.mouse_x - AssistArea.x)
+        mouse_y = int((AssistArea.height - (event.mouse_y - AssistArea.y+25)))
         backend.set_mouse_pos(mouse_x,mouse_y)
         
-        INSIDE = mouse_x>0 and mouse_x<area.x+area.width and mouse_y>0 and mouse_y<window_height
+        MouseOnAssist = mouse_x>0 and mouse_x<AssistArea.x+AssistArea.width and mouse_y>0 and mouse_y<int(AssistArea.height-25)
         
         if event.type=='LEFTMOUSE':
             if event.value == 'PRESS': backend.mouse_left(True)
             elif event.value == 'RELEASE': backend.mouse_left(False)
-            
-            if INSIDE: return {'RUNNING_MODAL'}
-            else : return {'PASS_THROUGH'}
         elif event.type=='RIGHTMOUSE':
             if event.value == 'PRESS': backend.mouse_right(True)
             elif event.value == 'RELEASE': backend.mouse_right(False)
-            
-            if INSIDE: return {'RUNNING_MODAL'}
-            else : return {'PASS_THROUGH'}
         elif event.type=='MIDDLEMOUSE':
             if event.value == 'PRESS': backend.mouse_middle(True)
             elif event.value == 'RELEASE': backend.mouse_middle(False)
-            
-            if INSIDE: return {'RUNNING_MODAL'}
-            else : return {'PASS_THROUGH'}
-        elif event.type=='WHEELUPMOUSE':
-            backend.mouse_wheel(1)
-            
-            if INSIDE: return {'RUNNING_MODAL'}
-            else : return {'PASS_THROUGH'}
-        elif event.type=='WHEELDOWNMOUSE':
-            backend.mouse_wheel(-1)
-            
-            if INSIDE: return {'RUNNING_MODAL'}
-            else: return {'PASS_THROUGH'}
                 
         #Test keys only if we are inside the window (the return true/false also block blender-clicks when mouse is on imgui
-        if INSIDE:  
-            bpy.context.window.cursor_modal_set("DEFAULT")    
-            
-            PRESSED = (event.value == 'PRESS')
-            
+        if MouseOnAssist:
             if event.unicode:                
                 char = ord(event.unicode)
                 if 0 < char < 512: 
-                    backend.setInputKey(char, PRESSED)         
+                    backend.setInputKey(char, True)  
+
+            if event.type=='LEFTMOUSE': return {'RUNNING_MODAL'}
+            elif event.type=='RIGHTMOUSE': return {'RUNNING_MODAL'}
+            elif event.type=='MIDDLEMOUSE': return {'RUNNING_MODAL'}
+            elif event.type=='WHEELUPMOUSE': backend.mouse_wheel(1)
+            elif event.type=='WHEELDOWNMOUSE': backend.mouse_wheel(-1)
+            elif event.type == 'TAB' : backend.setInputKey(512, event.value == 'PRESS')
+            elif event.type == 'LEFT_ARROW' : backend.setInputKey(513, event.value == 'PRESS')
+            elif event.type == 'RIGHT_ARROW' : backend.setInputKey(514, event.value == 'PRESS')
+            elif event.type == 'UP_ARROW' : backend.setInputKey(515, event.value == 'PRESS')
+            elif event.type == 'DOWN_ARROW' : backend.setInputKey(516, event.value == 'PRESS')
+
+            elif event.type == 'PAGE_UP' : backend.setInputKey(517, event.value == 'PRESS')
+            elif event.type == 'PAGE_DOWN' : backend.setInputKey(518, event.value == 'PRESS')
+            elif event.type == 'HOME' : backend.setInputKey(519, event.value == 'PRESS')
+            elif event.type == 'END' : backend.setInputKey(520, event.value == 'PRESS')
+
+            elif event.type == 'INSERT' : backend.setInputKey(521, event.value == 'PRESS')
+            elif event.type == 'DEL' : backend.setInputKey(522, event.value == 'PRESS')
+
+            elif event.type == 'BACK_SPACE' : backend.setInputKey(523, event.value == 'PRESS')
+            elif event.type == 'SPACE' : backend.setInputKey(524, event.value == 'PRESS')
+            elif event.type == 'RET' : backend.setInputKey(525, event.value == 'PRESS')
+            elif event.type == 'ESC' : backend.setInputKey(526, event.value == 'PRESS')
                             
+            elif event.type == 'LEFT_CTRL' : backend.setInputKey(527, event.value == 'PRESS')
+            elif event.type == 'LEFT_SHIFT' : backend.setInputKey(528, event.value == 'PRESS')
+            elif event.type == 'LEFT_ALT' : backend.setInputKey(529, event.value == 'PRESS')
+
+            elif event.type == 'RIGHT_CTRL' : backend.setInputKey(531, event.value == 'PRESS')
+            elif event.type == 'RIGHT_SHIFT' : backend.setInputKey(532, event.value == 'PRESS')
+            elif event.type == 'RIGHT_ALT' : backend.setInputKey(533, event.value == 'PRESS')
+            elif event.type == 'OSKEY' : backend.setInputKey(535, event.value == 'PRESS')
+
+            elif event.type == 'ZERO' : backend.setInputKey(536, event.value == 'PRESS')
+            elif event.type == 'ONE' : backend.setInputKey(537, event.value == 'PRESS')
+            elif event.type == 'TWO' : backend.setInputKey(538, event.value == 'PRESS')
+            elif event.type == 'THREE' : backend.setInputKey(539, event.value == 'PRESS')
+            elif event.type == 'FOUR' : backend.setInputKey(540, event.value == 'PRESS')
+            elif event.type == 'FIVE' : backend.setInputKey(541, event.value == 'PRESS')
+            elif event.type == 'SIX' : backend.setInputKey(542, event.value == 'PRESS')
+            elif event.type == 'SEVEN' : backend.setInputKey(543, event.value == 'PRESS')
+            elif event.type == 'EIGHT' : backend.setInputKey(544, event.value == 'PRESS')
+            elif event.type == 'NINE' : backend.setInputKey(545, event.value == 'PRESS')
+
+            elif event.type == 'A' : backend.setInputKey(546, event.value == 'PRESS')
+            elif event.type == 'B' : backend.setInputKey(547, event.value == 'PRESS')
+            elif event.type == 'C' : backend.setInputKey(548, event.value == 'PRESS')
+            elif event.type == 'D' : backend.setInputKey(549, event.value == 'PRESS')
+            elif event.type == 'E' : backend.setInputKey(550, event.value == 'PRESS')
+            elif event.type == 'F' : backend.setInputKey(551, event.value == 'PRESS')
+            elif event.type == 'G' : backend.setInputKey(552, event.value == 'PRESS')
+            elif event.type == 'H' : backend.setInputKey(553, event.value == 'PRESS')
+            elif event.type == 'I' : backend.setInputKey(554, event.value == 'PRESS')
+            elif event.type == 'J' : backend.setInputKey(555, event.value == 'PRESS')
+            elif event.type == 'K' : backend.setInputKey(556, event.value == 'PRESS')
+            elif event.type == 'L' : backend.setInputKey(557, event.value == 'PRESS')
+            elif event.type == 'M' : backend.setInputKey(558, event.value == 'PRESS')
+            elif event.type == 'N' : backend.setInputKey(559, event.value == 'PRESS')
+            elif event.type == 'O' : backend.setInputKey(560, event.value == 'PRESS')
+            elif event.type == 'P' : backend.setInputKey(561, event.value == 'PRESS')
+            elif event.type == 'Q' : backend.setInputKey(562, event.value == 'PRESS')
+            elif event.type == 'R' : backend.setInputKey(563, event.value == 'PRESS')
+            elif event.type == 'S' : backend.setInputKey(564, event.value == 'PRESS')
+            elif event.type == 'T' : backend.setInputKey(565, event.value == 'PRESS')
+            elif event.type == 'U' : backend.setInputKey(566, event.value == 'PRESS')
+            elif event.type == 'V' : backend.setInputKey(567, event.value == 'PRESS')
+            elif event.type == 'W' : backend.setInputKey(568, event.value == 'PRESS')
+            elif event.type == 'X' : backend.setInputKey(569, event.value == 'PRESS')
+            elif event.type == 'Y' : backend.setInputKey(570, event.value == 'PRESS')
+            elif event.type == 'Z' : backend.setInputKey(571, event.value == 'PRESS')
+
+            elif event.type == 'NUMPAD_0' : backend.setInputKey(600, event.value == 'PRESS')
+            elif event.type == 'NUMPAD_1' : backend.setInputKey(601, event.value == 'PRESS')
+            elif event.type == 'NUMPAD_2' : backend.setInputKey(602, event.value == 'PRESS')
+            elif event.type == 'NUMPAD_3' : backend.setInputKey(603, event.value == 'PRESS')
+            elif event.type == 'NUMPAD_4' : backend.setInputKey(604, event.value == 'PRESS')
+            elif event.type == 'NUMPAD_5' : backend.setInputKey(605, event.value == 'PRESS')
+            elif event.type == 'NUMPAD_6' : backend.setInputKey(606, event.value == 'PRESS')
+            elif event.type == 'NUMPAD_7' : backend.setInputKey(607, event.value == 'PRESS')
+            elif event.type == 'NUMPAD_8' : backend.setInputKey(608, event.value == 'PRESS')
+            elif event.type == 'NUMPAD_9' : backend.setInputKey(609, event.value == 'PRESS')
             
-            if event.type == 'TAB': backend.setInputKey(512, PRESSED)    
-            elif event.type == 'LEFT_ARROW': backend.setInputKey(513, PRESSED)
-            elif event.type == 'RIGHT_ARROW': backend.setInputKey(514, PRESSED)
-            elif event.type == 'UP_ARROW': backend.setInputKey(515, PRESSED)
-            elif event.type == 'DOWN_ARROW': backend.setInputKey(516, PRESSED)
-
-            elif event.type == 'PAGE_UP': backend.setInputKey(517, PRESSED)
-            elif event.type == 'PAGE_DOWN': backend.setInputKey(518, PRESSED)                
-            elif event.type == 'HOME': backend.setInputKey(519, PRESSED)
-            elif event.type == 'END': backend.setInputKey(520, PRESSED)
-
-            elif event.type == 'INSERT': backend.setInputKey(521, PRESSED)
-            elif event.type == 'DEL': backend.setInputKey(522, PRESSED)
-
-            elif event.type == 'BACK_SPACE': backend.setInputKey(523, PRESSED)
-            elif event.type == 'SPACE': backend.setInputKey(524, PRESSED)
-            elif event.type == 'RET': backend.setInputKey(525, PRESSED)
-            elif event.type == 'ESC': backend.setInputKey(526, PRESSED)                
-                            
-            elif event.type == 'LEFT_CTRL': backend.setInputKey(527, PRESSED)
-            elif event.type == 'LEFT_SHIFT': backend.setInputKey(528, PRESSED)
-            elif event.type == 'LEFT_ALT': backend.setInputKey(529, PRESSED)                
-
-            elif event.type == 'RIGHT_CTRL': backend.setInputKey(531, PRESSED)
-            elif event.type == 'RIGHT_SHIFT': backend.setInputKey(532, PRESSED)                
-            elif event.type == 'RIGHT_ALT': backend.setInputKey(533, PRESSED)                                
-            elif event.type == 'OSKEY': backend.setInputKey(535, PRESSED)
-
-            elif event.type == 'ZERO': backend.setInputKey(536, PRESSED)
-            elif event.type == 'ONE': backend.setInputKey(537, PRESSED)
-            elif event.type == 'TWO': backend.setInputKey(538, PRESSED)
-            elif event.type == 'THREE': backend.setInputKey(539, PRESSED)
-            elif event.type == 'FOUR': backend.setInputKey(540, PRESSED)
-            elif event.type == 'FIVE': backend.setInputKey(541, PRESSED)
-            elif event.type == 'SIX': backend.setInputKey(542, PRESSED)
-            elif event.type == 'SEVEN': backend.setInputKey(543, PRESSED)
-            elif event.type == 'EIGHT': backend.setInputKey(544, PRESSED)
-            elif event.type == 'NINE': backend.setInputKey(545, PRESSED)
-
-            elif event.type == 'A': backend.setInputKey(546, PRESSED)
-            elif event.type == 'B': backend.setInputKey(547, PRESSED)
-            elif event.type == 'C': backend.setInputKey(548, PRESSED)
-            elif event.type == 'D': backend.setInputKey(549, PRESSED)
-            elif event.type == 'E': backend.setInputKey(550, PRESSED)
-            elif event.type == 'F': backend.setInputKey(551, PRESSED)
-            elif event.type == 'G': backend.setInputKey(552, PRESSED)
-            elif event.type == 'H': backend.setInputKey(553, PRESSED)
-            elif event.type == 'I': backend.setInputKey(554, PRESSED)
-            elif event.type == 'J': backend.setInputKey(555, PRESSED)
-            elif event.type == 'K': backend.setInputKey(556, PRESSED)
-            elif event.type == 'L': backend.setInputKey(557, PRESSED)
-            elif event.type == 'M': backend.setInputKey(558, PRESSED)
-            elif event.type == 'N': backend.setInputKey(559, PRESSED)
-            elif event.type == 'O': backend.setInputKey(560, PRESSED)
-            elif event.type == 'P': backend.setInputKey(561, PRESSED)
-            elif event.type == 'Q': backend.setInputKey(562, PRESSED)
-            elif event.type == 'R': backend.setInputKey(563, PRESSED)
-            elif event.type == 'S': backend.setInputKey(564, PRESSED)
-            elif event.type == 'T': backend.setInputKey(565, PRESSED)
-            elif event.type == 'U': backend.setInputKey(566, PRESSED)
-            elif event.type == 'V': backend.setInputKey(567, PRESSED)
-            elif event.type == 'W': backend.setInputKey(568, PRESSED)
-            elif event.type == 'X': backend.setInputKey(569, PRESSED)
-            elif event.type == 'Y': backend.setInputKey(570, PRESSED)
-            elif event.type == 'Z': backend.setInputKey(571, PRESSED)
-
-            elif event.type == 'NUMPAD_0': backend.setInputKey(600, PRESSED)
-            elif event.type == 'NUMPAD_1': backend.setInputKey(601, PRESSED)
-            elif event.type == 'NUMPAD_2': backend.setInputKey(602, PRESSED)
-            elif event.type == 'NUMPAD_3': backend.setInputKey(603, PRESSED)
-            elif event.type == 'NUMPAD_4': backend.setInputKey(604, PRESSED)
-            elif event.type == 'NUMPAD_5': backend.setInputKey(605, PRESSED)
-            elif event.type == 'NUMPAD_6': backend.setInputKey(606, PRESSED)
-            elif event.type == 'NUMPAD_7': backend.setInputKey(607, PRESSED)
-            elif event.type == 'NUMPAD_8': backend.setInputKey(608, PRESSED)
-            elif event.type == 'NUMPAD_9': backend.setInputKey(609, PRESSED)
             
             return {'RUNNING_MODAL'}
         

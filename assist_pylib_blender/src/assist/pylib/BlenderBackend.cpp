@@ -58,7 +58,6 @@ void BlenderBackend::pollEvents() {
     for (unsigned i=ImGuiKey_Tab;i<ImGuiKey_COUNT;i++) {
         if (ImGui::IsAliasKey((ImGuiKey) i)) continue;
         io.AddKeyEvent((ImGuiKey) i, keys[i]);
-        if (keys[i]) std::cout << i << " pressed " << std::endl;
     }
 
 }
