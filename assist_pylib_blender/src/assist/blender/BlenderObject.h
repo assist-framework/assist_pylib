@@ -19,14 +19,16 @@ public:
     BlenderObject()
     : d_pos(initLink(&d_pos,  "pos", "Position"))
     , d_triangles(initLink(&d_triangles,  "triangles", "Triangles"))
-    , m_blender_object(NULL) {
+//    , m_blender_object(NULL)
+    {
 
-        d_name.addCallback([this] {
-             if (m_blender_object==NULL)
-                m_blender_object = BlenderBackend::getBlenderBackend()->create_blender_object(d_name.getValue());
-             else
-                BlenderBackend::getBlenderBackend()->rename_blender_object(m_blender_object,d_name.getValue());
-        });
+//        d_name.addCallback([this] {
+//             if (m_blender_object==NULL) {
+//                m_blender_object = BlenderBackend::getBlenderBackend()->create_blender_object(d_name.getValue());
+//                Py_XDECREF
+//             } else
+//                BlenderBackend::getBlenderBackend()->rename_blender_object(m_blender_object,d_name.getValue());
+//        });
 
 
 //        installTask("PositionToBlender", std::bind(&BlenderObject::pos_to_blender,this,std::placeholders::_1))
@@ -35,18 +37,18 @@ public:
 //        .addInputs(core::TaskInput_OnTaskValidation::create());
     }
 
-    void update_to_blender() {
-        if (!d_pos.isConnected()) return;
+//    void update_to_blender() {
+//        if (!d_pos.isConnected()) return;
 
-        BlenderBackend::getBlenderBackend()->pos_to_blender(m_blender_object,d_pos.getValue());
-    }
+//        BlenderBackend::getBlenderBackend()->pos_to_blender(m_blender_object,d_pos.getValue());
+//    }
 
-    virtual ~BlenderObject() {
-        BlenderBackend::getBlenderBackend()->delete_blender_object(m_blender_object);
-    }
+//    virtual ~BlenderObject() {
+//        BlenderBackend::getBlenderBackend()->delete_blender_object(m_blender_object);
+//    }
 
-private:
-    PyObject * m_blender_object;
+//private:
+//    PyObject * m_blender_object;
 };
 
 

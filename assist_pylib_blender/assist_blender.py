@@ -4,16 +4,19 @@ import gpu
 from bpy.props import IntProperty, FloatProperty
 import numpy
 import bmesh
+import sys
 
 import libassist_pylib as pylib
 import libassist_pylib_imgui as pylib_imgui
 import libassist_pylib_blender as pylib_blender
 
-def assist_create_object(NAME):
+def assist_get_object(NAME):
     for obj in bpy.context.scene.objects:
         if obj.name == NAME:
             return obj
+    return None
 
+def assist_create_object(NAME):
     mesh_data = bpy.data.meshes.new(NAME)
     mesh_data.update()
 
@@ -25,30 +28,22 @@ def assist_create_object(NAME):
 def assist_delete_object(OBJ):
     bpy.context.collection.objects.unlink(OBJ)
 
-
 def assist_rename_object(OBJ,NAME):
-    for obj in bpy.context.scene.objects:
-        if obj == OBJ:
-            obj.name = NAME
+    OBJ.name = NAME
 
 def assist_set_pos_to_blender(OBJ,POS):
-    print(POS)
-    for obj in bpy.context.scene.objects:
-        if obj == OBJ:
-            mesh=obj.data
-            if len(mesh.vertices)*3 == len(POS):
-                print("SAME SIZE")
-                mesh.vertices.foreach_set('co',POS)
-            else :
-                mesh.clear_geometry()
-                pos_sz=int(len(POS)/3)
-                pos = numpy.reshape(POS, (pos_sz, 3)).tolist()
-                mesh.from_pydata(pos, [], [])
-                mesh.update()
-            obj.update_tag(refresh={'DATA'})
-            return
+    mesh=OBJ.data
+    if len(mesh.vertices)*3 == len(POS):
+        mesh.vertices.foreach_set('co',POS)
+    else :
+        mesh.clear_geometry()
+        pos_sz=int(len(POS)/3)
+        pos = numpy.reshape(POS, (pos_sz, 3)).tolist()
+        mesh.from_pydata(pos, [], [])
+        mesh.update()
+        
+    OBJ.update_tag(refresh={'DATA'})
 
-    print("CANNOT FIND OBJECT")
 
 class GlobalImgui:
     # Simple Singleton pattern, use GlobalImgui.get() rather
@@ -76,21 +71,16 @@ class GlobalImgui:
     def init(self):
         backend = pylib_blender.get_backend()
         backend.set_create_object_func(assist_create_object)
+        backend.set_get_object_func(assist_get_object)
         backend.set_delete_object_func(assist_delete_object)
         backend.set_rename_object_func(assist_rename_object)
         backend.set_pos_to_blender_func(assist_set_pos_to_blender)
         backend.init()
-
-        if "Assist_scene" in bpy.context.scene.collection:
+                
+        if "Assist_scene" in bpy.context.scene.collection:            
             backend.load_scene(bpy.context.scene.collection["Assist_scene"])
-
+            
         bpy.types.SpaceConsole.draw_handler_add(self.draw, (bpy.types.SpaceConsole,), 'WINDOW', 'POST_PIXEL')
-
-    def getArea(self):
-        for area in bpy.context.screen.areas:
-            if area.type == 'CONSOLE':
-                return area
-        return None
     
     def draw(self, CurrentSpaceType):
         backend = pylib_blender.get_backend()
@@ -101,12 +91,8 @@ class GlobalImgui:
         backend.mouse_wheel(self.mouse_wheel)
         backend.set_keys(self.keys)
         self.mouse_wheel = 0
-
-        backend.draw()
-
+        backend.draw_imgui()
         bpy.context.scene.collection["Assist_scene"] = backend.get_scene_path()
-
-        #print("Mouse coords are",self.mouse_x,self.mouse_y)
 
 class MouseKeyOperator(bpy.types.Operator):
     """Move an object with the mouse, example"""
@@ -119,14 +105,18 @@ class MouseKeyOperator(bpy.types.Operator):
             else: GUI.keys[IMGUI_KEY] = 0
             return True
         return False
+
+    def getImGuiArea(self):
+        for area in bpy.context.screen.areas:
+            if area.type == 'CONSOLE':
+                return area
+        return None
     
-
-
     def modal(self, context, event):
-        GUI = GlobalImgui.get()
-        area = GUI.getArea()
+        area = self.getImGuiArea()
         if area==None : return {'PASS_THROUGH'}
         
+        GUI = GlobalImgui.get()
         x = event.mouse_x
         y = event.mouse_y
         GUI.ui_scale = bpy.context.preferences.view.ui_scale
@@ -231,24 +221,27 @@ class MouseKeyOperator(bpy.types.Operator):
 bpy.utils.register_class(MouseKeyOperator)
 bpy.ops.object.mouskey_operator('INVOKE_DEFAULT')
 
-
-class RedrawImguiOperator(bpy.types.Operator):
-    """Move an object with the mouse, example"""
-    bl_idname = "object.redraw_imgui_operator"
-    bl_label = "Redraw imgui"
+def redraw_imgui():
+    backend = pylib_blender.get_backend()
     
-    def modal(self, context, event):
-        GUI = GlobalImgui.get()
-        area = GUI.getArea()
-        if area!=None : area.tag_redraw()
-                    
-        return {'PASS_THROUGH'}
+    for area in bpy.context.screen.areas:
+        if area.type == 'CONSOLE':
+            area.tag_redraw()
+        
+    return backend.imgui_frequency()
 
-    def invoke(self, context, event):
-        self.m_timer = context.window_manager.event_timer_add(0.05, window=context.window)
-        context.window_manager.modal_handler_add(self)
-        return {'RUNNING_MODAL'}
+def redraw_blender():
+    backend = pylib_blender.get_backend()
+    
+    for area in bpy.context.screen.areas:
+        if area.type == 'VIEW_3D':
+            backend.update_mesh()
+            area.tag_redraw()
+            print("Blender")
+            sys.stdout.flush()
+    
+    return backend.blender_frequency()
 
 
-bpy.utils.register_class(RedrawImguiOperator)
-bpy.ops.object.redraw_imgui_operator('INVOKE_DEFAULT')
+bpy.app.timers.register(redraw_imgui)
+bpy.app.timers.register(redraw_blender)

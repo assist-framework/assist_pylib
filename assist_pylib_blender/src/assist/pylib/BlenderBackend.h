@@ -13,9 +13,11 @@ public:
 
     BlenderBackend()
     : m_create_object_func(NULL)
+    , m_get_object_func(NULL)
     , m_delete_object_func(NULL)
     , m_rename_object_func(NULL)
-    , m_pos_to_blender_func(NULL) {
+    , m_pos_to_blender_func(NULL)
+    {
         if (visual::MainWindow::getBackend()==NULL) {
             visual::MainWindow::setBackend(this);
         }
@@ -29,7 +31,7 @@ public:
         FontGlobalScale = 1.0;
         DisplaySize[0] = 800;
         DisplaySize[1] = 600;
-        frequency = 0.1;
+        frequency = 25;
         for (unsigned i=0;i<ImGuiKey_COUNT;i++) keys[i] = 0;
     }
 
@@ -73,15 +75,9 @@ public:
 
     void update();
 
-    PyObject * create_blender_object(const std::string & name);
-
-    PyObject * delete_blender_object(PyObject * obj);
-
-    PyObject * rename_blender_object(PyObject * obj,const std::string & name);
-
-    PyObject * pos_to_blender(PyObject * obj,const std::vector<Vec3d> & pos);
-
     void set_create_object_func(PyObject * f) { m_create_object_func = f; }
+
+    void set_get_object_func(PyObject * f) { m_get_object_func = f; }
 
     void set_delete_object_func(PyObject * f) { m_delete_object_func = f; }
 
@@ -104,11 +100,23 @@ private:
     void pollEvents();
 
     PyObject * m_create_object_func;
+    PyObject * m_get_object_func;
     PyObject * m_delete_object_func;
     PyObject * m_rename_object_func;
     PyObject * m_pos_to_blender_func;
 
     std::set<BlenderObject*> m_blender_objects;
+
+    PyObject * create_blender_object(const std::string & name);
+
+    PyObject * get_blender_object(const std::string & name);
+
+    PyObject * delete_blender_object(PyObject * obj);
+
+    PyObject * rename_blender_object(PyObject * obj,const std::string & name);
+
+    PyObject * pos_to_blender(PyObject * obj,const std::vector<Vec3d> & pos);
+
 };
 
 }
