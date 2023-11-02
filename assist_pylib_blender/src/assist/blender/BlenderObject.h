@@ -53,6 +53,22 @@ protected:
     PyObject * m_blender_object;
 };
 
+template<class POS>
+class PositionToBlender {
+public:
+
+    static inline PyObject * getAsPyObject(const POS & /*vec*/) { return NULL; }
+
+};
+
+template<class POS>
+class TopolotgyToBlender {
+public:
+
+    static inline PyObject * getAsPyObject(const POS & /*vec*/) { return NULL; }
+
+};
+
 template<class POS, class TOPO>
 class BlenderObject : public BaseBlenderObject {
 public:
@@ -72,15 +88,21 @@ public:
         .addInputs(core::TaskInput_OnModification::create({&d_pos}))
         .addInputs(core::TaskInput_OnTaskValidation::create());
 
-        installTask("PositionToBlender", [this](core::TaskEvent*) { addFlag(TOPOLOGY_CHANGED); })
+        installTask("TopoologyToBlender", [this](core::TaskEvent*) { addFlag(TOPOLOGY_CHANGED); })
         .addRequirements(core::TaskRequirement_Connected::create({&d_topolotgy}))
         .addInputs(core::TaskInput_OnModification::create({&d_topolotgy}))
         .addInputs(core::TaskInput_OnTaskValidation::create());
     }
 
-    PyObject * getPositionAsPyObject() override { return NULL; }
+    PyObject * getPositionAsPyObject() override {
+        if (!d_pos.isConnected()) return NULL;
+        return PositionToBlender<POS>::getAsPyObject(d_pos.getValue());
+    }
 
-    PyObject * getTopologyAsPyObject() override { return NULL; }
+    PyObject * getTopologyAsPyObject() override {
+        if (!d_topolotgy.isConnected()) return NULL;
+        return TopolotgyToBlender<TOPO>::getAsPyObject(d_topolotgy.getValue());
+    }
 };
 
 

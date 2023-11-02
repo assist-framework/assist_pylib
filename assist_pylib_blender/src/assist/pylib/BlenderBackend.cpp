@@ -203,24 +203,32 @@ void BlenderBackend::updateTopologyInBlender(BaseBlenderObject * obj) {
 }
 
 void BlenderBackend::updatePosInBlender(BaseBlenderObject * obj) {
-//    if (m_pos_to_blender_func==NULL) return python::AssistPython::returnError("rename_blender_object not instantied!");
+    std::cout << "UPDATE POS" << std::endl;
+    if (m_pos_to_blender_func==NULL) {
+        std::cerr << "rename_blender_object not instantied!" << std::endl;
+        return;
+    }
 
-//    _import_array();
 
-//    const int ND{ 1 };
-//    npy_intp npysize = pos.size()*3;
-//    PyObject * vec = PyArray_SimpleNewFromData(ND,&npysize,NPY_DOUBLE,(void*) pos.data());
 
-//    PyObject * tuple_args = PyTuple_New(2);
-//    PyTuple_SetItem(tuple_args,0,obj);
-//    PyTuple_SetItem(tuple_args,1,vec);
+    PyObject * pos = obj->getPositionAsPyObject();
+//    PyObject * topo = obj->getPositionAsPyObject();
+    if (pos == NULL) return;
+
+
+    PyObject * tuple_args = PyTuple_New(2);
+
+    Py_INCREF(obj->getBlenderObject());
+
+    PyTuple_SetItem(tuple_args,0,obj->getBlenderObject());
+    PyTuple_SetItem(tuple_args,1,pos);
 
 //    std::cout << "pos_to_blender :: Numpy creation HOHO" << std::endl;
 
-//    PyObject * res = PyObject_CallObject(m_pos_to_blender_func,tuple_args);
-////    Py_XDECREF(vec);
-////    Py_XDECREF(tuple_args);
-////    Py_XDECREF(res);
+    PyObject * res = PyObject_CallObject(m_pos_to_blender_func,tuple_args);
+
+    Py_XDECREF(tuple_args);
+    Py_XDECREF(res);
 //    return NULL;
 }
 
