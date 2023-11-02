@@ -4,6 +4,7 @@
 
 #include <assist/pylib/BlenderBackend.h>
 #include <assist/blender/BlenderObject.h>
+#include <atomic>
 
 namespace assist::blender {
 
@@ -62,6 +63,8 @@ void BlenderBackend::pollEvents() {
 
 }
 
+static std::atomic<int> s_sync;
+
 void BlenderBackend::update() {
     double clear_color[4] = {0, 0, 0, 1.00f};
     glClearColor(clear_color[0], clear_color[1], clear_color[2], clear_color[3]);
@@ -71,7 +74,19 @@ void BlenderBackend::update() {
 
     pollEvents();
 
+    s_sync = 1;
+
+    if (core::helper::Scheduler::isRunning()) {
+        core::helper::Scheduler::executeLater([](){
+            s_sync = 2;
+            while (s_sync) ;
+        });
+        while (s_sync==1) ;
+    }
+
     s_windows->draw(getBlenderBackend()->getMenu());
+
+    s_sync = 0;
 }
 
 visual::MainWindow * BlenderBackend::getWindow(visual::BaseCustomGUI * mw) {
@@ -152,93 +167,131 @@ BlenderBackend * BlenderBackend::getBlenderBackend() {
     return s_backend;
 }
 
-PyObject * BlenderBackend::create_blender_object(const std::string & name) {
-    if (m_create_object_func==NULL) return python::AssistPython::returnError("create_blender_object not instantied!");
-
-    PyObject * tuple_args = PyTuple_New(1);
-    PyTuple_SetItem(tuple_args,0,python::AssistPython::makePy<std::string>(name));
-
-    PyObject * obj = PyObject_CallObject(m_create_object_func,tuple_args);
-
-    Py_XDECREF(tuple_args);
-
-    return obj;
+void BlenderBackend::create_blender_object(BaseBlenderObject * obj) {
+    m_to_create_blender.insert(obj);
 }
 
-PyObject * BlenderBackend::get_blender_object(const std::string & name) {
-    if (m_create_object_func==NULL) return python::AssistPython::returnError("create_blender_object not instantied!");
-
-    PyObject * tuple_args = PyTuple_New(1);
-    PyTuple_SetItem(tuple_args,0,python::AssistPython::makePy<std::string>(name));
-
-    PyObject * obj = PyObject_CallObject(m_get_object_func,tuple_args);
-
-    Py_XDECREF(tuple_args);
-
-    return obj;
+void BlenderBackend::delete_blender_object(BaseBlenderObject * obj) {
+    m_blender_listening.erase(obj);
+    m_to_delete_blender.insert(obj->getBlenderObject());
 }
 
-PyObject * BlenderBackend::delete_blender_object(PyObject * obj) {
-    if (m_delete_object_func==NULL) return python::AssistPython::returnError("delete_blender_object not instantied!");
-    return PyObject_CallObject(m_delete_object_func,obj);
-}
+void BlenderBackend::renameObjectInBlender(BaseBlenderObject * obj) {
+    if (m_rename_object_func==NULL) {
+        std::cerr << "rename_blender_object not instantied!"<<std::endl;
+        return;
+    }
 
-PyObject * BlenderBackend::rename_blender_object(PyObject * obj,const std::string & name) {
-    if (m_rename_object_func==NULL) return python::AssistPython::returnError("rename_blender_object not instantied!");
+    std::cout << "RENAME IN BLENDER" << std::endl;
 
     PyObject * tuple_args = PyTuple_New(2);
+    PyObject * name_args = python::AssistPython::makePy<std::string>(obj->getName());
 
-    PyObject * name_args = python::AssistPython::makePy<std::string>(name);
+    Py_INCREF(obj->getBlenderObject());
 
-    PyTuple_SetItem(tuple_args,0,obj);
+    PyTuple_SetItem(tuple_args,0,obj->getBlenderObject());
     PyTuple_SetItem(tuple_args,1,name_args);
 
     PyObject * res = PyObject_CallObject(m_rename_object_func,tuple_args);
 
-    Py_XDECREF(name_args);
     Py_XDECREF(tuple_args);
-    return res;
+    Py_XDECREF(res);
 }
 
-PyObject * BlenderBackend::pos_to_blender(PyObject * obj,const std::vector<Vec3d> & pos) {
-    if (m_pos_to_blender_func==NULL) return python::AssistPython::returnError("rename_blender_object not instantied!");
+void BlenderBackend::updateTopologyInBlender(BaseBlenderObject * obj) {
 
-    _import_array();
+}
 
-    const int ND{ 1 };
-    npy_intp npysize = pos.size()*3;
-    PyObject * vec = PyArray_SimpleNewFromData(ND,&npysize,NPY_DOUBLE,(void*) pos.data());
+void BlenderBackend::updatePosInBlender(BaseBlenderObject * obj) {
+//    if (m_pos_to_blender_func==NULL) return python::AssistPython::returnError("rename_blender_object not instantied!");
 
-    PyObject * tuple_args = PyTuple_New(2);
-    PyTuple_SetItem(tuple_args,0,obj);
-    PyTuple_SetItem(tuple_args,1,vec);
+//    _import_array();
 
-    std::cout << "pos_to_blender :: Numpy creation HOHO" << std::endl;
+//    const int ND{ 1 };
+//    npy_intp npysize = pos.size()*3;
+//    PyObject * vec = PyArray_SimpleNewFromData(ND,&npysize,NPY_DOUBLE,(void*) pos.data());
 
-    PyObject * res = PyObject_CallObject(m_pos_to_blender_func,tuple_args);
-//    Py_XDECREF(vec);
-//    Py_XDECREF(tuple_args);
-//    Py_XDECREF(res);
-    return NULL;
+//    PyObject * tuple_args = PyTuple_New(2);
+//    PyTuple_SetItem(tuple_args,0,obj);
+//    PyTuple_SetItem(tuple_args,1,vec);
+
+//    std::cout << "pos_to_blender :: Numpy creation HOHO" << std::endl;
+
+//    PyObject * res = PyObject_CallObject(m_pos_to_blender_func,tuple_args);
+////    Py_XDECREF(vec);
+////    Py_XDECREF(tuple_args);
+////    Py_XDECREF(res);
+//    return NULL;
+}
+
+bool BlenderBackend::grabObjectInBlender(BaseBlenderObject * blender_obj, PyObject * tuple_args) {
+    if (m_get_object_func==NULL) {
+        std::cerr << "m_get_object_func not instantied!" << std::endl;
+        return false;
+    }
+
+    PyObject * obj_in_blender = PyObject_CallObject(m_get_object_func,tuple_args);
+    if (obj_in_blender == NULL || obj_in_blender == Py_None) {
+        if (m_create_object_func==NULL) {
+            std::cerr << "m_create_object_func not instantied!" << std::endl;
+            return false;
+        }
+
+        obj_in_blender = PyObject_CallObject(m_create_object_func,tuple_args);
+        if (obj_in_blender == NULL || obj_in_blender == Py_None) {
+            std::cerr << "CANNOT CREATE OBJECT " << std::endl;
+            return false;
+        }
+
+        blender_obj->setBlenderObject(obj_in_blender);
+    } else {
+        blender_obj->setBlenderObject(obj_in_blender);
+    }
+
+    return true;
 }
 
 void BlenderBackend::update_mesh() {
-    for (auto it = core::Context::getRootContext()->getTasks().cbegin();it!=core::Context::getRootContext()->getTasks().cend();it++) {
-        if (BlenderObject::SPtr obj = std::dynamic_pointer_cast<BlenderObject>(*it)) {
-            if (!obj->d_pos.isConnected()) continue;
+    for (auto it=m_to_create_blender.cbegin();it!=m_to_create_blender.cend();it++) {
+        BaseBlenderObject * blender_obj = *it;
 
-            PyObject * blender_obj = get_blender_object(obj->getName());
+        PyObject * tuple_args = PyTuple_New(1);
+        PyObject * args_name = python::AssistPython::makePy<std::string>(blender_obj->getName());
+        PyTuple_SetItem(tuple_args,0,args_name);
 
-            if (blender_obj == Py_None) {
-                std::cout << "FIND NONE" << std::endl;
-                continue;
-            }
+        if (grabObjectInBlender(blender_obj,tuple_args)) m_blender_listening.insert(blender_obj);
 
-            pos_to_blender(blender_obj, obj->d_pos.getValue());
+//        Py_XDECREF(args_name);
+        Py_XDECREF(tuple_args);
+    }
+    m_to_create_blender.clear();
 
-
-            Py_XDECREF(blender_obj);
+    for (auto it=m_to_delete_blender.cbegin();it!=m_to_delete_blender.cend();it++) {
+        if (m_delete_object_func==NULL) {
+            std::cerr << "m_get_object_func not instantied!" << std::endl;
+            return;
         }
+
+
+        PyObject * tuple_args = PyTuple_New(1);
+
+        //PyTuple_SetItem decrease a reference automativally
+        //Therefore it will decrease the reference owned in BaseBlenderObject::setBlenderObject funciton
+        PyTuple_SetItem(tuple_args,0,*it);
+        PyObject_CallObject(m_delete_object_func,tuple_args);
+        Py_XDECREF(tuple_args);
+    }
+    m_to_delete_blender.clear();
+
+    for (auto it = m_blender_listening.cbegin();it!=m_blender_listening.cend();it++) {
+        unsigned flags = (*it)->getFlags();
+
+        if (flags & BaseBlenderObject::RENAMED) renameObjectInBlender(*it);
+
+        if (flags & BaseBlenderObject::TOPOLOGY_CHANGED) updateTopologyInBlender(*it);
+        else if (flags & BaseBlenderObject::POSITION_CHANGED) updatePosInBlender(*it);
+
+        (*it)->clearFlags();
     }
 }
 

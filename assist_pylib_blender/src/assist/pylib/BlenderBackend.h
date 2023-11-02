@@ -3,10 +3,11 @@
 #include <assist/pylib/AssistPython.h>
 #include <assist/visual/ImguiWindow.h>
 #include <assist/visual/custom_gui/CustomGUI/MainMenuBar.h>
+#include <thread>
 
 namespace assist::blender {
 
-class BlenderObject;
+class BaseBlenderObject;
 
 class BlenderBackend : public visual::WindowBackend {
 public:
@@ -20,6 +21,10 @@ public:
     {
         if (visual::MainWindow::getBackend()==NULL) {
             visual::MainWindow::setBackend(this);
+
+            new std::thread([=]() {
+                assist::core::helper::Scheduler::start();
+            });
         }
 
         MousePos[0] = 0;
@@ -87,6 +92,10 @@ public:
 
     static BlenderBackend * getBlenderBackend();
 
+    void create_blender_object(BaseBlenderObject * ); // this function will be processed whennblender is active
+
+    void delete_blender_object(BaseBlenderObject * ); // this function will be processed whennblender is active
+
     int MouseWheel;
     bool MouseDown[3];
     int MousePos[2];
@@ -105,18 +114,17 @@ private:
     PyObject * m_rename_object_func;
     PyObject * m_pos_to_blender_func;
 
-    std::set<BlenderObject*> m_blender_objects;
+    bool grabObjectInBlender(BaseBlenderObject * blender_obj, PyObject * tuple_args);
 
-    PyObject * create_blender_object(const std::string & name);
+    void renameObjectInBlender(BaseBlenderObject * obj);
 
-    PyObject * get_blender_object(const std::string & name);
+    void updateTopologyInBlender(BaseBlenderObject * obj);
 
-    PyObject * delete_blender_object(PyObject * obj);
+    void updatePosInBlender(BaseBlenderObject * obj);
 
-    PyObject * rename_blender_object(PyObject * obj,const std::string & name);
-
-    PyObject * pos_to_blender(PyObject * obj,const std::vector<Vec3d> & pos);
-
+    std::set<BaseBlenderObject *> m_to_create_blender;
+    std::set<PyObject *> m_to_delete_blender;
+    std::set<BaseBlenderObject *> m_blender_listening;
 };
 
 }

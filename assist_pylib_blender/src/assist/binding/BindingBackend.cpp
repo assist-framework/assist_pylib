@@ -4,6 +4,7 @@
 
 #include <assist/pylib/BlenderBackend.h>
 #include <assist/core/helper/FileRepository.h>
+#include <thread>
 
 namespace assist::python {
 
@@ -158,10 +159,10 @@ int bind_backend = AssistPython::RegisterCommand()
 })
 .add<BlenderBackend>("draw_imgui", "Get an object from the graph",
 [] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
-    BlenderBackend * io = AssistPython::reinterpret_self<BlenderBackend>(self);
-    if (io == NULL) return AssistPython::returnError("Error io is not initialized");
+    BlenderBackend * baskend = AssistPython::reinterpret_self<BlenderBackend>(self);
+    if (baskend == NULL) return AssistPython::returnError("Error io is not initialized");
 
-    io->update();
+    baskend->update();
 
     return AssistPython::returnNone();
 })
@@ -245,7 +246,7 @@ int bind_backend = AssistPython::RegisterCommand()
     if(filename->empty()) return AssistPython::returnNone();
 
     std::cout << "LOADING " << *filename << std::endl;
-    if (assist::core::Context::getRootContext()->loadXML(*filename,true))
+    if (assist::core::Context::getRootContext()->loadXML(*filename,false))
     {
         if (std::filesystem::exists(*filename + std::string(".view")))
         {

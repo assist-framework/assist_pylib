@@ -4,6 +4,6 @@
 namespace assist::blender {
 
 int BlenderClass = core::RegisterObject("Blender")
-.add_task<BlenderObject>();
+.add_task<BlenderObject<std::vector<Vec3d>,std::vector<Vec3u> > >();
 
 }

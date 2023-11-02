@@ -22,7 +22,7 @@ static void initPlugin(void) {
 
 //    core::helper::PluginRepository::load_plugin(filepath);
 
-
+    assist::core::helper::PluginRepository::auto_load();
 }
 
 }

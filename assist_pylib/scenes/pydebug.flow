@@ -8,15 +8,16 @@
     <RequiredPlugin plugin="SofaCUDALDI" />
     <RequiredPlugin plugin="SofaCUDASolvers" />
     <RequiredPlugin plugin="SofaCUDAUtils" />
-    <RequiredPlugin plugin="assist_CollisionAlgorithm" />
     <RequiredPlugin plugin="assist_cv" />
     <RequiredPlugin plugin="assist_gl" />
     <RequiredPlugin plugin="assist_image" />
+    <RequiredPlugin plugin="assist_pylib" />
+    <RequiredPlugin plugin="assist_pylib_blender" />
     <RequiredPlugin plugin="assist_sofa" />
     <RequiredPlugin plugin="assist_utils" />
 
     <!--Data-->
-    <DataNode _filename="/home/hadrien/travail/gitlab.inria.fr/courtecu/redactioncourte/Plugin/hadrienPlugin/scenes/Armadillo.scn" classname="SofaRoot" filename="" id="18446744072984282088" name="SofaRoot4" saveValue="1" sofa_path="../../../../../../gitlab.inria.fr/courtecu/redactioncourte/Plugin/hadrienPlugin/scenes/">
+    <DataNode _filename="/home/hadrien/travail/gitlab.inria.fr/courtecu/redactioncourte/Plugin/hadrienPlugin/scenes/Armadillo.scn" classname="SofaRoot" filename="" id="18446744072984282088" name="SofaRoot4" namespace="assist::sofaplugin" saveValue="1" sofa_path="../../../../../../gitlab.inria.fr/courtecu/redactioncourte/Plugin/hadrienPlugin/scenes/">
         <RequiredPlugin pluginName="SofaCUDA" />
         <RequiredPlugin pluginName="SofaCUDADev" />
         <RequiredPlugin pluginName="SofaAsyncSolvers" />
@@ -60,7 +61,7 @@
     </DataNode>
 
     <!--Tasks-->
-    <MouseSofaInteraction ParamExporter="" id="3418218621879229396" name="MouseForceField" printLog="0" stiffness="1" />
+    <MouseSofaInteraction id="3418218621879229396" name="MouseForceField" printLog="0" />
 
     <!--Connections-->
 </Node>

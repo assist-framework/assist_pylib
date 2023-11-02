@@ -18,14 +18,12 @@ file(GLOB_RECURSE SOURCE_FILES
 find_package(assist_core REQUIRED)
 find_package(assist_pylib REQUIRED)
 find_package(assist_imgui REQUIRED)
-find_package(assist_node-editor REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 target_link_libraries(${PROJECT_NAME}
     assist_core
     assist_pylib
     assist_imgui
-    assist_node-editor
     GL GLU GLEW
 )
 

@@ -8,47 +8,79 @@
 
 namespace assist::blender {
 
-class BlenderObject : public core::TaskNode {
+class BaseBlenderObject : public core::TaskNode {
 public:
 
-    typedef std::shared_ptr<BlenderObject> SPtr;
+    enum BLENDER_FLAG_INFO {
+        NONE = 0,
+        RENAMED = 1<<2,
+        POSITION_CHANGED = 1<<4,
+        TOPOLOGY_CHANGED = 1<<5,
+    };
 
-    DataLinkIn<std::vector<Vec3d> > d_pos;
-    DataLinkIn<std::vector<Vec3u> > d_triangles;
+    BaseBlenderObject()
+    : m_flags(0)
+    , m_blender_object(NULL) {
+        BlenderBackend::getBlenderBackend()->create_blender_object(this);
+    }
+
+    virtual ~BaseBlenderObject() {
+        BlenderBackend::getBlenderBackend()->delete_blender_object(this);
+    }
+
+    typedef std::shared_ptr<BaseBlenderObject> SPtr;
+
+    virtual PyObject * getPositionAsPyObject() = 0;
+
+    virtual PyObject * getTopologyAsPyObject() = 0;
+
+    unsigned getFlags() { return m_flags; }
+
+    void clearFlags() { m_flags = 0; }
+
+    void setBlenderObject(PyObject * obj) {
+        Py_INCREF(obj);
+        m_blender_object = obj;
+    }
+
+    PyObject * getBlenderObject() { return m_blender_object; }
+
+protected:
+    unsigned m_flags;
+
+    void addFlag(BLENDER_FLAG_INFO flag) { m_flags |= flag; }
+
+    PyObject * m_blender_object;
+};
+
+template<class POS, class TOPO>
+class BlenderObject : public BaseBlenderObject {
+public:
+
+    typedef std::shared_ptr<BlenderObject<POS,TOPO> > SPtr;
+
+    DataLinkIn<POS> d_pos;
+    DataLinkIn<TOPO> d_topolotgy;
 
     BlenderObject()
     : d_pos(initLink(&d_pos,  "pos", "Position"))
-    , d_triangles(initLink(&d_triangles,  "triangles", "Triangles"))
-//    , m_blender_object(NULL)
-    {
+    , d_topolotgy(initLink(&d_topolotgy,  "topology", "Triangles")) {
+        d_name.addCallback([this] { addFlag(RENAMED); });
 
-//        d_name.addCallback([this] {
-//             if (m_blender_object==NULL) {
-//                m_blender_object = BlenderBackend::getBlenderBackend()->create_blender_object(d_name.getValue());
-//                Py_XDECREF
-//             } else
-//                BlenderBackend::getBlenderBackend()->rename_blender_object(m_blender_object,d_name.getValue());
-//        });
+        installTask("PositionToBlender", [this](core::TaskEvent*) { addFlag(POSITION_CHANGED); })
+        .addRequirements(core::TaskRequirement_Connected::create({&d_pos}))
+        .addInputs(core::TaskInput_OnModification::create({&d_pos}))
+        .addInputs(core::TaskInput_OnTaskValidation::create());
 
-
-//        installTask("PositionToBlender", std::bind(&BlenderObject::pos_to_blender,this,std::placeholders::_1))
-//        .addRequirements(core::TaskRequirement_Connected::create({&d_pos}))
-//        .addInputs(core::TaskInput_OnModification::create({&d_pos}))
-//        .addInputs(core::TaskInput_OnTaskValidation::create());
+        installTask("PositionToBlender", [this](core::TaskEvent*) { addFlag(TOPOLOGY_CHANGED); })
+        .addRequirements(core::TaskRequirement_Connected::create({&d_topolotgy}))
+        .addInputs(core::TaskInput_OnModification::create({&d_topolotgy}))
+        .addInputs(core::TaskInput_OnTaskValidation::create());
     }
 
-//    void update_to_blender() {
-//        if (!d_pos.isConnected()) return;
+    PyObject * getPositionAsPyObject() override { return NULL; }
 
-//        BlenderBackend::getBlenderBackend()->pos_to_blender(m_blender_object,d_pos.getValue());
-//    }
-
-//    virtual ~BlenderObject() {
-//        BlenderBackend::getBlenderBackend()->delete_blender_object(m_blender_object);
-//    }
-
-//private:
-//    PyObject * m_blender_object;
+    PyObject * getTopologyAsPyObject() override { return NULL; }
 };
 
 
