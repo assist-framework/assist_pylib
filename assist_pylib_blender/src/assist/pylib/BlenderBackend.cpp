@@ -36,6 +36,7 @@ void BlenderBackend::pollEvents() {
     ImGuiIO& io = ImGui::GetIO();
 
     io.MouseWheel = MouseWheel;
+    MouseWheel = 0;
 
     io.MouseDown[0] = MouseDown[0];
     io.MouseDown[1] = MouseDown[1];
@@ -46,51 +47,20 @@ void BlenderBackend::pollEvents() {
 
     io.FontGlobalScale = FontGlobalScale;
 
-//    io.DisplayFramebufferScale[0] = DisplayFramebufferScale[0];
-//    io.DisplayFramebufferScale[1] = DisplayFramebufferScale[1];
-
     io.DisplaySize[0] = DisplaySize[0];
     io.DisplaySize[1] = DisplaySize[1];
 
-    io.WantCaptureMouse = true;
-    io.WantCaptureKeyboard = true;
-    io.WantTextInput = true;
+    for (unsigned i=0;i<ImGuiKey_Tab;i++) {
+        if (keys[i]) io.AddInputCharacter(i);
+        keys[i] = 0;
+    }
 
     for (unsigned i=ImGuiKey_Tab;i<ImGuiKey_COUNT;i++) {
         if (ImGui::IsAliasKey((ImGuiKey) i)) continue;
-
         io.AddKeyEvent((ImGuiKey) i, keys[i]);
-
-        if (! keys[i]) continue;
-        if (io.KeysData[i].DownDuration>=0) continue;
-
-        if (i>=ImGuiKey_A && i<=ImGuiKey_Z) {
-            char cap = 'a';
-            if (keys[ImGuiKey_LeftShift]) cap = 'A';
-
-            io.AddInputCharacter(i-ImGuiKey_A+cap);
-        } else if (i>=ImGuiKey_0 && i<=ImGuiKey_9) {
-            io.AddInputCharacter(i-ImGuiKey_0+'0');
-        } else if (i>=ImGuiKey_Keypad0 && i<=ImGuiKey_Keypad9) {
-            io.AddInputCharacter(i-ImGuiKey_Keypad0+'0');
-        }
+        if (keys[i]) std::cout << i << " pressed " << std::endl;
     }
 
-//    for (unsigned i=0;i<ImGuiKey_Tab;i++) {
-//        if (io.KeysData[i].Down) {
-//            std::cout << "KEY DATA DOWN" << std::endl;
-//        }
-
-//        if (io.KeysDown[i]) {
-//            std::cout << "KEY DOWN DOWN" << std::endl;
-//        }
-//    }
-
-//    io.AddKeyEvent(ImGuiKey_A, true);
-//    io.AddKeyEvent(ImGuiKey_LeftCtrl, true);
-//    io.AddKeyEvent(ImGuiKey_X, true);
-//    io.KeysData[ImGuiKey_LeftCtrl].Down = true;
-//    io.KeysData[ImGuiKey_X].Down = true;
 }
 
 void BlenderBackend::update() {
@@ -234,21 +204,17 @@ PyObject * BlenderBackend::rename_blender_object(PyObject * obj,const std::strin
 PyObject * BlenderBackend::pos_to_blender(PyObject * obj,const std::vector<Vec3d> & pos) {
     if (m_pos_to_blender_func==NULL) return python::AssistPython::returnError("rename_blender_object not instantied!");
 
-    std::cout << "HOHO" << std::endl;
     _import_array();
 
     const int ND{ 1 };
     npy_intp npysize = pos.size()*3;
     PyObject * vec = PyArray_SimpleNewFromData(ND,&npysize,NPY_DOUBLE,(void*) pos.data());
 
-
-    std::cout << "Numpy creation" << std::endl;
-
     PyObject * tuple_args = PyTuple_New(2);
     PyTuple_SetItem(tuple_args,0,obj);
     PyTuple_SetItem(tuple_args,1,vec);
 
-    std::cout << "Numpy creation HOHO" << std::endl;
+    std::cout << "pos_to_blender :: Numpy creation HOHO" << std::endl;
 
     PyObject * res = PyObject_CallObject(m_pos_to_blender_func,tuple_args);
 //    Py_XDECREF(vec);

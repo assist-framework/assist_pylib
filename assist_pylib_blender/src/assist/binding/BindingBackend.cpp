@@ -76,21 +76,45 @@ int bind_backend = AssistPython::RegisterCommand()
 
     return AssistPython::returnNone();
 })
-.add<BlenderBackend>("mouse_state", "Get an object from the graph",
+.add<BlenderBackend>("mouse_left", "Get an object from the graph",
 [] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
-    auto pargs = AssistPython::parseArguments<bool,bool,bool>(args);
+    auto pargs = AssistPython::parseArguments<bool>(args);
     if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
 
     BlenderBackend * io = AssistPython::reinterpret_self<BlenderBackend>(self);
     if (io == NULL) return AssistPython::returnError("Error io is not initialized");
 
-    bool * pressed_left = pargs->template get<0>();
-    bool * pressed_right = pargs->template get<1>();
-    bool * pressed_middle = pargs->template get<2>();
+    bool * pressed = pargs->template get<0>();
 
-    io->MouseDown[0] = *pressed_left;
-    io->MouseDown[1] = *pressed_right;
-    io->MouseDown[2] = *pressed_middle;
+    io->MouseDown[0] = *pressed;
+
+    return AssistPython::returnNone();
+})
+.add<BlenderBackend>("mouse_right", "Get an object from the graph",
+[] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
+    auto pargs = AssistPython::parseArguments<bool>(args);
+    if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
+
+    BlenderBackend * io = AssistPython::reinterpret_self<BlenderBackend>(self);
+    if (io == NULL) return AssistPython::returnError("Error io is not initialized");
+
+    bool * pressed = pargs->template get<0>();
+
+    io->MouseDown[1] = *pressed;
+
+    return AssistPython::returnNone();
+})
+.add<BlenderBackend>("mouse_middle", "Get an object from the graph",
+[] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
+    auto pargs = AssistPython::parseArguments<bool>(args);
+    if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
+
+    BlenderBackend * io = AssistPython::reinterpret_self<BlenderBackend>(self);
+    if (io == NULL) return AssistPython::returnError("Error io is not initialized");
+
+    bool * pressed = pargs->template get<0>();
+
+    io->MouseDown[2] = *pressed;
 
     return AssistPython::returnNone();
 })
@@ -108,37 +132,18 @@ int bind_backend = AssistPython::RegisterCommand()
 
     return AssistPython::returnNone();
 })
-.add<BlenderBackend>("set_keys", "Get an object from the graph",
+.add<BlenderBackend>("setInputKey", "Get an object from the graph",
 [] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
-    _import_array();
-
-    PyObject * obj;
-    if (!PyArg_ParseTuple(args, "O", &obj)) return AssistPython::returnError("Cannot parse array");
-
-//    std::cout << AssistPython::type(obj) << std::endl;
-    PyArrayObject * array = (PyArrayObject*) obj;
-
-    NPY_TYPES type = (NPY_TYPES) PyArray_TYPE(array);
-    if (type != NPY_INT)
-        return AssistPython::returnError("Wrong type of keys");
-
-    unsigned totalSize = PyArray_SIZE(array);
-    if (totalSize != ImGuiKey_COUNT) {
-        std::cerr << "Script Size = " << totalSize << " whereas imgui size = " << ImGuiKey_COUNT << std::endl;
-        return AssistPython::returnError("Wrong size of keys");
-    }
-
-    int * data = (int*) PyArray_DATA(array);
+    auto pargs = AssistPython::parseArguments<int,bool>(args);
+    if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
 
     BlenderBackend * io = AssistPython::reinterpret_self<BlenderBackend>(self);
     if (io == NULL) return AssistPython::returnError("Error io is not initialized");
 
-//    io->WantCaptureKeyboard = true;
-//    io->WantTextInput = true;
+    int * key = pargs->template get<0>();
+    bool * pressed = pargs->template get<1>();
 
-    for (unsigned i=0;i<ImGuiKey_COUNT;i++) {
-        io->keys[i] = data[i];
-    }
+    io->keys[*key] = *pressed;
 
     return AssistPython::returnNone();
 })

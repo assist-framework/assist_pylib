@@ -31,7 +31,7 @@ public:
         FontGlobalScale = 1.0;
         DisplaySize[0] = 800;
         DisplaySize[1] = 600;
-        frequency = 25;
+        frequency_update = 25;
         for (unsigned i=0;i<ImGuiKey_COUNT;i++) keys[i] = 0;
     }
 
@@ -41,7 +41,7 @@ public:
 
     std::string getWindowName(visual::MainWindow * ) override { return std::string("Blender"); }
 
-    double getFrequency(visual::MainWindow * ) override { return frequency; }
+    double getFrequency(visual::MainWindow * ) override { return frequency_update; }
 
     void setWindowPos(visual::MainWindow * , std::pair<int,int> ) override {}
 
@@ -49,7 +49,7 @@ public:
 
     void setWindowName(visual::MainWindow * , const std::string & ) override {}
 
-    void setFrequency(visual::MainWindow * , double f) override { frequency = f; }
+    void setFrequency(visual::MainWindow * , double f) override { frequency_update = f; }
 
     bool createWindow(const char * name, visual::MainWindow * mw,double f) override;
 
@@ -91,12 +91,12 @@ public:
     bool MouseDown[3];
     int MousePos[2];
     float FontGlobalScale;
-//    float DisplayFramebufferScale[2];
     int DisplaySize[2];
-    int keys[ImGuiKey_COUNT];
-    float frequency;
+    bool keys[ImGuiKey_COUNT];
 
 private:
+    float frequency_update;
+
     void pollEvents();
 
     PyObject * m_create_object_func;
