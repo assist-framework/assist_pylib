@@ -25,8 +25,10 @@ public:
     virtual void updateBlenderObject() = 0;
 
     void setBlenderObject(PyObject * obj) {
-        Py_INCREF(obj);
         m_blender_object = obj;
+//        PyArg_ParseTuple(obj,"O",&m_blender_object);
+
+        Py_INCREF(m_blender_object);
     }
 
     PyObject * getBlenderObject() { return m_blender_object; }
@@ -62,13 +64,18 @@ public:
     void updateBlenderObject() override {
         if (m_blender_object==NULL) return;
 
-        if (! d_pos.isConnected()) return;
-        unsigned nb_poly = d_topolotgy.isConnected() ? d_topolotgy.getValue().size() : 0;
+//        PyObject * pyname = PyObject_GetAttrString(m_blender_object, "name");
+//        std::string name;
+//        python::AssistPythonType::getPy<std::string>(name,pyname);
+//        std::cout << "NAME = " << name << std::endl;
 
         //set name all the time
         PyObject * name_args = python::AssistPython::makePy<std::string>(getName());
         PyObject_SetAttrString(m_blender_object, "name", name_args);
         Py_XDECREF(name_args);
+
+        if (! d_pos.isConnected()) return;
+        unsigned nb_poly = d_topolotgy.isConnected() ? d_topolotgy.getValue().size() : 0;
 
         PyObject * data = PyObject_GetAttrString(m_blender_object, "data");
         if (data == NULL) return;

@@ -7,14 +7,14 @@ namespace assist::python {
 class PyModule_blender {
 public:
 
-    static PyObject * get_backend(PyObject */*self*/, PyObject */*args*/);
+    static PyObject * blender_modal(PyObject */*self*/, PyObject */*args*/);
 
-    static PyObject * get_size_key(PyObject */*self*/, PyObject */*args*/);
+    static PyObject * init_blender(PyObject */*self*/, PyObject */*args*/);
 
     static PyModuleDef * getModule() {
         static PyMethodDef module_commands[] = {
-            {"get_backend",  get_backend, METH_NOARGS, "Get the blender backend."},
-            {"get_size_key",  get_size_key, METH_NOARGS, "Get number of keyws in imgui."},
+            {"blender_modal",  blender_modal, METH_VARARGS, "Get number of keyws in imgui."},
+            {"init_blender",  init_blender, METH_VARARGS, "Initialize blender module."},
             {NULL, NULL, 0, NULL}        /* Sentinel */
         };
 

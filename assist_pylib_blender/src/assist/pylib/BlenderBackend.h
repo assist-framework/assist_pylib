@@ -12,12 +12,12 @@ class BaseBlenderObject;
 class BlenderBackend : public visual::WindowBackend {
 public:
 
-    BlenderBackend()
-    : m_create_object_func(NULL)
-    , m_get_object_func(NULL)
-    , m_delete_object_func(NULL)
-    , m_rename_object_func(NULL)
-    , m_pos_to_blender_func(NULL)
+    BlenderBackend(PyObject * bpy)
+    : m_bpy(bpy)
+    , m_area(NULL)
+    , m_timer_imgui(NULL)
+    , m_timer_blender(NULL)
+    , m_sync(0)
     {
         if (visual::MainWindow::getBackend()==NULL) {
             visual::MainWindow::setBackend(this);
@@ -34,15 +34,17 @@ public:
         MouseDown[2] = false;
         MouseWheel = 0;
         FontGlobalScale = 1.0;
-        DisplaySize[0] = 800;
-        DisplaySize[1] = 600;
+        AreaSize[0] = 800;
+        AreaSize[1] = 600;
+        AreaPos[0] = 0;
+        AreaPos[1] = 0;
         frequency_update = 25;
         for (unsigned i=0;i<ImGuiKey_COUNT;i++) keys[i] = 0;
     }
 
     std::pair<int,int> getWindowPos(visual::MainWindow * ) override { return std::pair<int,int>(0,0); }
 
-    std::pair<int,int> getWindowSize(visual::MainWindow * ) override { return std::pair<int,int>(DisplaySize[0],DisplaySize[1]); }
+    std::pair<int,int> getWindowSize(visual::MainWindow * ) override { return std::pair<int,int>(AreaSize[0],AreaSize[1]); }
 
     std::string getWindowName(visual::MainWindow * ) override { return std::string("Blender"); }
 
@@ -76,51 +78,55 @@ public:
 
     const std::set<visual::BaseCustomGUI*> & getCustomGui(visual::MainWindow * );
 
-    void init();
-
-    void update();
-
-    void set_create_object_func(PyObject * f) { m_create_object_func = f; }
-
-    void set_get_object_func(PyObject * f) { m_get_object_func = f; }
-
-    void set_delete_object_func(PyObject * f) { m_delete_object_func = f; }
-
-    void set_rename_object_func(PyObject * f) { m_rename_object_func = f; }
-
-    void set_pos_to_blender_func(PyObject * f) { m_pos_to_blender_func = f; }
-
     static BlenderBackend * getBlenderBackend();
+
+    static void init_blender(PyObject * obj);
 
     void create_blender_object(BaseBlenderObject * ); // this function will be processed whennblender is active
 
     void delete_blender_object(BaseBlenderObject * ); // this function will be processed whennblender is active
 
-    int MouseWheel;
-    bool MouseDown[3];
-    int MousePos[2];
-    float FontGlobalScale;
-    int DisplaySize[2];
-    bool keys[ImGuiKey_COUNT];
+    double redraw_console();
+
+    double redraw_blender();
+
+    void redraw_assist();
+
+    bool blender_modal(PyObject * args);
 
 private:
     float frequency_update;
 
     void pollEvents();
 
-    PyObject * m_create_object_func;
-    PyObject * m_get_object_func;
-    PyObject * m_delete_object_func;
-    PyObject * m_rename_object_func;
-    PyObject * m_pos_to_blender_func;
+    PyObject * m_bpy;
+    PyObject * m_area;
+    PyObject * m_timer_imgui;
+    PyObject * m_timer_blender;
+    PyObject * m_handler_blender;
 
-    bool grabObjectInBlender(BaseBlenderObject * blender_obj, PyObject * tuple_args);
+    int MouseWheel;
+    bool MouseDown[3];
+    int MousePos[2];
+    float FontGlobalScale;
+    int AreaSize[2];
+    int AreaPos[2];
+    bool keys[ImGuiKey_COUNT];
 
-    void renameObjectInBlender(BaseBlenderObject * obj);
+    std::atomic<int> m_sync;
 
     std::set<BaseBlenderObject *> m_to_create_blender;
     std::set<PyObject *> m_to_delete_blender;
     std::set<BaseBlenderObject *> m_blender_listening;
+
+    void load_scene(const std::string & filename);
+
+    void update_assist_view();
+
+    void internal_create_objects(BaseBlenderObject * blender_obj);
+
+    void internal_delete_objects(PyObject * blender_obj);
+
 };
 
 }
