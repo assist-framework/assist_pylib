@@ -61,12 +61,13 @@
     </DataNode>
 
     <!--Tasks-->
-    <MouseSofaInteraction id="3418218621879229396" name="MouseForceField" printLog="0" />
     <RTScheduler ellapsed="25" id="139727944904704" name="RTScheduler23" namespace="assist::core" printLog="0" />
-    <BlenderObject id="140706855066624" name="BlenderSofa" namespace="assist::blender" printLog="0" template="sofa::gpu::cuda::CudaVector&lt;sofa::type::Vec&lt;3u, float&gt; &gt;, sofa::type::vector&lt;assist::core::Vec&lt;3, unsigned int&gt;, sofa::type::CPUMemoryManager&lt;assist::core::Vec&lt;3, unsigned int&gt; &gt; &gt; " />
     <SofaAnimate id="139725093220864" name="SofaAnimate24" namespace="assist::sofaplugin" printLog="0" />
+    <MouseSofaInteraction id="3418218621879229396" name="MouseForceField" printLog="0" />
+    <BlenderObject id="140210545171456" name="BlenderObject24" namespace="assist::blender" printLog="0" template="sofa::gpu::cuda::CudaVector&lt;sofa::type::Vec&lt;3u, float&gt; &gt;, sofa::type::vector&lt;sofa::topology::Element&lt;sofa::geometry::Triangle&gt;, sofa::type::CPUMemoryManager&lt;sofa::topology::Element&lt;sofa::geometry::Triangle&gt; &gt; &gt; " />
 
     <!--Connections-->
-    <Connection dst_id="14762762550363945709" dst_pin="position" dst_type="out" src_id="140706855066624" src_pin="pos" src_type="in" />
     <Connection dst_id="18446744072984282088" dst_type="data" src_id="139725093220864" src_pin="root" src_type="out" />
+    <Connection dst_id="14762762550363945709" dst_pin="position" dst_type="out" src_id="140210545171456" src_pin="pos" src_type="in" />
+    <Connection dst_id="14396078286609303356" dst_pin="triangles" dst_type="out" src_id="140210545171456" src_pin="topology" src_type="in" />
 </Node>

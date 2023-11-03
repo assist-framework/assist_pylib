@@ -198,40 +198,6 @@ void BlenderBackend::renameObjectInBlender(BaseBlenderObject * obj) {
     Py_XDECREF(res);
 }
 
-void BlenderBackend::updateTopologyInBlender(BaseBlenderObject * obj) {
-
-}
-
-void BlenderBackend::updatePosInBlender(BaseBlenderObject * obj) {
-    std::cout << "UPDATE POS" << std::endl;
-    if (m_pos_to_blender_func==NULL) {
-        std::cerr << "rename_blender_object not instantied!" << std::endl;
-        return;
-    }
-
-
-
-    PyObject * pos = obj->getPositionAsPyObject();
-//    PyObject * topo = obj->getPositionAsPyObject();
-    if (pos == NULL) return;
-
-
-    PyObject * tuple_args = PyTuple_New(2);
-
-    Py_INCREF(obj->getBlenderObject());
-
-    PyTuple_SetItem(tuple_args,0,obj->getBlenderObject());
-    PyTuple_SetItem(tuple_args,1,pos);
-
-//    std::cout << "pos_to_blender :: Numpy creation HOHO" << std::endl;
-
-    PyObject * res = PyObject_CallObject(m_pos_to_blender_func,tuple_args);
-
-    Py_XDECREF(tuple_args);
-    Py_XDECREF(res);
-//    return NULL;
-}
-
 bool BlenderBackend::grabObjectInBlender(BaseBlenderObject * blender_obj, PyObject * tuple_args) {
     if (m_get_object_func==NULL) {
         std::cerr << "m_get_object_func not instantied!" << std::endl;
@@ -292,14 +258,7 @@ void BlenderBackend::update_mesh() {
     m_to_delete_blender.clear();
 
     for (auto it = m_blender_listening.cbegin();it!=m_blender_listening.cend();it++) {
-        unsigned flags = (*it)->getFlags();
-
-        if (flags & BaseBlenderObject::RENAMED) renameObjectInBlender(*it);
-
-        if (flags & BaseBlenderObject::TOPOLOGY_CHANGED) updateTopologyInBlender(*it);
-        else if (flags & BaseBlenderObject::POSITION_CHANGED) updatePosInBlender(*it);
-
-        (*it)->clearFlags();
+        (*it)->updateBlenderObject();
     }
 }
 

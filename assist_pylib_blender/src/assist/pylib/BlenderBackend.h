@@ -118,10 +118,6 @@ private:
 
     void renameObjectInBlender(BaseBlenderObject * obj);
 
-    void updateTopologyInBlender(BaseBlenderObject * obj);
-
-    void updatePosInBlender(BaseBlenderObject * obj);
-
     std::set<BaseBlenderObject *> m_to_create_blender;
     std::set<PyObject *> m_to_delete_blender;
     std::set<BaseBlenderObject *> m_blender_listening;

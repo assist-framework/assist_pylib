@@ -286,7 +286,7 @@ int bind_backend = AssistPython::RegisterCommand()
     BlenderBackend * backend = AssistPython::reinterpret_self<BlenderBackend>(self);
     if (backend == NULL) return AssistPython::returnError("Error io is not initialized");
 
-    return AssistPython::makePy<float>(1);
+    return AssistPython::makePy<float>(0.05);
 })
 ;
 

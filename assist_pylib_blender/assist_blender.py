@@ -1,13 +1,10 @@
 import bpy
 import bgl as gl
-import gpu
-from bpy.props import IntProperty, FloatProperty
 import numpy
 import bmesh
 import sys
 
 import libassist_pylib as pylib
-import libassist_pylib_imgui as pylib_imgui
 import libassist_pylib_blender as pylib_blender
 
 AssistArea = None
@@ -31,7 +28,24 @@ def assist_delete_object(OBJ):
     bpy.context.collection.objects.unlink(OBJ)
 
 def assist_rename_object(OBJ,NAME):
-    OBJ.name = NAME
+    for obj in bpy.context.scene.objects:
+        if obj == OBJ:
+            obj.name = NAME
+            return
+    print("OBJECT NOT FOUND")
+
+def assist_set_topo_to_blender(OBJ,POS,TOPO):
+    mesh=OBJ.data
+    if len(mesh.vertices)*3 == len(POS):
+        mesh.vertices.foreach_set('co',POS)
+    else :
+        mesh.clear_geometry()
+        pos_sz=int(len(POS)/3)
+        pos = numpy.reshape(POS, (pos_sz, 3)).tolist()
+        mesh.from_pydata(pos, [], [])
+        mesh.update()
+        
+    OBJ.update_tag(refresh={'DATA'})    
 
 def assist_set_pos_to_blender(OBJ,POS):
     mesh=OBJ.data
@@ -56,7 +70,8 @@ def redraw_imgui():
             AssistArea = area
             AssistArea.tag_redraw()
             return backend.imgui_frequency()
-        
+       
+    AssistArea = None    
     return backend.imgui_frequency()
 
 #post drawing of assist by blender

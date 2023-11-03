@@ -11,16 +11,8 @@ namespace assist::blender {
 class BaseBlenderObject : public core::TaskNode {
 public:
 
-    enum BLENDER_FLAG_INFO {
-        NONE = 0,
-        RENAMED = 1<<2,
-        POSITION_CHANGED = 1<<4,
-        TOPOLOGY_CHANGED = 1<<5,
-    };
-
     BaseBlenderObject()
-    : m_flags(0)
-    , m_blender_object(NULL) {
+    : m_blender_object(NULL) {
         BlenderBackend::getBlenderBackend()->create_blender_object(this);
     }
 
@@ -30,13 +22,7 @@ public:
 
     typedef std::shared_ptr<BaseBlenderObject> SPtr;
 
-    virtual PyObject * getPositionAsPyObject() = 0;
-
-    virtual PyObject * getTopologyAsPyObject() = 0;
-
-    unsigned getFlags() { return m_flags; }
-
-    void clearFlags() { m_flags = 0; }
+    virtual void updateBlenderObject() = 0;
 
     void setBlenderObject(PyObject * obj) {
         Py_INCREF(obj);
@@ -46,27 +32,7 @@ public:
     PyObject * getBlenderObject() { return m_blender_object; }
 
 protected:
-    unsigned m_flags;
-
-    void addFlag(BLENDER_FLAG_INFO flag) { m_flags |= flag; }
-
     PyObject * m_blender_object;
-};
-
-template<class POS>
-class PositionToBlender {
-public:
-
-    static inline PyObject * getAsPyObject(const POS & /*vec*/) { return NULL; }
-
-};
-
-template<class POS>
-class TopolotgyToBlender {
-public:
-
-    static inline PyObject * getAsPyObject(const POS & /*vec*/) { return NULL; }
-
 };
 
 template<class POS, class TOPO>
@@ -81,28 +47,102 @@ public:
     BlenderObject()
     : d_pos(initLink(&d_pos,  "pos", "Position"))
     , d_topolotgy(initLink(&d_topolotgy,  "topology", "Triangles")) {
-        d_name.addCallback([this] { addFlag(RENAMED); });
+//        installTask("PositionToBlender", [this](core::TaskEvent*) { addFlag(POSITION_CHANGED); })
+//        .addRequirements(core::TaskRequirement_Connected::create({&d_pos}))
+//        .addInputs(core::TaskInput_OnModification::create({&d_pos}))
+//        .addInputs(core::TaskInput_OnTaskValidation::create());
 
-        installTask("PositionToBlender", [this](core::TaskEvent*) { addFlag(POSITION_CHANGED); })
-        .addRequirements(core::TaskRequirement_Connected::create({&d_pos}))
-        .addInputs(core::TaskInput_OnModification::create({&d_pos}))
-        .addInputs(core::TaskInput_OnTaskValidation::create());
-
-        installTask("TopoologyToBlender", [this](core::TaskEvent*) { addFlag(TOPOLOGY_CHANGED); })
-        .addRequirements(core::TaskRequirement_Connected::create({&d_topolotgy}))
-        .addInputs(core::TaskInput_OnModification::create({&d_topolotgy}))
-        .addInputs(core::TaskInput_OnTaskValidation::create());
+//        installTask("TopoologyToBlender", [this](core::TaskEvent*) { addFlag(TOPOLOGY_CHANGED); })
+//        .addRequirements(core::TaskRequirement_Connected::create({&d_topolotgy}))
+//        .addInputs(core::TaskInput_OnModification::create({&d_topolotgy}))
+//        .addInputs(core::TaskInput_OnTaskValidation::create());
     }
 
-    PyObject * getPositionAsPyObject() override {
-        if (!d_pos.isConnected()) return NULL;
-        return PositionToBlender<POS>::getAsPyObject(d_pos.getValue());
+    //Must be same size
+    void updateBlenderObject() override {
+        if (m_blender_object==NULL) return;
+
+        if (! d_pos.isConnected()) return;
+        unsigned nb_poly = d_topolotgy.isConnected() ? d_topolotgy.getValue().size() : 0;
+
+        //set name all the time
+        PyObject * name_args = python::AssistPython::makePy<std::string>(getName());
+        PyObject_SetAttrString(m_blender_object, "name", name_args);
+        Py_XDECREF(name_args);
+
+        PyObject * data = PyObject_GetAttrString(m_blender_object, "data");
+        if (data == NULL) return;
+
+        PyObject * vertices = PyObject_GetAttrString(data, "vertices");
+        if (vertices==NULL) return;
+
+        PyObject * polygons = PyObject_GetAttrString(data, "polygons");
+        if (polygons == NULL) return;
+
+        unsigned blender_verices = PyObject_Length(vertices);
+        unsigned blender_poly  = PyObject_Length(polygons);
+
+        if (blender_verices == d_pos.getValue().size() && blender_poly == nb_poly) {
+            fast_update_position(vertices);
+        } else {
+            update_topology_blender(data,d_pos.getValue().size(),nb_poly);
+        }
     }
 
-    PyObject * getTopologyAsPyObject() override {
-        if (!d_topolotgy.isConnected()) return NULL;
-        return TopolotgyToBlender<TOPO>::getAsPyObject(d_topolotgy.getValue());
+private:
+    void fast_update_position(PyObject * vertices) {
+        PyObject * iter = PyObject_GetIter(vertices);
+        for (unsigned i=0;i<d_pos.getValue().size();i++) {
+            PyObject * vertex = PyIter_Next(iter);
+            if (vertex == NULL) continue;
+
+            PyObject * co = PyObject_GetAttrString(vertex, "co");
+            if (co == NULL) continue;
+
+            PySequence_SetItem(co,0,PyFloat_FromDouble(d_pos.getValue()[i][0]));
+            PySequence_SetItem(co,1,PyFloat_FromDouble(d_pos.getValue()[i][1]));
+            PySequence_SetItem(co,2,PyFloat_FromDouble(d_pos.getValue()[i][2]));
+        }
     }
+
+    void update_topology_blender(PyObject * data,unsigned nb_pos, unsigned nb_poly) {
+        if (! PyObject_CallMethod(data, "clear_geometry", NULL)) return;
+
+        PyObject * positions = PyList_New(nb_pos);
+        PyObject * edges = PyList_New(0);
+        PyObject * faces = PyList_New(nb_poly);
+
+        for (unsigned i=0;i<nb_pos;i++) {
+            PyObject * vertex = PyList_New(3);
+
+            PyList_SetItem(vertex,0,PyFloat_FromDouble(d_pos.getValue()[i][0]));
+            PyList_SetItem(vertex,1,PyFloat_FromDouble(d_pos.getValue()[i][1]));
+            PyList_SetItem(vertex,2,PyFloat_FromDouble(d_pos.getValue()[i][2]));
+
+            PyList_SetItem(positions,i,vertex);
+        }
+
+        for (unsigned i=0;i<nb_poly;i++) {
+            unsigned f_size = d_topolotgy.getValue()[i].size();
+            PyObject * face = PyList_New(f_size);
+
+            for (unsigned j=0;j<f_size;j++) {
+                PyList_SetItem(face,j,PyLong_FromSize_t(d_topolotgy.getValue()[i][j]));
+            }
+
+            PyList_SetItem(faces,i,face);
+        }
+
+
+        PyObject_CallMethod(data, "from_pydata", "(OOO)",positions,edges,faces);
+        PyObject_CallMethod(data, "validate", NULL);
+        PyObject_CallMethod(data, "update", NULL);
+
+        Py_DECREF(positions);
+        Py_DECREF(edges);
+        Py_DECREF(faces);
+    }
+
 };
 
 
