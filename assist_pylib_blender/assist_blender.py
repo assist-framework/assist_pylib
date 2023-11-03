@@ -1,8 +1,6 @@
 import bpy
-import bmesh
 import libassist_pylib as pylib
 import libassist_pylib_blender as pylib_blender
-import sys
 
 #Specific modal in blender to catch event (mouse/keyboard)
 class MouseKeyOperator(bpy.types.Operator):
@@ -11,8 +9,6 @@ class MouseKeyOperator(bpy.types.Operator):
     bl_label = "Catch Mouse/Key for imgui"
 
     def modal(self, context, event): 
-        print(bpy.context.scene.collection["Assist_scene"])
-        sys.stdout.flush()
         if pylib_blender.blender_modal(event) : return {'RUNNING_MODAL'}
         else : return {'PASS_THROUGH'}
 
