@@ -13,11 +13,13 @@ public:
 
     BaseBlenderObject()
     : m_blender_object(NULL) {
-        BlenderBackend::getBlenderBackend()->create_blender_object(this);
+        auto backend = BlenderBackend::getBlenderBackend();
+        if (backend) backend->create_blender_object(this);
     }
 
     virtual ~BaseBlenderObject() {
-        BlenderBackend::getBlenderBackend()->delete_blender_object(this);
+        auto backend = BlenderBackend::getBlenderBackend();
+        if (backend) backend->delete_blender_object(this);
     }
 
     typedef std::shared_ptr<BaseBlenderObject> SPtr;

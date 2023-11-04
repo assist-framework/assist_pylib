@@ -12,8 +12,8 @@ class BaseBlenderObject;
 class BlenderBackend : public visual::WindowBackend {
 public:
 
-    BlenderBackend(PyObject * bpy)
-    : m_bpy(bpy)
+    BlenderBackend()
+    : m_bpy(NULL)
     , m_area(NULL)
     , m_timer_imgui(NULL)
     , m_timer_blender(NULL)
@@ -22,9 +22,9 @@ public:
         if (visual::MainWindow::getBackend()==NULL) {
             visual::MainWindow::setBackend(this);
 
-            new std::thread([=]() {
-                assist::core::helper::Scheduler::start();
-            });
+//            new std::thread([=]() {
+//                assist::core::helper::Scheduler::start();
+//            });
         }
 
         MousePos[0] = 0;
@@ -80,7 +80,7 @@ public:
 
     static BlenderBackend * getBlenderBackend();
 
-    static void init_blender(PyObject * obj);
+    void init_blender(PyObject * obj);
 
     void create_blender_object(BaseBlenderObject * ); // this function will be processed whennblender is active
 
@@ -93,6 +93,8 @@ public:
     void redraw_assist();
 
     bool blender_modal(PyObject * args);
+
+    void stop();
 
 private:
     float frequency_update;

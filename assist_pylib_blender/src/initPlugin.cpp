@@ -7,10 +7,12 @@
 
 namespace assist::python {
 
+static PyObject* m_assistObject = NULL;
+
+PyObject* PyModule_blender::getModule() { return m_assistObject; }
 
 PyMODINIT_FUNC PyInit_libassist_pylib_blender(void) {
-    static PyObject* m_assistObject = NULL;
-    if (m_assistObject == NULL) m_assistObject = PyModule_Create(PyModule_blender::getModule());
+    if (m_assistObject == NULL) m_assistObject = PyModule_Create(PyModule_blender::getModuleDef());
     return m_assistObject;
 }
 

@@ -5,6 +5,7 @@
 #include <assist/pylib/BlenderBackend.h>
 #include <assist/blender/BlenderObject.h>
 #include <atomic>
+#include <assist/pylib/BlenderModule.h>
 
 #define BLENDER_AREA_Y 25
 
@@ -41,9 +42,13 @@ void BlenderBackend::pollEvents() {
     io.MouseWheel = MouseWheel;
     MouseWheel = 0;
 
-    io.MouseDown[0] = MouseDown[0];
-    io.MouseDown[1] = MouseDown[1];
-    io.MouseDown[2] = MouseDown[2];
+//    io.MouseDown[0] = MouseDown[0];
+//    io.MouseDown[1] = MouseDown[1];
+//    io.MouseDown[2] = MouseDown[2];
+
+    io.AddMouseButtonEvent(0,MouseDown[0]);
+    io.AddMouseButtonEvent(1,MouseDown[1]);
+    io.AddMouseButtonEvent(2,MouseDown[2]);
 
     io.MousePos[0] = MousePos[0];
     io.MousePos[1] = MousePos[1];
@@ -114,7 +119,7 @@ void BlenderBackend::loadFromXml(core::helper::TreeElement::SPtr loadedInternalD
 
     for (auto it=gui_ctx->getCustomGui().cbegin();it!=gui_ctx->getCustomGui().cend();it++) {
         if ((*it)->p_window.getValue() == "Blender") {
-            getBlenderBackend()->setWindow(*it,s_windows);
+            setWindow(*it,s_windows);
         }
     }
 }
@@ -149,73 +154,92 @@ void BlenderBackend::load_scene(const std::string & filename) {
     }
 }
 
-void BlenderBackend::init_blender(PyObject * bpy) {
-    if (s_backend == NULL) s_backend = new BlenderBackend(bpy);
+void BlenderBackend::stop() {
+    PyObject * bpy_app = PyObject_GetAttrString(m_bpy, "app");
+    PyObject * bpy_app_timers = PyObject_GetAttrString(bpy_app, "timers");
 
-    getBlenderBackend()->setMenu<assist::visual::MainMenuBar>();
+    PyObject * bpy_types = PyObject_GetAttrString(m_bpy, "types");
+    PyObject * bpy_types_SpaceConsole = PyObject_GetAttrString(bpy_types, "SpaceConsole");
+
+    PyObject_CallMethod(bpy_app_timers, "unregister", "O", m_timer_imgui);
+    PyObject_CallMethod(bpy_app_timers, "unregister", "O", m_timer_blender);
+
+    PyObject_CallMethod(bpy_types_SpaceConsole, "draw_handler_remove", "Os", m_handler_blender,"WINDOW");
+
+    Py_XDECREF(bpy_app);
+    Py_XDECREF(bpy_app_timers);
+    Py_XDECREF(bpy_types);
+    Py_XDECREF(bpy_types_SpaceConsole);
+
+    Py_XDECREF(m_timer_imgui);
+    Py_XDECREF(m_timer_blender);
+    Py_XDECREF(m_handler_blender);
+
+    m_timer_imgui = NULL;
+    m_timer_blender = NULL;
+    m_handler_blender = NULL;
+
+    if (m_area) {
+        Py_XDECREF(m_area);
+        m_area = NULL;
+    }
+
+    Py_XDECREF(m_bpy);
+    m_bpy = NULL;
+}
+
+void BlenderBackend::init_blender(PyObject * bpy) {
+    m_bpy = bpy;
+    Py_INCREF(m_bpy);
 
     auto window = assist::visual::MainWindow::create<assist::visual::ImguiWindow>("Blender", 25);
     if (window==NULL) std::cerr << "Cannot create blender window" << std::endl;
 
-    PyObject * context = PyObject_GetAttrString(bpy, "context");
-    PyObject * scene = PyObject_GetAttrString(context, "scene");
-    PyObject * collection = PyObject_GetAttrString(scene, "collection");
+    setMenu<assist::visual::MainMenuBar>();
 
-    PyObject * stored_in_blender = PyObject_CallMethod(collection, "get", "s", "Assist_scene");
+    PyObject * bpy_context = PyObject_GetAttrString(bpy, "context");
+    PyObject * bpy_context_scene = PyObject_GetAttrString(bpy_context, "scene");
+    PyObject * bpy_context_scene_collection = PyObject_GetAttrString(bpy_context_scene, "collection");
+
+    PyObject * stored_in_blender = PyObject_CallMethod(bpy_context_scene_collection, "get", "s", "Assist_scene");
     if (stored_in_blender != Py_None) {
         std::string file_path;
         python::AssistPythonType::getPy<std::string>(file_path,stored_in_blender);
 
-        s_backend->load_scene(file_path);
-        Py_DECREF(stored_in_blender);
+        load_scene(file_path);
+        Py_XDECREF(stored_in_blender);
     }
 
-    PyObject * backend = python::AssistPythonType::makePyPtr(s_backend);
-    PyObject * redraw_console_func = PyObject_GetAttrString(backend, "redraw_console");
-    PyObject * redraw_blender_func = PyObject_GetAttrString(backend, "redraw_blender");
-    PyObject * redraw_assist_func = PyObject_GetAttrString(backend, "redraw_assist");
+    PyObject * redraw_console_func = PyObject_GetAttrString(python::PyModule_blender::getModule(), "redraw_console");
+    PyObject * redraw_blender_func = PyObject_GetAttrString(python::PyModule_blender::getModule(), "redraw_blender");
+    PyObject * redraw_assist_func = PyObject_GetAttrString(python::PyModule_blender::getModule(), "redraw_assist");
 
-    PyObject * app = PyObject_GetAttrString(bpy, "app");
-    PyObject * timers = PyObject_GetAttrString(app, "timers");
-    PyObject * types = PyObject_GetAttrString(bpy, "types");
-    PyObject * SpaceConsole = PyObject_GetAttrString(types, "SpaceConsole");
+    PyObject * bpy_app = PyObject_GetAttrString(bpy, "app");
+    PyObject * bpy_app_timers = PyObject_GetAttrString(bpy_app, "timers");
+    PyObject * bpy_types = PyObject_GetAttrString(bpy, "types");
+    PyObject * bpy_types_SpaceConsole = PyObject_GetAttrString(bpy_types, "SpaceConsole");
+
+    m_timer_imgui = PyObject_CallMethod(bpy_app_timers, "register", "O", redraw_console_func);
+    m_timer_blender = PyObject_CallMethod(bpy_app_timers, "register", "O", redraw_blender_func);
+
     PyObject * tuple_args = PyTuple_New(0);
+    m_handler_blender = PyObject_CallMethod(bpy_types_SpaceConsole, "draw_handler_add", "OOss", redraw_assist_func, tuple_args, "WINDOW", "POST_PIXEL");
+    Py_XDECREF(tuple_args);
 
+    Py_INCREF(m_timer_imgui);
+    Py_INCREF(m_timer_blender);
+    Py_INCREF(m_handler_blender);
 
-    s_backend->m_timer_imgui = PyObject_CallMethod(timers, "register", "O", redraw_console_func);
-    s_backend->m_timer_blender = PyObject_CallMethod(timers, "register", "O", redraw_blender_func);
-    s_backend->m_handler_blender = PyObject_CallMethod(SpaceConsole, "draw_handler_add", "OOss", redraw_assist_func, tuple_args, "WINDOW", "POST_PIXEL");
-
-    Py_DECREF(context);
-    Py_DECREF(scene);
-    Py_DECREF(collection);
-    Py_DECREF(backend);
-    Py_DECREF(redraw_console_func);
-    Py_DECREF(redraw_blender_func);
-    Py_DECREF(redraw_assist_func);
-    Py_DECREF(app);
-    Py_DECREF(timers);
-    Py_DECREF(tuple_args);
-    Py_DECREF(SpaceConsole);
-    Py_DECREF(types);
-
-//    def assist_get_object(NAME):
-//        for obj in bpy.context.scene.objects:
-//            if obj.name == NAME:
-//                return obj
-//        return None
-
-//    def assist_create_object(NAME):
-//        mesh_data = bpy.data.meshes.new(NAME)
-//        mesh_data.update()
-
-//        obj = bpy.data.objects.new(NAME, mesh_data)
-//        scene = bpy.context.scene
-//        bpy.context.collection.objects.link(obj)
-//        return obj
-
-//    def assist_delete_object(OBJ):
-//        bpy.context.collection.objects.unlink(OBJ)
+    Py_XDECREF(bpy_context);
+    Py_XDECREF(bpy_context_scene);
+    Py_XDECREF(bpy_context_scene_collection);
+    Py_XDECREF(redraw_console_func);
+    Py_XDECREF(redraw_blender_func);
+    Py_XDECREF(redraw_assist_func);
+    Py_XDECREF(bpy_app);
+    Py_XDECREF(bpy_app_timers);
+    Py_XDECREF(bpy_types);
+    Py_XDECREF(bpy_types_SpaceConsole);
 }
 
 double BlenderBackend::redraw_console() {
@@ -225,9 +249,9 @@ double BlenderBackend::redraw_console() {
 
     PyObject * iter = PyObject_GetIter(areas);
 
-    Py_DECREF(context);
-    Py_DECREF(screen);
-    Py_DECREF(areas);
+    Py_XDECREF(context);
+    Py_XDECREF(screen);
+    Py_XDECREF(areas);
 
     while (PyObject * area = PyIter_Next(iter)) {
         if (area == NULL) continue;
@@ -236,25 +260,26 @@ double BlenderBackend::redraw_console() {
 
         std::string type;
         python::AssistPythonType::getPy<std::string>(type,pytype);
-        Py_DECREF(pytype);
+        Py_XDECREF(pytype);
 
         if (type == std::string("CONSOLE")) {
             m_area = area;
 
-            PyObject_CallMethod(area, "tag_redraw", NULL);
+            PyObject * res = PyObject_CallMethod(area, "tag_redraw", NULL);
+            Py_XDECREF(res);
 
-            Py_DECREF(iter);
+            Py_XDECREF(iter);
             return 1.0 / frequency_update;
         }
 
-        Py_DECREF(area);
+        Py_XDECREF(area);
     }
 
     std::cout << "CONSOLE NOT VISIBLE" << std::endl;
 
     //No area console visible
-    Py_DECREF(iter);
-    if (m_area) Py_DECREF(m_area);
+    Py_XDECREF(iter);
+    if (m_area) Py_XDECREF(m_area);
     m_area = NULL;
     return 1.0 / frequency_update;
 }
@@ -268,9 +293,9 @@ double BlenderBackend::redraw_blender() {
 
     PyObject * iter = PyObject_GetIter(areas);
 
-    Py_DECREF(context);
-    Py_DECREF(screen);
-    Py_DECREF(areas);
+    Py_XDECREF(context);
+    Py_XDECREF(screen);
+    Py_XDECREF(areas);
 
     while (PyObject * area = PyIter_Next(iter)) {
         if (area == NULL) continue;
@@ -278,21 +303,23 @@ double BlenderBackend::redraw_blender() {
         PyObject * pytype = PyObject_GetAttrString(area, "type");
         std::string type;
         python::AssistPythonType::getPy<std::string>(type,pytype);
-        Py_DECREF(pytype);
+        Py_XDECREF(pytype);
 
         if (type == std::string("VIEW_3D")) {
-            PyObject_CallMethod(area, "tag_redraw", NULL);
+            PyObject * res = PyObject_CallMethod(area, "tag_redraw", NULL);
+            Py_XDECREF(res);
         }
 
-        Py_DECREF(area);
+        Py_XDECREF(area);
     }
 
-    Py_DECREF(iter);
+    Py_XDECREF(iter);
 
     return 0.05;
 }
 
 BlenderBackend * BlenderBackend::getBlenderBackend() {
+    if (s_backend == NULL) s_backend = new BlenderBackend();
     return s_backend;
 }
 
@@ -321,25 +348,26 @@ void BlenderBackend::internal_create_objects(BaseBlenderObject * blender_obj) {
         if (blender_obj->getName() == name) {
             blender_obj->setBlenderObject(obj);
 
-            Py_DECREF(bpy_context);
-            Py_DECREF(bpy_context_scene);
-            Py_DECREF(bpy_context_scene_objects);
-            Py_DECREF(iter);
+            Py_XDECREF(bpy_context);
+            Py_XDECREF(bpy_context_scene);
+            Py_XDECREF(bpy_context_scene_objects);
+            Py_XDECREF(iter);
 
             return;
         }
 
-        Py_DECREF(obj);
+        Py_XDECREF(obj);
     }
 
-    Py_DECREF(iter);
+    Py_XDECREF(iter);
 
 
     PyObject * bpy_data = PyObject_GetAttrString(m_bpy, "data");
     PyObject * bpy_data_meshes = PyObject_GetAttrString(bpy_data, "meshes");
 
     PyObject * mesh_data = PyObject_CallMethod(bpy_data_meshes, "new", "s", blender_obj->getName().c_str());
-    PyObject_CallMethod(mesh_data, "update", NULL);
+    PyObject * res_data = PyObject_CallMethod(mesh_data, "update", NULL);
+    Py_XDECREF(res_data);
 
     PyObject * bpy_data_objects = PyObject_GetAttrString(bpy_data, "objects");
     PyObject * obj = PyObject_CallMethod(bpy_data_objects, "new", "sO", blender_obj->getName().c_str(), mesh_data);
@@ -348,19 +376,20 @@ void BlenderBackend::internal_create_objects(BaseBlenderObject * blender_obj) {
     PyObject * bpy_context_collection = PyObject_GetAttrString(bpy_context, "collection");
     PyObject * bpy_context_collection_objects = PyObject_GetAttrString(bpy_context_collection, "objects");
 
-    PyObject_CallMethod(bpy_context_collection_objects, "link", "O", obj);
+    PyObject * res_link  = PyObject_CallMethod(bpy_context_collection_objects, "link", "O", obj);
     blender_obj->setBlenderObject(obj);
 
-    Py_DECREF(bpy_data);
-    Py_DECREF(bpy_data_meshes);
-    Py_DECREF(bpy_data_objects);
+    Py_XDECREF(res_link);
+    Py_XDECREF(bpy_data);
+    Py_XDECREF(bpy_data_meshes);
+    Py_XDECREF(bpy_data_objects);
 
-    Py_DECREF(mesh_data);
-//    Py_DECREF(obj);
+    Py_XDECREF(mesh_data);
+//    Py_XDECREF(obj);
 
-    Py_DECREF(bpy_context);
-    Py_DECREF(bpy_context_collection);
-    Py_DECREF(bpy_context_collection_objects);
+    Py_XDECREF(bpy_context);
+    Py_XDECREF(bpy_context_collection);
+    Py_XDECREF(bpy_context_collection_objects);
 }
 
 void BlenderBackend::internal_delete_objects(PyObject * blender_obj) {
@@ -368,11 +397,12 @@ void BlenderBackend::internal_delete_objects(PyObject * blender_obj) {
     PyObject * bpy_context_collection = PyObject_GetAttrString(bpy_context, "collection");
     PyObject * bpy_context_collection_objects = PyObject_GetAttrString(bpy_context_collection, "objects");
 
-    PyObject_CallMethod(bpy_context_collection_objects, "unlink", "O", blender_obj);
+    PyObject * res = PyObject_CallMethod(bpy_context_collection_objects, "unlink", "O", blender_obj);
 
-    Py_DECREF(bpy_context);
-    Py_DECREF(bpy_context_collection);
-    Py_DECREF(bpy_context_collection_objects);
+    Py_XDECREF(res);
+    Py_XDECREF(bpy_context);
+    Py_XDECREF(bpy_context_collection);
+    Py_XDECREF(bpy_context_collection_objects);
 }
 
 void BlenderBackend::update_mesh() {
@@ -414,7 +444,7 @@ void BlenderBackend::update_assist_view() {
         while (m_sync==1) ;
     }
 
-    s_windows->draw(getBlenderBackend()->getMenu());
+    s_windows->draw(getMenu());
 
     m_sync = 0;
 }
@@ -453,22 +483,22 @@ void BlenderBackend::redraw_assist() {
 
         PyObject_SetItem(bpy_context_scene_collection,pykey,pyscene);
 
-        Py_DECREF(pykey);
-        Py_DECREF(pyscene);
-        Py_DECREF(bpy_context_scene);
-        Py_DECREF(bpy_context_scene_collection);
+        Py_XDECREF(pykey);
+        Py_XDECREF(pyscene);
+        Py_XDECREF(bpy_context_scene);
+        Py_XDECREF(bpy_context_scene_collection);
     }
 
 
-    Py_DECREF(context);
-    Py_DECREF(preferences);
-    Py_DECREF(view);
+    Py_XDECREF(context);
+    Py_XDECREF(preferences);
+    Py_XDECREF(view);
 
-    Py_DECREF(ui_scale);
-    Py_DECREF(width);
-    Py_DECREF(height);
-    Py_DECREF(area_x);
-    Py_DECREF(area_y);
+    Py_XDECREF(ui_scale);
+    Py_XDECREF(width);
+    Py_XDECREF(height);
+    Py_XDECREF(area_x);
+    Py_XDECREF(area_y);
 
 //    bpy.context.scene.collection["Assist_scene"] = backend.get_scene_path()
 }
@@ -479,7 +509,8 @@ bool BlenderBackend::blender_modal(PyObject * args) {
     PyObject * context = PyObject_GetAttrString(m_bpy, "context");
     PyObject * window = PyObject_GetAttrString(context, "window");
 
-    PyObject_CallMethod(window, "cursor_modal_set", "s", "DEFAULT");
+    PyObject * res_cursor_modal_set = PyObject_CallMethod(window, "cursor_modal_set", "s", "DEFAULT");
+    Py_XDECREF(res_cursor_modal_set);
 
     PyObject * event;
     PyArg_ParseTuple(args,"O",&event);
@@ -487,10 +518,10 @@ bool BlenderBackend::blender_modal(PyObject * args) {
     PyObject * mouse_x = PyObject_GetAttrString(event, "mouse_x");
     PyObject * mouse_y = PyObject_GetAttrString(event, "mouse_y");
 
-    Py_DECREF(context);
-    Py_DECREF(window);
-    Py_DECREF(mouse_x);
-    Py_DECREF(mouse_y);
+    Py_XDECREF(context);
+    Py_XDECREF(window);
+    Py_XDECREF(mouse_x);
+    Py_XDECREF(mouse_y);
 
     int x,y;
     python::AssistPythonType::getPy<int>(x,mouse_x);
@@ -502,7 +533,7 @@ bool BlenderBackend::blender_modal(PyObject * args) {
     bool MouseOnAssist = MousePos[0]>0 &&
                          MousePos[0]<AreaPos[0]+AreaSize[0] &&
                          MousePos[1]>0 &&
-                         MousePos[1]<AreaSize[1]-BLENDER_AREA_Y;
+                         MousePos[1]<AreaSize[1];
 
     PyObject * event_type = PyObject_GetAttrString(event, "type");
     PyObject * event_value = PyObject_GetAttrString(event, "value");
@@ -512,10 +543,10 @@ bool BlenderBackend::blender_modal(PyObject * args) {
     python::AssistPythonType::getPy<std::string>(type,event_type);
     python::AssistPythonType::getPy<std::string>(value,event_value);
 
-    Py_DECREF(event_type);
-    Py_DECREF(event_value);
+    Py_XDECREF(event_type);
+    Py_XDECREF(event_value);
 
-    bool pressed = value == std::string("PRESS");
+    int pressed = value == std::string("PRESS");
 
     if (type==std::string("LEFTMOUSE")) {
         MouseDown[0] = pressed;
@@ -533,14 +564,14 @@ bool BlenderBackend::blender_modal(PyObject * args) {
         std::string val;
         PyObject * unicode = PyObject_GetAttrString(event, "unicode");
         python::AssistPythonType::getPy<std::string>(val,unicode);
-        Py_DECREF(unicode);
-        for (unsigned i=0;i<val.size();i++) keys[val[i]] = true;
+        Py_XDECREF(unicode);
+        for (unsigned i=0;i<val.size();i++) keys[(int) val[i]] = true;
 
              if (type== "WHEELUPMOUSE") MouseWheel = 1;
         else if (type== "WHEELDOWNMOUSE") MouseWheel = -1;
-        else if (type== "TAB") keys[512] = pressed;
-        else if (type== "LEFT_ARROW") keys[513] = pressed;
-        else if (type== "RIGHT_ARROW") keys[514] = pressed;
+        else if (type== "TAB") keys[ImGuiKey_Tab] = pressed;
+        else if (type== "LEFT_ARROW") keys[ImGuiKey_LeftArrow] = pressed;
+        else if (type== "RIGHT_ARROW") keys[ImGuiKey_RightArrow] = pressed;
         else if (type== "UP_ARROW") keys[515] = pressed;
         else if (type== "DOWN_ARROW") keys[516] = pressed;
 
@@ -617,7 +648,7 @@ bool BlenderBackend::blender_modal(PyObject * args) {
     }
 
 
-    Py_DECREF(event);
+    Py_XDECREF(event);
     return MouseOnAssist;
 }
 

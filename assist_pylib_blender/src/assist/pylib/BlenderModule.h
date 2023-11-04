@@ -11,10 +11,22 @@ public:
 
     static PyObject * init_blender(PyObject */*self*/, PyObject */*args*/);
 
-    static PyModuleDef * getModule() {
+    static PyObject * stop(PyObject */*self*/, PyObject * /*args*/);
+
+    static PyObject * redraw_console(PyObject */*self*/, PyObject * /*args*/);
+
+    static PyObject * redraw_blender(PyObject */*self*/, PyObject * /*args*/);
+
+    static PyObject * redraw_assist(PyObject */*self*/, PyObject * /*args*/);
+
+    static PyModuleDef * getModuleDef() {
         static PyMethodDef module_commands[] = {
             {"blender_modal",  blender_modal, METH_VARARGS, "Get number of keyws in imgui."},
             {"init_blender",  init_blender, METH_VARARGS, "Initialize blender module."},
+            {"stop",  stop, METH_NOARGS, "Initialize blender module."},
+            {"redraw_console",  redraw_console, METH_NOARGS, "Initialize blender module."},
+            {"redraw_blender",  redraw_blender, METH_NOARGS, "Initialize blender module."},
+            {"redraw_assist",  redraw_assist, METH_NOARGS, "Initialize blender module."},
             {NULL, NULL, 0, NULL}        /* Sentinel */
         };
 
@@ -33,6 +45,8 @@ public:
 
         return &libassist_pylib_blender_Module;
     }
+
+    static PyObject * getModule();
 
 };
 
