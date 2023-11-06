@@ -2,23 +2,15 @@
 <Node>
     <RequiredPlugin plugin="CollisionAlgorithm" />
     <RequiredPlugin plugin="ConstraintGeometry" />
-    <RequiredPlugin plugin="RegistrationConstraint" />
     <RequiredPlugin plugin="SofaAsyncSolvers" />
     <RequiredPlugin plugin="SofaCUDADev" />
     <RequiredPlugin plugin="SofaCUDALDI" />
     <RequiredPlugin plugin="SofaCUDASolvers" />
     <RequiredPlugin plugin="SofaCUDAUtils" />
     <RequiredPlugin plugin="assist_sofa" />
-    <RequiredPlugin plugin="SofaCUDA" />
-    <RequiredPlugin plugin="SofaCUDADev" />
-    <RequiredPlugin plugin="SofaAsyncSolvers" />
-    <RequiredPlugin plugin="SofaCUDASolvers" />
-    <RequiredPlugin plugin="SofaCUDALDI" />
-    <RequiredPlugin plugin="SofaPreconditioner" />
-    
+
     <!--Data-->
     <DataNode _filename="/home/hadrien/travail/gitlab.inria.fr/courtecu/redactioncourte/Plugin/hadrienPlugin/scenes/Armadillo.scn" classname="SofaRoot" filename="" id="18446744072984282088" name="SofaRoot4" namespace="assist::sofaplugin" saveValue="1" sofa_path="../../../../../../gitlab.inria.fr/courtecu/redactioncourte/Plugin/hadrienPlugin/scenes/">
-
         <FreeMotionAnimationLoop />
         <GenericConstraintSolver maxIt="100" tolerance="1e-5" />
         <GenericConstraintCorrection linearSolver="@DeformArmadillo1/warpingsolver" />
@@ -58,16 +50,8 @@
     <!--Tasks-->
     <RTScheduler ellapsed="25" id="139727944904704" name="RTScheduler23" namespace="assist::core" printLog="0" />
     <SofaAnimate id="139725093220864" name="SofaAnimate24" namespace="assist::sofaplugin" printLog="0" />
-    <BlenderObject id="140210545171456" name="BlenderObject24" namespace="assist::blender" printLog="0" template="sofa::gpu::cuda::CudaVector&lt;sofa::type::Vec&lt;3u, float&gt; &gt;, sofa::type::vector&lt;sofa::topology::Element&lt;sofa::geometry::Triangle&gt;, sofa::type::CPUMemoryManager&lt;sofa::topology::Element&lt;sofa::geometry::Triangle&gt; &gt; &gt; " />
-    <BlenderObject id="140588204492800" name="BlenderObject25" namespace="assist::blender" printLog="0" template="sofa::gpu::cuda::CudaVector&lt;sofa::type::Vec&lt;3u, float&gt; &gt;, sofa::type::vector&lt;sofa::topology::Element&lt;sofa::geometry::Triangle&gt;, sofa::type::CPUMemoryManager&lt;sofa::topology::Element&lt;sofa::geometry::Triangle&gt; &gt; &gt; " />
-    <BlenderObject id="140184872597504" name="BlenderObject26" namespace="assist::blender" printLog="0" template="sofa::gpu::cuda::CudaVector&lt;sofa::type::Vec&lt;3u, float&gt; &gt;, sofa::type::vector&lt;sofa::topology::Element&lt;sofa::geometry::Quad&gt;, sofa::type::CPUMemoryManager&lt;sofa::topology::Element&lt;sofa::geometry::Quad&gt; &gt; &gt; " />
 
     <!--Connections-->
     <Connection dst_id="18446744072984282088" dst_type="data" src_id="139725093220864" src_pin="root" src_type="out" />
     <Connection dst_id="139727944904704" dst_pin="signal" dst_type="out" src_id="139725093220864" src_pin="signal" src_type="signal" />
-    <Connection dst_id="14762762550363945709" dst_pin="position" dst_type="out" src_id="140210545171456" src_pin="pos" src_type="in" />
-    <Connection dst_id="14396078286609303356" dst_pin="triangles" dst_type="out" src_id="140210545171456" src_pin="topology" src_type="in" />
-    <Connection dst_id="8872396044131510526" dst_pin="position" dst_type="out" src_id="140588204492800" src_pin="pos" src_type="in" />
-    <Connection dst_id="8872396044131510526" dst_pin="position" dst_type="out" src_id="140184872597504" src_pin="pos" src_type="in" />
-    <Connection dst_id="15278592040238132877" dst_pin="quads" dst_type="out" src_id="140184872597504" src_pin="topology" src_type="in" />
 </Node>

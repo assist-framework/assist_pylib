@@ -22,9 +22,9 @@ public:
         if (visual::MainWindow::getBackend()==NULL) {
             visual::MainWindow::setBackend(this);
 
-//            new std::thread([=]() {
-//                assist::core::helper::Scheduler::start();
-//            });
+            new std::thread([=]() {
+                assist::core::helper::Scheduler::start();
+            });
         }
 
         MousePos[0] = 0;
@@ -106,6 +106,7 @@ private:
     PyObject * m_timer_imgui;
     PyObject * m_timer_blender;
     PyObject * m_handler_blender;
+    PyObject * m_handler_param;
 
     int MouseWheel;
     bool MouseDown[3];

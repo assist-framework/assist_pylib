@@ -50,6 +50,8 @@ void BlenderBackend::pollEvents() {
     io.AddMouseButtonEvent(1,MouseDown[1]);
     io.AddMouseButtonEvent(2,MouseDown[2]);
 
+//    std::cout << MouseDown[0] << " " << MouseDown[1] << std::endl;
+
     io.MousePos[0] = MousePos[0];
     io.MousePos[1] = MousePos[1];
 
@@ -188,6 +190,7 @@ void BlenderBackend::stop() {
     m_bpy = NULL;
 }
 
+
 void BlenderBackend::init_blender(PyObject * bpy) {
     m_bpy = bpy;
     Py_INCREF(m_bpy);
@@ -200,6 +203,11 @@ void BlenderBackend::init_blender(PyObject * bpy) {
     PyObject * bpy_context = PyObject_GetAttrString(bpy, "context");
     PyObject * bpy_context_scene = PyObject_GetAttrString(bpy_context, "scene");
     PyObject * bpy_context_scene_collection = PyObject_GetAttrString(bpy_context_scene, "collection");
+
+    PyObject * bpy_app = PyObject_GetAttrString(bpy, "app");
+    PyObject * bpy_app_timers = PyObject_GetAttrString(bpy_app, "timers");
+    PyObject * bpy_types = PyObject_GetAttrString(bpy, "types");
+    PyObject * bpy_types_SpaceConsole = PyObject_GetAttrString(bpy_types, "SpaceConsole");
 
     PyObject * stored_in_blender = PyObject_CallMethod(bpy_context_scene_collection, "get", "s", "Assist_scene");
     if (stored_in_blender != Py_None) {
@@ -214,32 +222,30 @@ void BlenderBackend::init_blender(PyObject * bpy) {
     PyObject * redraw_blender_func = PyObject_GetAttrString(python::PyModule_blender::getModule(), "redraw_blender");
     PyObject * redraw_assist_func = PyObject_GetAttrString(python::PyModule_blender::getModule(), "redraw_assist");
 
-    PyObject * bpy_app = PyObject_GetAttrString(bpy, "app");
-    PyObject * bpy_app_timers = PyObject_GetAttrString(bpy_app, "timers");
-    PyObject * bpy_types = PyObject_GetAttrString(bpy, "types");
-    PyObject * bpy_types_SpaceConsole = PyObject_GetAttrString(bpy_types, "SpaceConsole");
-
     m_timer_imgui = PyObject_CallMethod(bpy_app_timers, "register", "O", redraw_console_func);
     m_timer_blender = PyObject_CallMethod(bpy_app_timers, "register", "O", redraw_blender_func);
 
-    PyObject * tuple_args = PyTuple_New(0);
-    m_handler_blender = PyObject_CallMethod(bpy_types_SpaceConsole, "draw_handler_add", "OOss", redraw_assist_func, tuple_args, "WINDOW", "POST_PIXEL");
-    Py_XDECREF(tuple_args);
+    m_handler_param = PyTuple_New(0);
+    m_handler_blender = PyObject_CallMethod(bpy_types_SpaceConsole, "draw_handler_add", "OOss", redraw_assist_func, m_handler_param, "WINDOW", "POST_PIXEL");
 
     Py_INCREF(m_timer_imgui);
     Py_INCREF(m_timer_blender);
     Py_INCREF(m_handler_blender);
+    Py_INCREF(m_handler_param);
 
     Py_XDECREF(bpy_context);
     Py_XDECREF(bpy_context_scene);
     Py_XDECREF(bpy_context_scene_collection);
-    Py_XDECREF(redraw_console_func);
-    Py_XDECREF(redraw_blender_func);
-    Py_XDECREF(redraw_assist_func);
     Py_XDECREF(bpy_app);
     Py_XDECREF(bpy_app_timers);
     Py_XDECREF(bpy_types);
     Py_XDECREF(bpy_types_SpaceConsole);
+
+    Py_XDECREF(redraw_console_func);
+    Py_XDECREF(redraw_blender_func);
+    Py_XDECREF(redraw_assist_func);
+
+    std::cout << "SCRIPT IN BLENDER" << std::endl;
 }
 
 double BlenderBackend::redraw_console() {
@@ -275,7 +281,7 @@ double BlenderBackend::redraw_console() {
         Py_XDECREF(area);
     }
 
-    std::cout << "CONSOLE NOT VISIBLE" << std::endl;
+//    std::cout << "CONSOLE NOT VISIBLE" << std::endl;
 
     //No area console visible
     Py_XDECREF(iter);
@@ -470,8 +476,6 @@ void BlenderBackend::redraw_assist() {
 
     AreaSize[1]-=BLENDER_AREA_Y;
 
-
-
     update_assist_view();
 
     if (! core::helper::FileRepository::getScenePath().empty()) {
@@ -647,8 +651,8 @@ bool BlenderBackend::blender_modal(PyObject * args) {
         else if (type== "NUMPAD_9") keys[609] = pressed;
     }
 
-
     Py_XDECREF(event);
+
     return MouseOnAssist;
 }
 
