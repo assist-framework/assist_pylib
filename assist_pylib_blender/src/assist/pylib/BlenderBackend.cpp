@@ -190,7 +190,6 @@ void BlenderBackend::stop() {
     m_bpy = NULL;
 }
 
-
 void BlenderBackend::init_blender(PyObject * bpy) {
     m_bpy = bpy;
     Py_INCREF(m_bpy);
@@ -244,8 +243,6 @@ void BlenderBackend::init_blender(PyObject * bpy) {
     Py_XDECREF(redraw_console_func);
     Py_XDECREF(redraw_blender_func);
     Py_XDECREF(redraw_assist_func);
-
-    std::cout << "SCRIPT IN BLENDER" << std::endl;
 }
 
 double BlenderBackend::redraw_console() {
@@ -453,6 +450,38 @@ void BlenderBackend::update_assist_view() {
     s_windows->draw(getMenu());
 
     m_sync = 0;
+}
+
+void BlenderBackend::add_menu(const std::string & name,python::PyWrapper::Function f) {
+    m_function_menu.push_back(name);
+
+    python::AssistPython::RegisterCommand()
+    .add<blender::BlenderBackend>(name.c_str(), "Get an object from the graph",f);
+}
+
+void BlenderBackend::draw_menu(PyObject * menu) {
+    PyObject * menu_layout = PyObject_GetAttrString(menu, "layout");
+    PyObject * menu_layout_operator = PyObject_GetAttrString(menu_layout, "operator");
+
+    PyObject * assist_operator = python::AssistPython::makePy<std::string>("assist.menu");
+    PyObject * tuple_args = PyTuple_New(1);
+    PyTuple_SetItem(tuple_args,0,assist_operator);
+
+    for (unsigned i=0;i<m_function_menu.size();i++) {
+        PyObject *keywords = PyDict_New();
+        PyObject * assist_function = python::AssistPython::makePy<std::string>(m_function_menu[i]);
+        PyDict_SetItemString(keywords, "text", assist_function);
+
+        PyObject * res = PyObject_Call(menu_layout_operator, tuple_args, keywords);
+        PyObject_SetAttrString(res,"function_call",assist_function);
+
+        Py_XDECREF(res);
+        Py_XDECREF(keywords);
+    }
+
+    Py_XDECREF(tuple_args);
+    Py_XDECREF(menu_layout);
+    Py_DECREF(menu_layout_operator);
 }
 
 void BlenderBackend::redraw_assist() {

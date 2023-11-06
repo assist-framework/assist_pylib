@@ -19,6 +19,10 @@ public:
 
     static PyObject * redraw_assist(PyObject */*self*/, PyObject * /*args*/);
 
+    static PyObject * draw_menu(PyObject */*self*/, PyObject * /*args*/);
+
+    static PyObject * execute_menu(PyObject */*self*/, PyObject * /*args*/);
+
     static PyModuleDef * getModuleDef() {
         static PyMethodDef module_commands[] = {
             {"blender_modal",  blender_modal, METH_VARARGS, "Get number of keyws in imgui."},
@@ -27,6 +31,8 @@ public:
             {"redraw_console",  redraw_console, METH_NOARGS, "Initialize blender module."},
             {"redraw_blender",  redraw_blender, METH_NOARGS, "Initialize blender module."},
             {"redraw_assist",  redraw_assist, METH_NOARGS, "Initialize blender module."},
+            {"draw_menu",  draw_menu, METH_VARARGS, "Initialize blender module."},
+            {"execute_menu",  execute_menu, METH_VARARGS, "Initialize blender module."},
             {NULL, NULL, 0, NULL}        /* Sentinel */
         };
 

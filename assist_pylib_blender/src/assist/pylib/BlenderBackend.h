@@ -92,9 +92,13 @@ public:
 
     void redraw_assist();
 
+    void draw_menu(PyObject *menu);
+
     bool blender_modal(PyObject * args);
 
     void stop();
+
+    void add_menu(const std::string & name,python::PyWrapper::Function f);
 
 private:
     float frequency_update;
@@ -130,6 +134,7 @@ private:
 
     void internal_delete_objects(PyObject * blender_obj);
 
+    std::vector<std::string> m_function_menu;
 };
 
 }

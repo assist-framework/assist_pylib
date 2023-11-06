@@ -54,4 +54,35 @@ PyObject * PyModule_blender::redraw_assist(PyObject */*self*/, PyObject * /*args
     return python::AssistPython::returnNone();
 }
 
+PyObject * PyModule_blender::draw_menu(PyObject */*self*/, PyObject * args) {
+    PyObject * menu = NULL;
+    if (! PyArg_ParseTuple(args,"O",&menu)) return AssistPython::returnError("Menu is not initialized");
+    if (menu == NULL) return AssistPython::returnError("Module bpy is not initialized");
+
+    blender::BlenderBackend::getBlenderBackend()->draw_menu(menu);
+
+    Py_XDECREF(menu);
+
+    return python::AssistPython::returnNone();
+}
+
+PyObject * PyModule_blender::execute_menu(PyObject */*self*/, PyObject * args) {
+    PyObject * func_param = NULL;
+    if (! PyArg_ParseTuple(args,"O",&func_param)) return AssistPython::returnError("Menu is not initialized");
+
+    PyObject * backend = AssistPython::makePyPtr(blender::BlenderBackend::getBlenderBackend());
+    PyObject * func_to_call = PyObject_GetAttr(backend, func_param);
+
+//    Py_XDECREF(func_param);
+//    Py_XDECREF(backend);
+
+    if (func_to_call == NULL) return AssistPython::returnError("Backend has not menu function associated");
+    PyObject_CallNoArgs(func_to_call);
+
+//    Py_XDECREF(func_to_call);
+
+    return python::AssistPython::returnNone();
+}
+
+
 }
