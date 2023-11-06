@@ -208,13 +208,26 @@ void BlenderBackend::init_blender(PyObject * bpy) {
     PyObject * bpy_types = PyObject_GetAttrString(bpy, "types");
     PyObject * bpy_types_SpaceConsole = PyObject_GetAttrString(bpy_types, "SpaceConsole");
 
+
     PyObject * stored_in_blender = PyObject_CallMethod(bpy_context_scene_collection, "get", "s", "Assist_scene");
     if (stored_in_blender != Py_None) {
-        std::string file_path;
-        python::AssistPythonType::getPy<std::string>(file_path,stored_in_blender);
+        PyObject * bpy_data = PyObject_GetAttrString(m_bpy, "data");
+        PyObject * bpy_data_filepath = PyObject_GetAttrString(bpy_data, "filepath");
 
-        load_scene(file_path);
+        std::string file_scene_path;
+        python::AssistPythonType::getPy<std::string>(file_scene_path,stored_in_blender);
+
+        std::string file_blender_path;
+        python::AssistPythonType::getPy<std::string>(file_blender_path,bpy_data_filepath);
+        file_blender_path = core::helper::FileRepository::getParentDirectory(file_blender_path);
+
+        if (file_blender_path.empty()) load_scene(file_scene_path);
+        else load_scene(file_blender_path+"/"+file_scene_path);
+
+
         Py_XDECREF(stored_in_blender);
+        Py_XDECREF(bpy_data);
+        Py_XDECREF(bpy_data_filepath);
     }
 
     PyObject * redraw_console_func = PyObject_GetAttrString(python::PyModule_blender::getModule(), "redraw_console");
@@ -508,14 +521,28 @@ void BlenderBackend::redraw_assist() {
     update_assist_view();
 
     if (! core::helper::FileRepository::getScenePath().empty()) {
+
+        PyObject * bpy_data = PyObject_GetAttrString(m_bpy, "data");
+        PyObject * bpy_data_filepath = PyObject_GetAttrString(bpy_data, "filepath");
+
         PyObject * bpy_context_scene = PyObject_GetAttrString(context, "scene");
         PyObject * bpy_context_scene_collection = PyObject_GetAttrString(bpy_context_scene, "collection");
 
-        PyObject * pyscene = python::AssistPython::makePy<std::string>(core::helper::FileRepository::getScenePath());
+        std::string blender_filename;
+        python::AssistPythonType::getPy<std::string>(blender_filename,bpy_data_filepath);
+        blender_filename = core::helper::FileRepository::getParentDirectory(blender_filename);
+        std::string relative_path_filename = core::helper::FileRepository::getRelativePath(core::helper::FileRepository::getScenePath(),blender_filename);
+
+        PyObject * pyscene;
+        if (relative_path_filename.empty()) pyscene=python::AssistPython::makePy<std::string>(core::helper::FileRepository::getScenePath());
+        else pyscene=python::AssistPython::makePy<std::string>(relative_path_filename);
+
         PyObject * pykey = python::AssistPython::makePy<std::string>("Assist_scene");
 
         PyObject_SetItem(bpy_context_scene_collection,pykey,pyscene);
 
+        Py_XDECREF(bpy_data);
+        Py_XDECREF(bpy_data_filepath);
         Py_XDECREF(pykey);
         Py_XDECREF(pyscene);
         Py_XDECREF(bpy_context_scene);
