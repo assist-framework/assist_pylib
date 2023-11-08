@@ -116,6 +116,7 @@ private:
 
     void update_topology_blender(PyObject * data,unsigned nb_pos, unsigned nb_poly) {
         if (! PyObject_CallMethod(data, "clear_geometry", NULL)) return;
+        if (nb_pos == 0 || nb_poly == 0) return;
 
         PyObject * positions = PyList_New(nb_pos);
         PyObject * edges = PyList_New(0);

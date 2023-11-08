@@ -222,6 +222,8 @@ public:
         operator int() { return 0; }
     };
 
+    static void init() { AssistPythonModule::init(); }
+
 private:
     template<std::size_t...  Idx>
     static inline bool parseArguments_unpack(PyObject * args,

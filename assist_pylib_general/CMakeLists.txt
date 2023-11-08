@@ -21,6 +21,4 @@ find_package(assist_pylib REQUIRED)
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 target_link_libraries(${PROJECT_NAME} assist_core assist_pylib)
 
-set(ASSIST_BINDING_LIBS ${ASSIST_BINDING_LIBS} ${PROJECT_NAME} PARENT_SCOPE)
-
 create_package()

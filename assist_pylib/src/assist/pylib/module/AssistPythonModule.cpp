@@ -8,6 +8,7 @@
 #include <assist/pylib/module/PyLibModule.h>
 #include <assist/core/helper/FileRepository.h>
 #include <cxxabi.h>
+#include <dlfcn.h>
 
 #define QUOTE(x) Q(x)
 #define Q(x) #x
@@ -150,6 +151,9 @@ PyWrapper::SPtr AssistPythonModule::reinterpret_base(PyObject * self) {
 }
 
 void AssistPythonModule::initModule() {
+    //solve the unlinked to dynamic lib of python
+    dlopen("libpython3.10.so.1.0", RTLD_GLOBAL | RTLD_NOW );
+
     wchar_t name[] = L"libassist_pylib";
     Py_SetProgramName(name);
 
@@ -160,6 +164,16 @@ void AssistPythonModule::initModule() {
     PyRun_SimpleString("import libassist_pylib as pylib");
 
     initNumpy();
+}
+
+void AssistPythonModule::init() {
+    if (! Py_IsInitialized())
+        AssistPythonModule::initModule();
+
+    if (PyErr_Occurred()) {
+        PyErr_PrintEx(0);
+        PyErr_Clear(); // this will reset the error indicator so you can run Python code again
+    }
 }
 
 int ModuleCommand::getNbArguments() {

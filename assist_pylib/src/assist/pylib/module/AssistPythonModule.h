@@ -105,6 +105,8 @@ public:
 
     static void initModule();
 
+    static void init();
+
     static PyObject* createPyObject(PyWrapper::SPtr sptr);
 
     static void initNumpy();
