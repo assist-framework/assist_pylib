@@ -22,6 +22,9 @@ class AssistMouseKeyOperator(bpy.types.Operator):
     bl_idname = "assist.mouskey"
     bl_label = "Catch Mouse/Key for imgui"
 
+    def __del__(self):
+        pylib_blender.stop()
+  
     def modal(self, context, event): 
         if pylib_blender.blender_modal(event) : return {'RUNNING_MODAL'}
         else : return {'PASS_THROUGH'}

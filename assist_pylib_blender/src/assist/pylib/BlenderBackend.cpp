@@ -157,6 +157,11 @@ void BlenderBackend::load_scene(const std::string & filename) {
 }
 
 void BlenderBackend::stop() {
+    if (m_thread) {
+        assist::core::helper::Scheduler::stop();
+        m_thread->join();
+    }
+
     PyObject * bpy_app = PyObject_GetAttrString(m_bpy, "app");
     PyObject * bpy_app_timers = PyObject_GetAttrString(bpy_app, "timers");
 
@@ -188,9 +193,14 @@ void BlenderBackend::stop() {
 
     Py_XDECREF(m_bpy);
     m_bpy = NULL;
+
 }
 
 void BlenderBackend::init_blender(PyObject * bpy) {
+    m_thread = new std::thread([=]() {
+        assist::core::helper::Scheduler::start();
+    });
+
     m_bpy = bpy;
     Py_INCREF(m_bpy);
 

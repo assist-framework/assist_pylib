@@ -21,10 +21,8 @@ public:
     {
         if (visual::MainWindow::getBackend()==NULL) {
             visual::MainWindow::setBackend(this);
-
-            new std::thread([=]() {
-                assist::core::helper::Scheduler::start();
-            });
+        } else {
+            std::cerr << "Error another backend is already activated " << std::endl;
         }
 
         MousePos[0] = 0;
@@ -135,6 +133,8 @@ private:
     void internal_delete_objects(PyObject * blender_obj);
 
     std::vector<std::string> m_function_menu;
+
+    std::thread * m_thread;
 };
 
 }
