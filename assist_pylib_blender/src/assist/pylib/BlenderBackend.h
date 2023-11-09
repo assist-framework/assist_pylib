@@ -14,9 +14,6 @@ struct BlenderIO {
     int MouseWheel;
     bool MouseDown[3];
     int MousePos[2];
-    float FontGlobalScale;
-    int AreaSize[2];
-    int AreaPos[2];
     bool keys[ImGuiKey_COUNT];
 
     bool capture_mouse;
@@ -24,7 +21,7 @@ struct BlenderIO {
     float frequency_blender_update;
 };
 
-class BlenderBackend : public visual::WindowBackend {
+class BlenderBackend {
 public:
 
     BlenderBackend()
@@ -37,47 +34,12 @@ public:
         m_blender_io.MouseDown[1] = false;
         m_blender_io.MouseDown[2] = false;
         m_blender_io.MouseWheel = 0;
-        m_blender_io.FontGlobalScale = 1.0;
-        m_blender_io.AreaSize[0] = 800;
-        m_blender_io.AreaSize[1] = 600;
-        m_blender_io.AreaPos[0] = 0;
-        m_blender_io.AreaPos[1] = 0;
 
         for (unsigned i=0;i<ImGuiKey_COUNT;i++) m_blender_io.keys[i] = 0;
 
         m_blender_io.frequency_handler_update = 25;
         m_blender_io.frequency_blender_update = 25;
     }
-
-    std::pair<int,int> getWindowPos(visual::MainWindow * ) override { return std::pair<int,int>(0,0); }
-
-    std::pair<int,int> getWindowSize(visual::MainWindow * ) override { return std::pair<int,int>(m_blender_io.AreaSize[0],m_blender_io.AreaSize[1]); }
-
-    std::string getWindowName(visual::MainWindow * ) override { return std::string("Blender"); }
-
-    double getFrequency(visual::MainWindow * ) override { return m_blender_io.frequency_handler_update; }
-
-    void setWindowPos(visual::MainWindow * , std::pair<int,int> ) override {}
-
-    void setWindowSize(visual::MainWindow * , std::pair<int,int> ) override {}
-
-    void setWindowName(visual::MainWindow * , const std::string & ) override {}
-
-    void setFrequency(visual::MainWindow * , double f) override { m_blender_io.frequency_handler_update = f; }
-
-    bool createWindow(const char * name, visual::MainWindow * mw,double f) override;
-
-    visual::MainWindow * getWindow(visual::BaseCustomGUI * mw) override;
-
-    void del_custom_gui_from_windows(visual::BaseCustomGUI * mw) override;
-
-    void setWindow(visual::BaseCustomGUI * gui, visual::MainWindow * mw) override;
-
-    void setWindow(visual::BaseCustomGUI * gui, const std::string & name) override;
-
-    void loadFromXml(core::helper::TreeElement::SPtr loadedInternalData) override;
-
-    void saveToXml(core::helper::TreeElement::SPtr currXmlElem) override;
 
     void getMainWindows(std::vector<visual::MainWindow *> & mw);
 
@@ -107,16 +69,24 @@ public:
 
     template<class H>
     static inline int register_handler() {
-        getBlenderBackend()->m_handler.push_back(BlenderHandler::SPtr(new H()));
+        BlenderHandler::SPtr handler(new H());
+        handler->init(getBlenderBackend()->m_bpy);
+        getBlenderBackend()->m_handler.push_back(handler);
         return getBlenderBackend()->m_handler.size();
     }
 
     PyObject * getBpy() { return m_bpy; }
 
+    class AssistBlenderMenu {};
+
+    static inline void add_menu(const char * command, python::PyWrapper::Function f) {
+        python::AssistPython::RegisterCommand()
+        .add<AssistBlenderMenu>(command, "Menu called in blender",f);
+    }
+
+    void load_scene(const std::string & filename);
+
 private:
-
-
-    void pollEvents();
 
     PyObject * m_bpy;
     PyObject * m_timer_handler;

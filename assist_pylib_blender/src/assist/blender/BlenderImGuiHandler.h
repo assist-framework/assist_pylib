@@ -15,25 +15,24 @@ namespace assist::blender {
 
 #define BLENDER_AREA_Y 25
 
-class BlenderImguiHandler : public BlenderHandler {
+class BlenderImguiHandler : public visual::WindowBackend, public BlenderHandler {
 public:
 
     BlenderImguiHandler()
     : m_area(NULL)
     , m_handler_blender(NULL)
     , m_handler_param(NULL)
-    , m_window(NULL)
     , m_sync(0)
-    {}
+    , m_window(NULL) {
+        AreaSize[0] = 800;
+        AreaSize[1] = 600;
+        AreaPos[0] = 0;
+        AreaPos[1] = 0;
+        FontGlobalScale = 1.0;
+    }
 
 
     virtual void update_handler(PyObject * bpy) override {
-        BlenderIO & m_blender_io = BlenderBackend::getBlenderBackend()->getIO();
-        m_blender_io.capture_mouse = m_blender_io.MousePos[0]>0 &&
-                                     m_blender_io.MousePos[0]<m_blender_io.AreaPos[0]+m_blender_io.AreaSize[0] &&
-                                     m_blender_io.MousePos[1]>0 &&
-                                     m_blender_io.MousePos[1]<m_blender_io.AreaSize[1];
-
         PyObject * context = PyObject_GetAttrString(bpy, "context");
         PyObject * screen = PyObject_GetAttrString(context, "screen");
         PyObject * areas = PyObject_GetAttrString(screen, "areas");
@@ -74,13 +73,18 @@ public:
         m_area = NULL;
     }
 
-    void get_menu_functions(std::vector<BlenderMenuFunction> & ) override {}
-
     void init(PyObject * bpy) override {
+        if (visual::MainWindow::getBackend()==NULL) {
+            visual::MainWindow::setBackend(this);
+        } else {
+            std::cerr << "Error another backend is already activated " << std::endl;
+            return;
+        }
+
         m_window = assist::visual::MainWindow::create<assist::visual::ImguiWindow>("Blender", 25);
         if (m_window==NULL) std::cerr << "Cannot create blender window" << std::endl;
 
-        BlenderBackend::getBlenderBackend()->setMenu<assist::visual::MainMenuBar>();
+        setMenu<assist::visual::MainMenuBar>();
 
         python::AssistPython::RegisterCommand()
         .add<BlenderImguiHandler>("redraw_assist", "Get an object from the graph",
@@ -90,33 +94,8 @@ public:
             return python::AssistPython::returnNone();
         });
 
-        PyObject * bpy_context = PyObject_GetAttrString(bpy, "context");
-        PyObject * bpy_context_scene = PyObject_GetAttrString(bpy_context, "scene");
-        PyObject * bpy_context_scene_collection = PyObject_GetAttrString(bpy_context_scene, "collection");
-
         PyObject * bpy_types = PyObject_GetAttrString(bpy, "types");
         PyObject * bpy_types_SpaceConsole = PyObject_GetAttrString(bpy_types, "SpaceConsole");
-
-        PyObject * stored_in_blender = PyObject_CallMethod(bpy_context_scene_collection, "get", "s", "Assist_scene");
-        if (stored_in_blender != Py_None) {
-            PyObject * bpy_data = PyObject_GetAttrString(bpy, "data");
-            PyObject * bpy_data_filepath = PyObject_GetAttrString(bpy_data, "filepath");
-
-            std::string file_scene_path;
-            python::AssistPythonType::getPy<std::string>(file_scene_path,stored_in_blender);
-
-            std::string file_blender_path;
-            python::AssistPythonType::getPy<std::string>(file_blender_path,bpy_data_filepath);
-            file_blender_path = core::helper::FileRepository::getParentDirectory(file_blender_path);
-
-            if (file_blender_path.empty()) load_scene(file_scene_path);
-            else load_scene(file_blender_path+"/"+file_scene_path);
-
-
-            Py_XDECREF(stored_in_blender);
-            Py_XDECREF(bpy_data);
-            Py_XDECREF(bpy_data_filepath);
-        }
 
         m_this_handler = python::AssistPython::makePyPtr(this);
         PyObject * redraw_assist_func = PyObject_GetAttrString(m_this_handler, "redraw_assist");
@@ -127,10 +106,6 @@ public:
 
         m_handler_blender = PyObject_CallMethod(bpy_types_SpaceConsole, "draw_handler_add", "OOss", redraw_assist_func, m_handler_param, "WINDOW", "POST_PIXEL");
         Py_INCREF(m_handler_blender);
-
-        Py_XDECREF(bpy_context);
-        Py_XDECREF(bpy_context_scene);
-        Py_XDECREF(bpy_context_scene_collection);
 
         Py_XDECREF(bpy_types);
         Py_XDECREF(bpy_types_SpaceConsole);
@@ -172,45 +147,15 @@ public:
         PyObject * area_x = PyObject_GetAttrString(m_area, "x");
         PyObject * area_y = PyObject_GetAttrString(m_area, "y");
 
-        python::AssistPythonType::getPy<int>(BlenderBackend::getBlenderBackend()->getIO().AreaSize[0],width);
-        python::AssistPythonType::getPy<int>(BlenderBackend::getBlenderBackend()->getIO().AreaSize[1],height);
-        python::AssistPythonType::getPy<int>(BlenderBackend::getBlenderBackend()->getIO().AreaPos[0],area_x);
-        python::AssistPythonType::getPy<int>(BlenderBackend::getBlenderBackend()->getIO().AreaPos[1],area_y);
-        python::AssistPythonType::getPy<float>(BlenderBackend::getBlenderBackend()->getIO().FontGlobalScale,ui_scale);
+        python::AssistPythonType::getPy<int>(AreaSize[0],width);
+        python::AssistPythonType::getPy<int>(AreaSize[1],height);
+        python::AssistPythonType::getPy<int>(AreaPos[0],area_x);
+        python::AssistPythonType::getPy<int>(AreaPos[1],area_y);
+        python::AssistPythonType::getPy<float>(FontGlobalScale,ui_scale);
 
-        BlenderBackend::getBlenderBackend()->getIO().AreaSize[1]-=BLENDER_AREA_Y;
+        AreaSize[1]-=BLENDER_AREA_Y;
 
         update_assist_view();
-
-        if (! core::helper::FileRepository::getScenePath().empty()) {
-
-            PyObject * bpy_data = PyObject_GetAttrString(BlenderBackend::getBlenderBackend()->getBpy(), "data");
-            PyObject * bpy_data_filepath = PyObject_GetAttrString(bpy_data, "filepath");
-
-            PyObject * bpy_context_scene = PyObject_GetAttrString(context, "scene");
-            PyObject * bpy_context_scene_collection = PyObject_GetAttrString(bpy_context_scene, "collection");
-
-            std::string blender_filename;
-            python::AssistPythonType::getPy<std::string>(blender_filename,bpy_data_filepath);
-            blender_filename = core::helper::FileRepository::getParentDirectory(blender_filename);
-            std::string relative_path_filename = core::helper::FileRepository::getRelativePath(core::helper::FileRepository::getScenePath(),blender_filename);
-
-            PyObject * pyscene;
-            if (relative_path_filename.empty()) pyscene=python::AssistPython::makePy<std::string>(core::helper::FileRepository::getScenePath());
-            else pyscene=python::AssistPython::makePy<std::string>(relative_path_filename);
-
-            PyObject * pykey = python::AssistPython::makePy<std::string>("Assist_scene");
-
-            PyObject_SetItem(bpy_context_scene_collection,pykey,pyscene);
-
-            Py_XDECREF(bpy_data);
-            Py_XDECREF(bpy_data_filepath);
-            Py_XDECREF(pykey);
-            Py_XDECREF(pyscene);
-            Py_XDECREF(bpy_context_scene);
-            Py_XDECREF(bpy_context_scene_collection);
-        }
-
 
         Py_XDECREF(context);
         Py_XDECREF(preferences);
@@ -222,27 +167,14 @@ public:
         Py_XDECREF(area_x);
         Py_XDECREF(area_y);
 
+        BlenderIO & m_blender_io = BlenderBackend::getBlenderBackend()->getIO();
+        int x = m_blender_io.MousePos[0] - AreaPos[0];
+        int y = AreaSize[1] - (m_blender_io.MousePos[1] - AreaPos[1]);
+        m_blender_io.capture_mouse |= (x>0) && (x<AreaPos[0]+AreaSize[0] )&& (y>0) && (y<AreaSize[1]);
 
     //    bpy.context.scene.collection["Assist_scene"] = backend.get_scene_path()
     }
 
-    void load_scene(const std::string & filename) {
-        std::cout << "LOADING " << filename << std::endl;
-        if (assist::core::Context::getRootContext()->loadXML(filename,false))
-        {
-            if (std::filesystem::exists(filename + std::string(".view")))
-            {
-                if(! assist::core::Context::getRootContext()->loadView(filename + std::string(".view")))
-                {
-                    std::cerr << "View file not loaded" << std::endl;
-                }
-            }
-            else
-                std::cerr << "View file does not exist" << std::endl;
-        } else {
-            std::cerr << "FILE " << filename << " NOT LOADED" << std::endl;
-        }
-    }
 
     void update_assist_view() {
         double clear_color[4] = {0, 0, 0, 1.00f};
@@ -263,7 +195,7 @@ public:
             while (m_sync==1) ;
         }
 
-        m_window->draw(BlenderBackend::getBlenderBackend()->getMenu());
+        m_window->draw(getMenu());
 
         m_sync = 0;
     }
@@ -289,13 +221,16 @@ public:
 
     //    std::cout << MouseDown[0] << " " << MouseDown[1] << std::endl;
 
-        io.MousePos[0] = m_blender_io.MousePos[0];
-        io.MousePos[1] = m_blender_io.MousePos[1];
+        io.MousePos[0] = m_blender_io.MousePos[0] - AreaPos[0];
+        io.MousePos[1] = AreaSize[1] - (m_blender_io.MousePos[1] - AreaPos[1]);
 
-        io.FontGlobalScale = m_blender_io.FontGlobalScale;
+//        m_blender_io.MousePos[0] = x - m_blender_io.AreaPos[0];
+//        m_blender_io.MousePos[1] = m_blender_io.AreaSize[1] - (y - m_blender_io.AreaPos[1]);
 
-        io.DisplaySize[0] = m_blender_io.AreaSize[0];
-        io.DisplaySize[1] = m_blender_io.AreaSize[1];
+        io.FontGlobalScale = FontGlobalScale;
+
+        io.DisplaySize[0] = AreaSize[0];
+        io.DisplaySize[1] = AreaSize[1];
 
         for (unsigned i=0;i<ImGuiKey_Tab;i++) {
             if (m_blender_io.keys[i]) io.AddInputCharacter(i);
@@ -309,16 +244,121 @@ public:
 
     }
 
+    std::pair<int,int> getWindowPos(visual::MainWindow * ) override { return std::pair<int,int>(0,0); }
+
+    std::pair<int,int> getWindowSize(visual::MainWindow * ) override { return std::pair<int,int>(AreaSize[0],AreaSize[1]); }
+
+    std::string getWindowName(visual::MainWindow * ) override { return std::string("Blender"); }
+
+    double getFrequency(visual::MainWindow * ) override { return BlenderBackend::getBlenderBackend()->getIO().frequency_handler_update; }
+
+    void setWindowPos(visual::MainWindow * , std::pair<int,int> ) override {}
+
+    void setWindowSize(visual::MainWindow * , std::pair<int,int> ) override {}
+
+    void setWindowName(visual::MainWindow * , const std::string & ) override {}
+
+    void setFrequency(visual::MainWindow * , double f) override { BlenderBackend::getBlenderBackend()->getIO().frequency_handler_update = f; }
+
+    bool createWindow(const char * /*name*/, visual::MainWindow * mw,double ) override {
+        mw->setContext();
+
+        if (! mw->init()) {
+            std::cerr << "CANNOT INIT WINDOW" << std::endl;
+            return false;
+        }
+
+        m_window = mw;
+
+        return true;
+    }
+
+    void getMainWindows(std::vector<visual::MainWindow *> & mw) {
+        mw.push_back(m_window);
+    }
+
+
+    visual::MainWindow * getWindow(visual::BaseCustomGUI * mw) {
+        auto it = m_custom_in_window.find(mw);
+        if (it == m_custom_in_window.cend()) return NULL;
+        else return m_window;
+    }
+
+    void del_custom_gui_from_windows(visual::BaseCustomGUI * gui) {
+        m_custom_in_window.erase(gui);
+        gui->p_window.setValue("");
+    }
+
+    void setWindow(visual::BaseCustomGUI * gui, visual::MainWindow * mw) {
+        if (mw==NULL) m_custom_in_window.erase(gui);
+        else {
+            m_custom_in_window.insert(gui);
+            gui->p_window.setValue("Blender");
+        }
+    }
+
+    void setWindow(visual::BaseCustomGUI * gui, const std::string & name) {
+        if (name.empty()) m_custom_in_window.erase(gui);
+        else {
+            m_custom_in_window.insert(gui);
+            gui->p_window.setValue("Blender");
+        }
+    }
+
+    void loadFromXml(core::helper::TreeElement::SPtr loadedInternalData) {
+        for (auto it=loadedInternalData->childs().cbegin();it!=loadedInternalData->childs().cend();it++) {
+            core::helper::TreeElement::SPtr e = *it;
+            if (e->Value() != std::string("ExternalWindow")) continue; // e have already processed that
+
+            if (! e->Attribute("name")) continue;
+            if (std::string(e->Attribute("name")) != std::string("Blender")) continue;
+
+            double freq = 25;
+            if (e->Attribute("frequency")) {
+                std::istringstream buffer(e->Attribute("frequency"));
+                buffer >> freq;
+            }
+
+            break;
+        }
+
+        visual::CustomGuiContext * gui_ctx = core::Context::getRootContext()->internalData().get<visual::CustomGuiContext>();
+        if (gui_ctx == NULL) return;
+
+        for (auto it=gui_ctx->getCustomGui().cbegin();it!=gui_ctx->getCustomGui().cend();it++) {
+            if ((*it)->p_window.getValue() == "Blender") {
+                setWindow(*it,m_window);
+            }
+        }
+    }
+
+    void saveToXml(core::helper::TreeElement::SPtr currXmlElem) {
+        core::helper::TreeElement::SPtr component = core::helper::TreeElement::create("ExternalWindow");
+        component->setAttribute("name", "Blender");
+        component->setAttribute("frequency", m_window->getFrequency());
+
+        currXmlElem->insertEndChild(component);
+    }
+
+    const std::set<visual::BaseCustomGUI*> & getCustomGui(visual::MainWindow * ) {
+        return m_custom_in_window;
+    }
 
 private:
     PyObject * m_area;
+    int AreaSize[2];
+    int AreaPos[2];
+    float FontGlobalScale;
 
     PyObject * m_handler_blender;
     PyObject * m_handler_param;
     PyObject * m_this_handler;
-    visual::MainWindow* m_window;
 
     std::atomic<int> m_sync;
+
+    visual::MainWindow* m_window;
+    std::set<visual::BaseCustomGUI*> m_custom_in_window;
+
 };
 
 }

@@ -6,98 +6,11 @@
 #include <assist/blender/BlenderObject.h>
 #include <atomic>
 #include <assist/pylib/BlenderModule.h>
+#include <assist/blender/BlenderImGuiHandler.h>
 
 namespace assist::blender {
 
-static visual::MainWindow* s_windows = NULL;
 static BlenderBackend  * s_backend = NULL;
-static std::set<visual::BaseCustomGUI*> s_custom_in_window;
-
-bool BlenderBackend::createWindow(const char * /*name*/, visual::MainWindow * mw,double ) {
-    mw->setContext();
-
-    if (! mw->init()) {
-        std::cerr << "CANNOT INIT WINDOW" << std::endl;
-        return false;
-    }
-
-    s_windows = mw;
-
-    return true;
-}
-
-void BlenderBackend::getMainWindows(std::vector<visual::MainWindow *> & mw) {
-    mw.push_back(s_windows);
-}
-
-
-visual::MainWindow * BlenderBackend::getWindow(visual::BaseCustomGUI * mw) {
-    auto it = s_custom_in_window.find(mw);
-    if (it == s_custom_in_window.cend()) return NULL;
-    else return s_windows;
-}
-
-void BlenderBackend::del_custom_gui_from_windows(visual::BaseCustomGUI * gui) {
-    s_custom_in_window.erase(gui);
-    gui->p_window.setValue("");
-}
-
-void BlenderBackend::setWindow(visual::BaseCustomGUI * gui, visual::MainWindow * mw) {
-    if (mw==NULL) s_custom_in_window.erase(gui);
-    else {
-        s_custom_in_window.insert(gui);
-        gui->p_window.setValue("Blender");
-    }
-}
-
-void BlenderBackend::setWindow(visual::BaseCustomGUI * gui, const std::string & name) {
-    if (name.empty()) s_custom_in_window.erase(gui);
-    else {
-        s_custom_in_window.insert(gui);
-        gui->p_window.setValue("Blender");
-    }
-}
-
-void BlenderBackend::loadFromXml(core::helper::TreeElement::SPtr loadedInternalData) {
-    for (auto it=loadedInternalData->childs().cbegin();it!=loadedInternalData->childs().cend();it++) {
-        core::helper::TreeElement::SPtr e = *it;
-        if (e->Value() != std::string("ExternalWindow")) continue; // e have already processed that
-
-        if (! e->Attribute("name")) continue;
-        if (std::string(e->Attribute("name")) != std::string("Blender")) continue;
-
-        double freq = 25;
-        if (e->Attribute("frequency")) {
-            std::istringstream buffer(e->Attribute("frequency"));
-            buffer >> freq;
-        }
-
-        break;
-    }
-
-    visual::CustomGuiContext * gui_ctx = core::Context::getRootContext()->internalData().get<visual::CustomGuiContext>();
-    if (gui_ctx == NULL) return;
-
-    for (auto it=gui_ctx->getCustomGui().cbegin();it!=gui_ctx->getCustomGui().cend();it++) {
-        if ((*it)->p_window.getValue() == "Blender") {
-            setWindow(*it,s_windows);
-        }
-    }
-}
-
-void BlenderBackend::saveToXml(core::helper::TreeElement::SPtr currXmlElem) {
-    core::helper::TreeElement::SPtr component = core::helper::TreeElement::create("ExternalWindow");
-    component->setAttribute("name", "Blender");
-    component->setAttribute("frequency", s_windows->getFrequency());
-
-    currXmlElem->insertEndChild(component);
-}
-
-const std::set<visual::BaseCustomGUI*> & BlenderBackend::getCustomGui(visual::MainWindow * ) {
-    return s_custom_in_window;
-}
-
-
 
 void BlenderBackend::stop() {
     if (m_thread) {
@@ -129,23 +42,31 @@ void BlenderBackend::stop() {
 
 }
 
-void BlenderBackend::init_blender(PyObject * bpy) {
-    if (visual::MainWindow::getBackend()==NULL) {
-        visual::MainWindow::setBackend(this);
-    } else {
-        std::cerr << "Error another backend is already activated " << std::endl;
-        return;
-    }
 
+void BlenderBackend::load_scene(const std::string & filename) {
+    std::cout << "LOADING " << filename << std::endl;
+    if (assist::core::Context::getRootContext()->loadXML(filename,false))
+    {
+        if (std::filesystem::exists(filename + std::string(".view")))
+        {
+            if(! assist::core::Context::getRootContext()->loadView(filename + std::string(".view")))
+            {
+                std::cerr << "View file not loaded" << std::endl;
+            }
+        }
+        else
+            std::cerr << "View file does not exist" << std::endl;
+    } else {
+        std::cerr << "FILE " << filename << " NOT LOADED" << std::endl;
+    }
+}
+
+void BlenderBackend::init_blender(PyObject * bpy) {
     m_bpy = bpy;
     Py_INCREF(m_bpy);
 
     PyObject * bpy_app = PyObject_GetAttrString(bpy, "app");
     PyObject * bpy_app_timers = PyObject_GetAttrString(bpy_app, "timers");
-
-    for (unsigned i=0;i<m_handler.size();i++) {
-        m_handler[i]->init(m_bpy);
-    }
 
     PyObject * redraw_handler_func = PyObject_GetAttrString(python::PyModule_blender::getModule(), "redraw_handler");
     PyObject * redraw_blender_func = PyObject_GetAttrString(python::PyModule_blender::getModule(), "redraw_blender");
@@ -162,6 +83,38 @@ void BlenderBackend::init_blender(PyObject * bpy) {
     Py_XDECREF(redraw_handler_func);
     Py_XDECREF(redraw_blender_func);
 
+
+    PyObject * bpy_context = PyObject_GetAttrString(bpy, "context");
+    PyObject * bpy_context_scene = PyObject_GetAttrString(bpy_context, "scene");
+    PyObject * bpy_context_scene_collection = PyObject_GetAttrString(bpy_context_scene, "collection");
+
+    PyObject * stored_in_blender = PyObject_CallMethod(bpy_context_scene_collection, "get", "s", "Assist_scene");
+    if (stored_in_blender != Py_None) {
+        PyObject * bpy_data = PyObject_GetAttrString(bpy, "data");
+        PyObject * bpy_data_filepath = PyObject_GetAttrString(bpy_data, "filepath");
+
+        std::string file_scene_path;
+        python::AssistPythonType::getPy<std::string>(file_scene_path,stored_in_blender);
+
+        std::string file_blender_path;
+        python::AssistPythonType::getPy<std::string>(file_blender_path,bpy_data_filepath);
+        file_blender_path = core::helper::FileRepository::getParentDirectory(file_blender_path);
+
+        if (file_blender_path.empty()) load_scene(file_scene_path);
+        else load_scene(file_blender_path+"/"+file_scene_path);
+
+
+        Py_XDECREF(stored_in_blender);
+        Py_XDECREF(bpy_data);
+        Py_XDECREF(bpy_data_filepath);
+    }
+
+    Py_XDECREF(bpy_context);
+    Py_XDECREF(bpy_context_scene);
+    Py_XDECREF(bpy_context_scene_collection);
+
+    BlenderBackend::register_handler<BlenderImguiHandler>();
+
     m_thread = new std::thread([=]() {
         assist::core::helper::Scheduler::start();
     });
@@ -169,6 +122,37 @@ void BlenderBackend::init_blender(PyObject * bpy) {
 
 double BlenderBackend::redraw_handlers() {
     getIO().capture_mouse = false;
+
+    if (! core::helper::FileRepository::getScenePath().empty()) {
+
+        PyObject * context = PyObject_GetAttrString(m_bpy, "context");
+        PyObject * bpy_data = PyObject_GetAttrString(m_bpy, "data");
+        PyObject * bpy_data_filepath = PyObject_GetAttrString(bpy_data, "filepath");
+
+        PyObject * bpy_context_scene = PyObject_GetAttrString(context, "scene");
+        PyObject * bpy_context_scene_collection = PyObject_GetAttrString(bpy_context_scene, "collection");
+
+        std::string blender_filename;
+        python::AssistPythonType::getPy<std::string>(blender_filename,bpy_data_filepath);
+        blender_filename = core::helper::FileRepository::getParentDirectory(blender_filename);
+        std::string relative_path_filename = core::helper::FileRepository::getRelativePath(core::helper::FileRepository::getScenePath(),blender_filename);
+
+        PyObject * pyscene;
+        if (relative_path_filename.empty()) pyscene=python::AssistPython::makePy<std::string>(core::helper::FileRepository::getScenePath());
+        else pyscene=python::AssistPython::makePy<std::string>(relative_path_filename);
+
+        PyObject * pykey = python::AssistPython::makePy<std::string>("Assist_scene");
+
+        PyObject_SetItem(bpy_context_scene_collection,pykey,pyscene);
+
+        Py_XDECREF(context);
+        Py_XDECREF(bpy_data);
+        Py_XDECREF(bpy_data_filepath);
+        Py_XDECREF(pykey);
+        Py_XDECREF(pyscene);
+        Py_XDECREF(bpy_context_scene);
+        Py_XDECREF(bpy_context_scene_collection);
+    }
 
     for (unsigned i=0;i<m_handler.size();i++) {
         m_handler[i]->update_handler(m_bpy);
@@ -323,24 +307,24 @@ void BlenderBackend::draw_menu(PyObject * menu) {
     PyObject * tuple_args = PyTuple_New(1);
     PyTuple_SetItem(tuple_args,0,assist_operator);
 
-    std::vector<BlenderMenuFunction> menu_functions;
-    for (unsigned i=0;i<m_handler.size();i++) {
-        m_handler[i]->get_menu_functions(menu_functions);
-    }
+    AssistBlenderMenu menu_blender;
 
-    for (unsigned m=0;m<menu_functions.size();m++) {
-        PyObject *menu_text = python::AssistPython::makePy<std::string>(menu_functions[m].menu_text);
+    PyObject * this_ptr = python::AssistPython::makePyPtr(&menu_blender);
+    PyObject *const dir_list = PyObject_Dir(this_ptr); // borrowed
+    for (unsigned i = 0; i < PyList_GET_SIZE(dir_list); ++i) {
+        PyObject * name_obj = PyList_GET_ITEM(dir_list, i);
+        std::string str(PyUnicode_AsUTF8(name_obj));
+        if (str[0]!='_') {
 
-        PyObject *keywords = PyDict_New();
-        PyObject * assist_function = python::AssistPython::makePy<std::string>(menu_functions[m].menu_function);
-        PyDict_SetItemString(keywords, "text", menu_text);
+            PyObject *keywords = PyDict_New();
+            PyDict_SetItemString(keywords, "text", name_obj);
+            PyObject * res = PyObject_Call(menu_layout_operator, tuple_args, keywords);
+            PyObject_SetAttrString(res,"function_call",name_obj);
+            Py_XDECREF(res);
+            Py_XDECREF(keywords);
+        }
 
-        PyObject * res = PyObject_Call(menu_layout_operator, tuple_args, keywords);
-        PyObject_SetAttrString(res,"function_call",assist_function);
-
-        Py_XDECREF(res);
-        Py_XDECREF(keywords);
-        Py_XDECREF(menu_text);
+        Py_XDECREF(name_obj);
     }
 
     Py_XDECREF(tuple_args);
@@ -352,8 +336,14 @@ bool BlenderBackend::blender_modal(PyObject * args) {
     PyObject * context = PyObject_GetAttrString(m_bpy, "context");
     PyObject * window = PyObject_GetAttrString(context, "window");
 
-    PyObject * res_cursor_modal_set = PyObject_CallMethod(window, "cursor_modal_set", "s", "DEFAULT");
-    Py_XDECREF(res_cursor_modal_set);
+    if (m_blender_io.capture_mouse) {
+//        PyObject * res_cursor_modal_set = PyObject_CallMethod(window, "cursor_modal_set", "s", "DEFAULT");
+        PyObject * res_cursor_modal_set = PyObject_CallMethod(window, "cursor_modal_set", "s", "CROSSHAIR");
+        Py_XDECREF(res_cursor_modal_set);
+    } else {
+        PyObject * res_cursor_modal_set = PyObject_CallMethod(window, "cursor_modal_set", "s", "DEFAULT");
+        Py_XDECREF(res_cursor_modal_set);
+    }
 
     PyObject * event;
     PyArg_ParseTuple(args,"O",&event);
@@ -370,8 +360,8 @@ bool BlenderBackend::blender_modal(PyObject * args) {
     python::AssistPythonType::getPy<int>(x,mouse_x);
     python::AssistPythonType::getPy<int>(y,mouse_y);
 
-    m_blender_io.MousePos[0] = x - m_blender_io.AreaPos[0];
-    m_blender_io.MousePos[1] = m_blender_io.AreaSize[1] - (y - m_blender_io.AreaPos[1]);
+    m_blender_io.MousePos[0] = x;
+    m_blender_io.MousePos[1] = y;
 
     PyObject * event_type = PyObject_GetAttrString(event, "type");
     PyObject * event_value = PyObject_GetAttrString(event, "value");

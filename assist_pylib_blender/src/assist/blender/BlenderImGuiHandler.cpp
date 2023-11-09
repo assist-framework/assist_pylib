@@ -5,6 +5,6 @@
 
 namespace assist::blender {
 
-int BlenderImguiHandlerClass = BlenderBackend::register_handler<BlenderImguiHandler>();
+//int BlenderImguiHandlerClass = BlenderBackend::register_handler<BlenderImguiHandler>();
 
 }

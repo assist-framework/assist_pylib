@@ -65,11 +65,12 @@ PyObject * PyModule_blender::execute_menu(PyObject */*self*/, PyObject * args) {
     PyObject * func_param = NULL;
     if (! PyArg_ParseTuple(args,"O",&func_param)) return AssistPython::returnError("Menu is not initialized");
 
-    PyObject * backend = AssistPython::makePyPtr(blender::BlenderBackend::getBlenderBackend());
+    blender::BlenderBackend::AssistBlenderMenu menu_blender;
+    PyObject * backend = AssistPython::makePyPtr(&menu_blender);
     PyObject * func_to_call = PyObject_GetAttr(backend, func_param);
 
 //    Py_XDECREF(func_param);
-//    Py_XDECREF(backend);
+    Py_XDECREF(backend);
 
     if (func_to_call == NULL) return AssistPython::returnError("Backend has not menu function associated");
     PyObject_CallNoArgs(func_to_call);
