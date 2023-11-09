@@ -39,19 +39,14 @@ PyObject * PyModule_blender::stop(PyObject */*self*/, PyObject * /*args*/) {
 }
 
 
-PyObject * PyModule_blender::redraw_console(PyObject */*self*/, PyObject * /*args*/) {
-    float freq_to_redraw = blender::BlenderBackend::getBlenderBackend()->redraw_console();
+PyObject * PyModule_blender::redraw_handler(PyObject */*self*/, PyObject * /*args*/) {
+    float freq_to_redraw = blender::BlenderBackend::getBlenderBackend()->redraw_handlers();
     return python::AssistPython::makePy<float>(freq_to_redraw);
 }
 
 PyObject * PyModule_blender::redraw_blender(PyObject */*self*/, PyObject * /*args*/) {
     float freq_to_redraw = blender::BlenderBackend::getBlenderBackend()->redraw_blender();
     return python::AssistPython::makePy<float>(freq_to_redraw);
-}
-
-PyObject * PyModule_blender::redraw_assist(PyObject */*self*/, PyObject * /*args*/) {
-    blender::BlenderBackend::getBlenderBackend()->redraw_assist();
-    return python::AssistPython::returnNone();
 }
 
 PyObject * PyModule_blender::draw_menu(PyObject */*self*/, PyObject * args) {

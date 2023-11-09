@@ -13,11 +13,11 @@ public:
 
     static PyObject * stop(PyObject */*self*/, PyObject * /*args*/);
 
-    static PyObject * redraw_console(PyObject */*self*/, PyObject * /*args*/);
+    static PyObject * redraw_handler(PyObject */*self*/, PyObject * /*args*/);
 
     static PyObject * redraw_blender(PyObject */*self*/, PyObject * /*args*/);
 
-    static PyObject * redraw_assist(PyObject */*self*/, PyObject * /*args*/);
+//    static PyObject * redraw_assist(PyObject */*self*/, PyObject * /*args*/);
 
     static PyObject * draw_menu(PyObject */*self*/, PyObject * /*args*/);
 
@@ -28,9 +28,9 @@ public:
             {"blender_modal",  blender_modal, METH_VARARGS, "Get number of keyws in imgui."},
             {"init_blender",  init_blender, METH_VARARGS, "Initialize blender module."},
             {"stop",  stop, METH_NOARGS, "Initialize blender module."},
-            {"redraw_console",  redraw_console, METH_NOARGS, "Initialize blender module."},
+            {"redraw_handler",  redraw_handler, METH_NOARGS, "Initialize blender module."},
             {"redraw_blender",  redraw_blender, METH_NOARGS, "Initialize blender module."},
-            {"redraw_assist",  redraw_assist, METH_NOARGS, "Initialize blender module."},
+//            {"redraw_assist",  redraw_assist, METH_NOARGS, "Initialize blender module."},
             {"draw_menu",  draw_menu, METH_VARARGS, "Initialize blender module."},
             {"execute_menu",  execute_menu, METH_VARARGS, "Initialize blender module."},
             {NULL, NULL, 0, NULL}        /* Sentinel */

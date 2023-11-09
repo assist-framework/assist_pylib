@@ -4,49 +4,58 @@
 #include <assist/visual/ImguiWindow.h>
 #include <assist/visual/custom_gui/CustomGUI/MainMenuBar.h>
 #include <thread>
+#include <assist/blender/BlenderHandler.h>
 
 namespace assist::blender {
 
 class BaseBlenderObject;
+
+struct BlenderIO {
+    int MouseWheel;
+    bool MouseDown[3];
+    int MousePos[2];
+    float FontGlobalScale;
+    int AreaSize[2];
+    int AreaPos[2];
+    bool keys[ImGuiKey_COUNT];
+
+    bool capture_mouse;
+    float frequency_handler_update;
+    float frequency_blender_update;
+};
 
 class BlenderBackend : public visual::WindowBackend {
 public:
 
     BlenderBackend()
     : m_bpy(NULL)
-    , m_area(NULL)
-    , m_timer_imgui(NULL)
     , m_timer_blender(NULL)
-    , m_sync(0)
     {
-        if (visual::MainWindow::getBackend()==NULL) {
-            visual::MainWindow::setBackend(this);
-        } else {
-            std::cerr << "Error another backend is already activated " << std::endl;
-        }
+        m_blender_io.MousePos[0] = 0;
+        m_blender_io.MousePos[1] = 0;
+        m_blender_io.MouseDown[0] = false;
+        m_blender_io.MouseDown[1] = false;
+        m_blender_io.MouseDown[2] = false;
+        m_blender_io.MouseWheel = 0;
+        m_blender_io.FontGlobalScale = 1.0;
+        m_blender_io.AreaSize[0] = 800;
+        m_blender_io.AreaSize[1] = 600;
+        m_blender_io.AreaPos[0] = 0;
+        m_blender_io.AreaPos[1] = 0;
 
-        MousePos[0] = 0;
-        MousePos[1] = 0;
-        MouseDown[0] = false;
-        MouseDown[1] = false;
-        MouseDown[2] = false;
-        MouseWheel = 0;
-        FontGlobalScale = 1.0;
-        AreaSize[0] = 800;
-        AreaSize[1] = 600;
-        AreaPos[0] = 0;
-        AreaPos[1] = 0;
-        frequency_update = 25;
-        for (unsigned i=0;i<ImGuiKey_COUNT;i++) keys[i] = 0;
+        for (unsigned i=0;i<ImGuiKey_COUNT;i++) m_blender_io.keys[i] = 0;
+
+        m_blender_io.frequency_handler_update = 25;
+        m_blender_io.frequency_blender_update = 25;
     }
 
     std::pair<int,int> getWindowPos(visual::MainWindow * ) override { return std::pair<int,int>(0,0); }
 
-    std::pair<int,int> getWindowSize(visual::MainWindow * ) override { return std::pair<int,int>(AreaSize[0],AreaSize[1]); }
+    std::pair<int,int> getWindowSize(visual::MainWindow * ) override { return std::pair<int,int>(m_blender_io.AreaSize[0],m_blender_io.AreaSize[1]); }
 
     std::string getWindowName(visual::MainWindow * ) override { return std::string("Blender"); }
 
-    double getFrequency(visual::MainWindow * ) override { return frequency_update; }
+    double getFrequency(visual::MainWindow * ) override { return m_blender_io.frequency_handler_update; }
 
     void setWindowPos(visual::MainWindow * , std::pair<int,int> ) override {}
 
@@ -54,7 +63,7 @@ public:
 
     void setWindowName(visual::MainWindow * , const std::string & ) override {}
 
-    void setFrequency(visual::MainWindow * , double f) override { frequency_update = f; }
+    void setFrequency(visual::MainWindow * , double f) override { m_blender_io.frequency_handler_update = f; }
 
     bool createWindow(const char * name, visual::MainWindow * mw,double f) override;
 
@@ -84,11 +93,9 @@ public:
 
     void delete_blender_object(BaseBlenderObject * ); // this function will be processed whennblender is active
 
-    double redraw_console();
+    double redraw_handlers();
 
     double redraw_blender();
-
-    void redraw_assist();
 
     void draw_menu(PyObject *menu);
 
@@ -96,43 +103,35 @@ public:
 
     void stop();
 
-    void add_menu(const std::string & name,python::PyWrapper::Function f);
+    BlenderIO & getIO() { return m_blender_io; }
+
+    template<class H>
+    static inline int register_handler() {
+        getBlenderBackend()->m_handler.push_back(BlenderHandler::SPtr(new H()));
+        return getBlenderBackend()->m_handler.size();
+    }
+
+    PyObject * getBpy() { return m_bpy; }
 
 private:
-    float frequency_update;
+
 
     void pollEvents();
 
     PyObject * m_bpy;
-    PyObject * m_area;
-    PyObject * m_timer_imgui;
+    PyObject * m_timer_handler;
     PyObject * m_timer_blender;
-    PyObject * m_handler_blender;
-    PyObject * m_handler_param;
-
-    int MouseWheel;
-    bool MouseDown[3];
-    int MousePos[2];
-    float FontGlobalScale;
-    int AreaSize[2];
-    int AreaPos[2];
-    bool keys[ImGuiKey_COUNT];
-
-    std::atomic<int> m_sync;
 
     std::set<BaseBlenderObject *> m_to_create_blender;
     std::set<PyObject *> m_to_delete_blender;
     std::set<BaseBlenderObject *> m_blender_listening;
 
-    void load_scene(const std::string & filename);
-
-    void update_assist_view();
-
     void internal_create_objects(BaseBlenderObject * blender_obj);
 
     void internal_delete_objects(PyObject * blender_obj);
 
-    std::vector<std::string> m_function_menu;
+    BlenderIO m_blender_io;
+    std::vector<BlenderHandler::SPtr> m_handler;
 
     std::thread * m_thread;
 };
