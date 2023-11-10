@@ -96,6 +96,10 @@ public:
         } else {
             update_topology_blender(data,d_pos.getValue().size(),nb_poly);
         }
+
+        Py_DECREF(data);
+        Py_DECREF(vertices);
+        Py_DECREF(polygons);
     }
 
 private:
@@ -108,10 +112,22 @@ private:
             PyObject * co = PyObject_GetAttrString(vertex, "co");
             if (co == NULL) continue;
 
-            PySequence_SetItem(co,0,PyFloat_FromDouble(d_pos.getValue()[i][0]));
-            PySequence_SetItem(co,1,PyFloat_FromDouble(d_pos.getValue()[i][1]));
-            PySequence_SetItem(co,2,PyFloat_FromDouble(d_pos.getValue()[i][2]));
+            PyObject * x = PyFloat_FromDouble(d_pos.getValue()[i][0]);
+            PyObject * y = PyFloat_FromDouble(d_pos.getValue()[i][1]);
+            PyObject * z = PyFloat_FromDouble(d_pos.getValue()[i][2]);
+
+            PySequence_SetItem(co,0,x);
+            PySequence_SetItem(co,1,y);
+            PySequence_SetItem(co,2,z);
+
+            Py_DECREF(x);
+            Py_DECREF(y);
+            Py_DECREF(z);
+
+            Py_DECREF(co);
+            Py_DECREF(vertex);
         }
+        Py_DECREF(iter);
     }
 
     void update_topology_blender(PyObject * data,unsigned nb_pos, unsigned nb_poly) {
@@ -130,6 +146,8 @@ private:
             PyList_SetItem(vertex,2,PyFloat_FromDouble(d_pos.getValue()[i][2]));
 
             PyList_SetItem(positions,i,vertex);
+
+//            Py_DECREF(vertex);
         }
 
         for (unsigned i=0;i<nb_poly;i++) {

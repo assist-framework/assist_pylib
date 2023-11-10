@@ -72,9 +72,9 @@ void BlenderBackend::init_blender(PyObject * bpy) {
     PyObject * redraw_blender_func = PyObject_GetAttrString(python::PyModule_blender::getModule(), "redraw_blender");
 
     m_timer_handler = PyObject_CallMethod(bpy_app_timers, "register", "O", redraw_handler_func);
-    m_timer_blender = PyObject_CallMethod(bpy_app_timers, "register", "O", redraw_blender_func);
-
     Py_INCREF(m_timer_handler);
+
+    m_timer_blender = PyObject_CallMethod(bpy_app_timers, "register", "O", redraw_blender_func);
     Py_INCREF(m_timer_blender);
 
     Py_XDECREF(bpy_app);
