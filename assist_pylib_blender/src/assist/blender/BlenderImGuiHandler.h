@@ -43,6 +43,9 @@ public:
         Py_XDECREF(screen);
         Py_XDECREF(areas);
 
+        if (m_area) Py_XDECREF(m_area);
+        m_area = NULL;
+
         while (PyObject * area = PyIter_Next(iter)) {
             if (area == NULL) continue;
 
@@ -69,8 +72,6 @@ public:
 
         //No area console visible
         Py_XDECREF(iter);
-        if (m_area) Py_XDECREF(m_area);
-        m_area = NULL;
     }
 
     void init(PyObject * bpy) override {
