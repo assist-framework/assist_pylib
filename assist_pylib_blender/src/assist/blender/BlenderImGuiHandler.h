@@ -154,9 +154,6 @@ public:
         python::AssistPythonType::getPy<int>(AreaPos[1],area_y);
         python::AssistPythonType::getPy<float>(FontGlobalScale,ui_scale);
 
-        AreaSize[1]-=BLENDER_AREA_Y;
-
-        update_assist_view();
 
         Py_XDECREF(context);
         Py_XDECREF(preferences);
@@ -167,6 +164,11 @@ public:
         Py_XDECREF(height);
         Py_XDECREF(area_x);
         Py_XDECREF(area_y);
+
+
+        AreaSize[1]-=BLENDER_AREA_Y;
+
+        update_assist_view();
 
         BlenderIO & m_blender_io = BlenderBackend::getBlenderBackend()->getIO();
         int x = m_blender_io.MousePos[0] - AreaPos[0];
