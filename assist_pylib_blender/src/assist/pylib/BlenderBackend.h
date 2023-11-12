@@ -16,7 +16,7 @@ struct BlenderIO {
     int MousePos[2];
     bool keys[ImGuiKey_COUNT];
 
-    bool capture_mouse;
+    std::string capture_mouse;
     float frequency_handler_update;
     float frequency_blender_update;
 };

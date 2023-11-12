@@ -19,8 +19,7 @@ class BlenderImguiHandler : public visual::WindowBackend, public BlenderHandler 
 public:
 
     BlenderImguiHandler()
-    : m_area(NULL)
-    , m_handler_blender(NULL)
+    : m_handler_blender(NULL)
     , m_handler_param(NULL)
     , m_sync(0)
     , m_window(NULL) {
@@ -29,22 +28,20 @@ public:
         AreaPos[0] = 0;
         AreaPos[1] = 0;
         FontGlobalScale = 1.0;
+//        m_area_assist_id = 0;
     }
 
 
-    virtual void update_handler(PyObject * bpy) override {
-        PyObject * context = PyObject_GetAttrString(bpy, "context");
-        PyObject * screen = PyObject_GetAttrString(context, "screen");
-        PyObject * areas = PyObject_GetAttrString(screen, "areas");
+    void for_each_area_console(PyObject * bpy,std::function<void (PyObject *, PyObject*)> f) {
+        PyObject * bpy_context = PyObject_GetAttrString(bpy, "context");
+        PyObject * bpy_context_screen = PyObject_GetAttrString(bpy_context, "screen");
+        PyObject * bpy_context_screen_areas = PyObject_GetAttrString(bpy_context_screen, "areas");
 
-        PyObject * iter = PyObject_GetIter(areas);
+        PyObject * iter = PyObject_GetIter(bpy_context_screen_areas);
 
-        Py_XDECREF(context);
-        Py_XDECREF(screen);
-        Py_XDECREF(areas);
-
-        if (m_area) Py_XDECREF(m_area);
-        m_area = NULL;
+        Py_XDECREF(bpy_context);
+        Py_XDECREF(bpy_context_screen);
+        Py_XDECREF(bpy_context_screen_areas);
 
         while (PyObject * area = PyIter_Next(iter)) {
             if (area == NULL) continue;
@@ -56,22 +53,71 @@ public:
             Py_XDECREF(pytype);
 
             if (type == std::string("CONSOLE")) {
-                m_area = area;
+                f(bpy,area); // if the function returns true we stop
 
-                PyObject * res = PyObject_CallMethod(area, "tag_redraw", NULL);
-                Py_XDECREF(res);
-
+                Py_XDECREF(area);
                 Py_XDECREF(iter);
+
                 return;
             }
 
             Py_XDECREF(area);
         }
 
-    //    std::cout << "CONSOLE NOT VISIBLE" << std::endl;
-
         //No area console visible
         Py_XDECREF(iter);
+    }
+
+
+
+    virtual void update_handler(PyObject * bpy) override {
+        for_each_area_console(bpy,[this](PyObject * bpy,PyObject * area) {
+            PyObject * context = PyObject_GetAttrString(bpy, "context");
+            PyObject * preferences = PyObject_GetAttrString(context, "preferences");
+            PyObject * view = PyObject_GetAttrString(preferences, "view");
+
+
+            PyObject * ui_scale = PyObject_GetAttrString(view, "ui_scale");
+            PyObject * width = PyObject_GetAttrString(area, "width");
+            PyObject * height = PyObject_GetAttrString(area, "height");
+            PyObject * area_x = PyObject_GetAttrString(area, "x");
+            PyObject * area_y = PyObject_GetAttrString(area, "y");
+
+            python::AssistPythonType::getPy<int>(AreaSize[0],width);
+            python::AssistPythonType::getPy<int>(AreaSize[1],height);
+            python::AssistPythonType::getPy<int>(AreaPos[0],area_x);
+            python::AssistPythonType::getPy<int>(AreaPos[1],area_y);
+            python::AssistPythonType::getPy<float>(FontGlobalScale,ui_scale);
+
+            Py_XDECREF(context);
+            Py_XDECREF(preferences);
+            Py_XDECREF(view);
+
+            Py_XDECREF(ui_scale);
+            Py_XDECREF(width);
+            Py_XDECREF(height);
+            Py_XDECREF(area_x);
+            Py_XDECREF(area_y);
+
+            AreaSize[1]-=BLENDER_AREA_Y;
+
+            BlenderIO & m_blender_io = BlenderBackend::getBlenderBackend()->getIO();
+            int x = m_blender_io.MousePos[0] - AreaPos[0];
+            int y = AreaSize[1] - (m_blender_io.MousePos[1] - AreaPos[1]);
+            bool on_imgui = (x>0) && (x<AreaPos[0]+AreaSize[0] )&& (y>0) && (y<AreaSize[1]);
+
+            if (on_imgui) m_blender_io.capture_mouse = "DEFAULT";
+
+            PyObject * res = PyObject_CallMethod(area, "tag_redraw", NULL);
+            Py_XDECREF(res);
+
+//            PyObject * id = PyObject_CallMethod(area, "as_pointer", NULL);
+//            python::AssistPythonType::getPy(m_area_assist_id,id);
+//            std::cout << "FIND ID = " << m_area_assist_id << std::endl;
+//            Py_XDECREF(id);
+
+//            return true;
+        });
     }
 
     void init(PyObject * bpy) override {
@@ -128,54 +174,23 @@ public:
 
         Py_XDECREF(m_this_handler);
         m_this_handler = NULL;
-
-        if (m_area) {
-            Py_XDECREF(m_area);
-            m_area = NULL;
-        }
     }
 
     void redraw_assist() {
-        if (m_area == NULL) return;
+        for_each_area_console(BlenderBackend::getBlenderBackend()->getBpy(),[this](PyObject * /*bpy*/,PyObject * area) {
+//            PyObject * id = PyObject_CallMethod(area, "as_pointer", NULL);
+//            unsigned area_id=0;
+//            python::AssistPythonType::getPy(area_id,id);
+//            Py_XDECREF(id);
 
-        PyObject * context = PyObject_GetAttrString(BlenderBackend::getBlenderBackend()->getBpy(), "context");
-        PyObject * preferences = PyObject_GetAttrString(context, "preferences");
-        PyObject * view = PyObject_GetAttrString(preferences, "view");
+//            std::cout << "TEST ID = " << area_id << std::endl;
 
-        PyObject * ui_scale = PyObject_GetAttrString(view, "ui_scale");
-        PyObject * width = PyObject_GetAttrString(m_area, "width");
-        PyObject * height = PyObject_GetAttrString(m_area, "height");
-        PyObject * area_x = PyObject_GetAttrString(m_area, "x");
-        PyObject * area_y = PyObject_GetAttrString(m_area, "y");
-
-        python::AssistPythonType::getPy<int>(AreaSize[0],width);
-        python::AssistPythonType::getPy<int>(AreaSize[1],height);
-        python::AssistPythonType::getPy<int>(AreaPos[0],area_x);
-        python::AssistPythonType::getPy<int>(AreaPos[1],area_y);
-        python::AssistPythonType::getPy<float>(FontGlobalScale,ui_scale);
-
-
-        Py_XDECREF(context);
-        Py_XDECREF(preferences);
-        Py_XDECREF(view);
-
-        Py_XDECREF(ui_scale);
-        Py_XDECREF(width);
-        Py_XDECREF(height);
-        Py_XDECREF(area_x);
-        Py_XDECREF(area_y);
-
-
-        AreaSize[1]-=BLENDER_AREA_Y;
-
-        update_assist_view();
-
-        BlenderIO & m_blender_io = BlenderBackend::getBlenderBackend()->getIO();
-        int x = m_blender_io.MousePos[0] - AreaPos[0];
-        int y = AreaSize[1] - (m_blender_io.MousePos[1] - AreaPos[1]);
-        m_blender_io.capture_mouse |= (x>0) && (x<AreaPos[0]+AreaSize[0] )&& (y>0) && (y<AreaSize[1]);
-
-    //    bpy.context.scene.collection["Assist_scene"] = backend.get_scene_path()
+//            if (m_area_assist_id == area_id) {
+                update_assist_view();
+//                return true;
+//            }
+//            return false;
+        });
     }
 
 
@@ -348,7 +363,6 @@ public:
     }
 
 private:
-    PyObject * m_area;
     int AreaSize[2];
     int AreaPos[2];
     float FontGlobalScale;
@@ -361,6 +375,8 @@ private:
 
     visual::MainWindow* m_window;
     std::set<visual::BaseCustomGUI*> m_custom_in_window;
+
+//    unsigned m_area_assist_id;
 
 };
 

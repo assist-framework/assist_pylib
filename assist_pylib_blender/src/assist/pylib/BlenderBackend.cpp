@@ -14,8 +14,10 @@ static BlenderBackend  * s_backend = NULL;
 
 void BlenderBackend::stop() {
     if (m_thread) {
+        std::cout << "STOPPING THREAD..." << std::endl;
         assist::core::helper::Scheduler::stop();
         m_thread->join();
+        std::cout << "THREAD STOPPED, now deleting" << std::endl;
     }
 
     PyObject * bpy_app = PyObject_GetAttrString(m_bpy, "app");
@@ -121,7 +123,7 @@ void BlenderBackend::init_blender(PyObject * bpy) {
 }
 
 double BlenderBackend::redraw_handlers() {
-    getIO().capture_mouse = false;
+    getIO().capture_mouse.clear();
 
     if (! core::helper::FileRepository::getScenePath().empty()) {
 
@@ -336,9 +338,8 @@ bool BlenderBackend::blender_modal(PyObject * args) {
     PyObject * context = PyObject_GetAttrString(m_bpy, "context");
     PyObject * window = PyObject_GetAttrString(context, "window");
 
-    if (m_blender_io.capture_mouse) {
-//        PyObject * res_cursor_modal_set = PyObject_CallMethod(window, "cursor_modal_set", "s", "DEFAULT");
-        PyObject * res_cursor_modal_set = PyObject_CallMethod(window, "cursor_modal_set", "s", "CROSSHAIR");
+    if (! m_blender_io.capture_mouse.empty()) {
+        PyObject * res_cursor_modal_set = PyObject_CallMethod(window, "cursor_modal_set", "s", m_blender_io.capture_mouse.c_str());
         Py_XDECREF(res_cursor_modal_set);
     } else {
         PyObject * res_cursor_modal_set = PyObject_CallMethod(window, "cursor_modal_set", "s", "DEFAULT");
@@ -477,7 +478,7 @@ bool BlenderBackend::blender_modal(PyObject * args) {
         else if (type== "NUMPAD_9") m_blender_io.keys[609] = pressed;
     }
 
-    return m_blender_io.capture_mouse;
+    return ! m_blender_io.capture_mouse.empty();
 }
 
 }
