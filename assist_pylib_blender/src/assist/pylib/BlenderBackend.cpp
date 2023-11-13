@@ -321,7 +321,9 @@ void BlenderBackend::draw_menu(PyObject * menu) {
             PyObject *keywords = PyDict_New();
             PyDict_SetItemString(keywords, "text", name_obj);
             PyObject * res = PyObject_Call(menu_layout_operator, tuple_args, keywords);
-            PyObject_SetAttrString(res,"function_call",name_obj);
+            if (res) PyObject_SetAttrString(res,"function_call",name_obj);
+            else std::cerr << "Cannot set function_call attribute to the menu" << std::endl;
+
             Py_XDECREF(res);
             Py_XDECREF(keywords);
         }

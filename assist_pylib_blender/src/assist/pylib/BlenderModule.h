@@ -17,7 +17,7 @@ public:
 
     static PyObject * redraw_blender(PyObject */*self*/, PyObject * /*args*/);
 
-//    static PyObject * redraw_assist(PyObject */*self*/, PyObject * /*args*/);
+//    static PyObject * modal_key_invoke(PyObject */*self*/, PyObject * /*args*/);
 
     static PyObject * draw_menu(PyObject */*self*/, PyObject * /*args*/);
 
@@ -33,6 +33,7 @@ public:
 //            {"redraw_assist",  redraw_assist, METH_NOARGS, "Initialize blender module."},
             {"draw_menu",  draw_menu, METH_VARARGS, "Initialize blender module."},
             {"execute_menu",  execute_menu, METH_VARARGS, "Initialize blender module."},
+//            {"modal_key_invoke",  modal_key_invoke, METH_VARARGS, "Initialize blender module."},
             {NULL, NULL, 0, NULL}        /* Sentinel */
         };
 

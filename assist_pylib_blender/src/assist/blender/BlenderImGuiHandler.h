@@ -28,6 +28,7 @@ public:
         AreaPos[0] = 0;
         AreaPos[1] = 0;
         FontGlobalScale = 1.0;
+        m_on_imgui = false;
 //        m_area_assist_id = 0;
     }
 
@@ -53,12 +54,12 @@ public:
             Py_XDECREF(pytype);
 
             if (type == std::string("CONSOLE")) {
-                f(bpy,area); // if the function returns true we stop
-
-                Py_XDECREF(area);
-                Py_XDECREF(iter);
-
-                return;
+                f(bpy,area);
+//                if (! ) { // if the function returns true we stop
+//                    Py_XDECREF(area);
+//                    Py_XDECREF(iter);
+//                    return;
+//                }
             }
 
             Py_XDECREF(area);
@@ -74,10 +75,7 @@ public:
         for_each_area_console(bpy,[this](PyObject * bpy,PyObject * area) {
             PyObject * context = PyObject_GetAttrString(bpy, "context");
             PyObject * preferences = PyObject_GetAttrString(context, "preferences");
-            PyObject * view = PyObject_GetAttrString(preferences, "view");
 
-
-            PyObject * ui_scale = PyObject_GetAttrString(view, "ui_scale");
             PyObject * width = PyObject_GetAttrString(area, "width");
             PyObject * height = PyObject_GetAttrString(area, "height");
             PyObject * area_x = PyObject_GetAttrString(area, "x");
@@ -87,13 +85,10 @@ public:
             python::AssistPythonType::getPy<int>(AreaSize[1],height);
             python::AssistPythonType::getPy<int>(AreaPos[0],area_x);
             python::AssistPythonType::getPy<int>(AreaPos[1],area_y);
-            python::AssistPythonType::getPy<float>(FontGlobalScale,ui_scale);
 
             Py_XDECREF(context);
             Py_XDECREF(preferences);
-            Py_XDECREF(view);
 
-            Py_XDECREF(ui_scale);
             Py_XDECREF(width);
             Py_XDECREF(height);
             Py_XDECREF(area_x);
@@ -104,9 +99,9 @@ public:
             BlenderIO & m_blender_io = BlenderBackend::getBlenderBackend()->getIO();
             int x = m_blender_io.MousePos[0] - AreaPos[0];
             int y = AreaSize[1] - (m_blender_io.MousePos[1] - AreaPos[1]);
-            bool on_imgui = (x>0) && (x<AreaPos[0]+AreaSize[0] )&& (y>0) && (y<AreaSize[1]);
+            m_on_imgui = (x>0) && (x<AreaPos[0]+AreaSize[0] )&& (y>0) && (y<AreaSize[1]);
 
-            if (on_imgui) m_blender_io.capture_mouse = "DEFAULT";
+            if (m_on_imgui) m_blender_io.capture_mouse = "DEFAULT";
 
             PyObject * res = PyObject_CallMethod(area, "tag_redraw", NULL);
             Py_XDECREF(res);
@@ -177,19 +172,38 @@ public:
     }
 
     void redraw_assist() {
-        for_each_area_console(BlenderBackend::getBlenderBackend()->getBpy(),[this](PyObject * /*bpy*/,PyObject * area) {
-//            PyObject * id = PyObject_CallMethod(area, "as_pointer", NULL);
-//            unsigned area_id=0;
-//            python::AssistPythonType::getPy(area_id,id);
-//            Py_XDECREF(id);
+        for_each_area_console(BlenderBackend::getBlenderBackend()->getBpy(),[this](PyObject * bpy,PyObject * area) {
+            PyObject * context = PyObject_GetAttrString(bpy, "context");
+            PyObject * preferences = PyObject_GetAttrString(context, "preferences");
+            PyObject * view = PyObject_GetAttrString(preferences, "view");
 
-//            std::cout << "TEST ID = " << area_id << std::endl;
+            PyObject * ui_scale = PyObject_GetAttrString(view, "ui_scale");
+            PyObject * width = PyObject_GetAttrString(area, "width");
+            PyObject * height = PyObject_GetAttrString(area, "height");
+            PyObject * area_x = PyObject_GetAttrString(area, "x");
+            PyObject * area_y = PyObject_GetAttrString(area, "y");
 
-//            if (m_area_assist_id == area_id) {
-                update_assist_view();
-//                return true;
-//            }
-//            return false;
+            python::AssistPythonType::getPy<int>(AreaSize[0],width);
+            python::AssistPythonType::getPy<int>(AreaSize[1],height);
+            python::AssistPythonType::getPy<int>(AreaPos[0],area_x);
+            python::AssistPythonType::getPy<int>(AreaPos[1],area_y);
+            python::AssistPythonType::getPy<float>(FontGlobalScale,ui_scale);
+
+            AreaSize[1]-=BLENDER_AREA_Y;
+
+            update_assist_view();
+
+            Py_XDECREF(context);
+            Py_XDECREF(preferences);
+            Py_XDECREF(view);
+
+            Py_XDECREF(ui_scale);
+            Py_XDECREF(width);
+            Py_XDECREF(height);
+            Py_XDECREF(area_x);
+            Py_XDECREF(area_y);
+
+//            return true;
         });
     }
 
@@ -233,9 +247,19 @@ public:
     //    io.MouseDown[1] = MouseDown[1];
     //    io.MouseDown[2] = MouseDown[2];
 
-        io.AddMouseButtonEvent(0,m_blender_io.MouseDown[0]);
-        io.AddMouseButtonEvent(1,m_blender_io.MouseDown[1]);
-        io.AddMouseButtonEvent(2,m_blender_io.MouseDown[2]);
+//        if (m_blender_io.MouseDown[0]) std::cout << "MOUSE PRESSED" << std::endl;
+
+        if (m_on_imgui) {
+            io.AddMouseButtonEvent(0,m_blender_io.MouseDown[0]);
+            io.AddMouseButtonEvent(1,m_blender_io.MouseDown[1]);
+            io.AddMouseButtonEvent(2,m_blender_io.MouseDown[2]);
+        } else {
+            if (m_blender_io.MouseDown[0]) io.AddMouseButtonEvent(0,m_blender_io.MouseDown[0]);
+            if (m_blender_io.MouseDown[1]) io.AddMouseButtonEvent(1,m_blender_io.MouseDown[1]);
+            if (m_blender_io.MouseDown[2]) io.AddMouseButtonEvent(2,m_blender_io.MouseDown[2]);
+        }
+
+
 
     //    std::cout << MouseDown[0] << " " << MouseDown[1] << std::endl;
 
@@ -366,6 +390,7 @@ private:
     int AreaSize[2];
     int AreaPos[2];
     float FontGlobalScale;
+    bool m_on_imgui;
 
     PyObject * m_handler_blender;
     PyObject * m_handler_param;
