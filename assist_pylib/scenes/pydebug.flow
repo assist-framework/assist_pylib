@@ -3,10 +3,14 @@
     <RequiredPlugin plugin="CollisionAlgorithm" />
     <RequiredPlugin plugin="ConstraintGeometry" />
     <RequiredPlugin plugin="SofaAsyncSolvers" />
+    <RequiredPlugin plugin="SofaCUDA" />
     <RequiredPlugin plugin="SofaCUDADev" />
     <RequiredPlugin plugin="SofaCUDALDI" />
     <RequiredPlugin plugin="SofaCUDASolvers" />
     <RequiredPlugin plugin="SofaCUDAUtils" />
+    <RequiredPlugin plugin="assist_gl" />
+    <RequiredPlugin plugin="assist_pylib" />
+    <RequiredPlugin plugin="assist_pylib_blender" />
     <RequiredPlugin plugin="assist_sofa" />
 
     <!--Data-->
@@ -48,10 +52,14 @@
     </DataNode>
 
     <!--Tasks-->
-    <RTScheduler ellapsed="25" id="139727944904704" name="RTScheduler23" namespace="assist::core" printLog="0" />
     <SofaAnimate id="139725093220864" name="SofaAnimate24" namespace="assist::sofaplugin" printLog="0" />
+    <BlenderObject id="139811480240128" name="Plane" namespace="assist::blender" printLog="0" template="sofa::gpu::cuda::CudaVector&lt;sofa::type::Vec&lt;3u, float&gt; &gt;, sofa::type::vector&lt;sofa::topology::Element&lt;sofa::geometry::Quad&gt;, sofa::type::CPUMemoryManager&lt;sofa::topology::Element&lt;sofa::geometry::Quad&gt; &gt; &gt; " />
+    <BlenderObject id="139811481084416" name="Armadillo" namespace="assist::blender" printLog="0" template="sofa::gpu::cuda::CudaVector&lt;sofa::type::Vec&lt;3u, float&gt; &gt;, sofa::type::vector&lt;sofa::topology::Element&lt;sofa::geometry::Triangle&gt;, sofa::type::CPUMemoryManager&lt;sofa::topology::Element&lt;sofa::geometry::Triangle&gt; &gt; &gt; " />
 
     <!--Connections-->
     <Connection dst_id="18446744072984282088" dst_type="data" src_id="139725093220864" src_pin="root" src_type="out" />
-    <Connection dst_id="139727944904704" dst_pin="signal" dst_type="out" src_id="139725093220864" src_pin="signal" src_type="signal" />
+    <Connection dst_id="12036820377008927575" dst_pin="position" dst_type="out" src_id="139811480240128" src_pin="pos" src_type="in" />
+    <Connection dst_id="14675503320369623141" dst_pin="quads" dst_type="out" src_id="139811480240128" src_pin="topology" src_type="in" />
+    <Connection dst_id="14762762550363945709" dst_pin="position" dst_type="out" src_id="139811481084416" src_pin="pos" src_type="in" />
+    <Connection dst_id="14396078286609303356" dst_pin="triangles" dst_type="out" src_id="139811481084416" src_pin="topology" src_type="in" />
 </Node>

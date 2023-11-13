@@ -305,6 +305,11 @@ public:
     bool createWindow(const char * /*name*/, visual::MainWindow * mw,double ) override {
         mw->setContext();
 
+        if (glewInit()) {
+            std::cerr << "cannot init_glew" << std::endl;
+            return false;
+        }
+
         if (! mw->init()) {
             std::cerr << "CANNOT INIT WINDOW" << std::endl;
             return false;
