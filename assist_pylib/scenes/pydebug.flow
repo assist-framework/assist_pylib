@@ -55,6 +55,7 @@
     <SofaAnimate id="139725093220864" name="SofaAnimate24" namespace="assist::sofaplugin" printLog="0" />
     <BlenderObject id="139811480240128" name="Plane" namespace="assist::blender" printLog="0" template="sofa::gpu::cuda::CudaVector&lt;sofa::type::Vec&lt;3u, float&gt; &gt;, sofa::type::vector&lt;sofa::topology::Element&lt;sofa::geometry::Quad&gt;, sofa::type::CPUMemoryManager&lt;sofa::topology::Element&lt;sofa::geometry::Quad&gt; &gt; &gt; " />
     <BlenderObject id="139811481084416" name="Armadillo" namespace="assist::blender" printLog="0" template="sofa::gpu::cuda::CudaVector&lt;sofa::type::Vec&lt;3u, float&gt; &gt;, sofa::type::vector&lt;sofa::topology::Element&lt;sofa::geometry::Triangle&gt;, sofa::type::CPUMemoryManager&lt;sofa::topology::Element&lt;sofa::geometry::Triangle&gt; &gt; &gt; " />
+    <MouseForceField id="140278360002056" name="= MouseForceField19" namespace="assist::sofaplugin" printLog="0" stiffness="100" />
 
     <!--Connections-->
     <Connection dst_id="18446744072984282088" dst_type="data" src_id="139725093220864" src_pin="root" src_type="out" />
