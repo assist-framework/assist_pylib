@@ -27,9 +27,9 @@ PyObject * PyModule_blender::init_blender(PyObject */*self*/, PyObject * args) {
     if (! PyArg_ParseTuple(args,"O",&bpy)) return AssistPython::returnError("Module bpy is not initialized");
     if (bpy == NULL) return AssistPython::returnError("Module bpy is not initialized");
 
-    PyObject * bpy_types = PyObject_GetAttrString(bpy, "types");
-    PyObject * bpy_types_Operator = PyObject_GetAttrString(bpy_types, "Operator");
-    PyObject * bpy_utils = PyObject_GetAttrString(bpy, "utils");
+//    PyObject * bpy_types = PyObject_GetAttrString(bpy, "types");
+//    PyObject * bpy_types_Operator = PyObject_GetAttrString(bpy_types, "Operator");
+//    PyObject * bpy_utils = PyObject_GetAttrString(bpy, "utils");
 
     /*
 
