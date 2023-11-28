@@ -9,32 +9,36 @@
 
 namespace assist::python {
 
-class PyFunctionWidget : public assist::visual::TWidgetData<DataPyFunction> {
+class PyFunctionWidget : public assist::visual::WidgetData {
 public:
 
-    typedef TWidgetData<DataPyFunction> Inherit;
-    typedef Inherit::DATA DATA;
-
-    PyFunctionWidget(typename DATA::WPtr p)
-    : Inherit(p) {
+    PyFunctionWidget(core::BaseDataContainer::WPtr d)
+    : assist::visual::WidgetData(d) {
         m_buf.resize(500);
     }
 
-    void internal_draw(DATA * data, float /*width*/, float /*height*/) override {
-        strncpy(m_buf.data(),data->getValue().getModule().c_str(),m_buf.size());
+    void draw(float /*width*/, float /*height*/) override {
+        const DataPyFunction * data = getValue<DataPyFunction>();
+        if (! data) return;
+
+        strncpy(m_buf.data(),data->getModule().c_str(),m_buf.size());
         if (ImGui::InputText("Module", m_buf.data(), m_buf.size(), ImGuiInputTextFlags_EnterReturnsTrue)) {
-            data->beginEdit().setModule(m_buf.data());
-            data->endEdit();
+            if (auto d = beginEdit<DataPyFunction>()) {
+                d->setModule(m_buf.data());
+                endEdit();
+            }
         }
 
-        if (data->getValue().getModule().empty()) return;
+        if (data->getModule().empty()) return;
 
-        if (ImGui::BeginCombo("Function", data->getValue().getFunctionName().c_str())) {
-            std::vector<assist::python::ModuleCommand> functions = assist::python::AssistPython::listPyCommands(data->getValue().getModule().c_str());
+        if (ImGui::BeginCombo("Function", data->getFunctionName().c_str())) {
+            std::vector<assist::python::ModuleCommand> functions = assist::python::AssistPython::listPyCommands(data->getModule().c_str());
             for (unsigned n = 0; n < functions.size(); n++) {
-                if (ImGui::Selectable(functions[n].toString(), functions[n].toString() == data->getValue().getFunctionName())) {
-                    data->beginEdit().setFunction(functions[n].toString());
-                    data->endEdit();
+                if (ImGui::Selectable(functions[n].toString(), functions[n].toString() == data->getFunctionName())) {
+                    if (auto d = beginEdit<DataPyFunction>()) {
+                        d->setFunction(functions[n].toString());
+                        endEdit();
+                    }
                 }
             }
 
