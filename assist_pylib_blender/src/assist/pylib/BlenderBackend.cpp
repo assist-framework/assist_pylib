@@ -47,7 +47,7 @@ void BlenderBackend::stop() {
 
 void BlenderBackend::load_scene(const std::string & filename) {
     std::cout << "LOADING " << filename << std::endl;
-    if (assist::core::Context::getRootContext()->loadXML(filename,false))
+    if (assist::core::Context::getRootContext()->loadXML(filename/*,false*/))
     {
         if (std::filesystem::exists(filename + std::string(".view")))
         {
