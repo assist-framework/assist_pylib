@@ -227,7 +227,10 @@ public:
             while (m_sync==1) ;
         }
 
-        m_window->draw(getMenu());
+        m_window->draw_begin();
+            getMenu()->draw_menu(m_window);
+            m_window->draw_content();
+        m_window->draw_end();
 
         m_sync = 0;
     }
@@ -369,7 +372,7 @@ public:
             break;
         }
 
-        visual::CustomGuiContext * gui_ctx = core::Context::getRootContext()->internalData().get<visual::CustomGuiContext>();
+        visual::CustomGuiContext::SPtr gui_ctx = core::Context::getRootContext()->internalData().get<visual::CustomGuiContext>().lock();
         if (gui_ctx == NULL) return;
 
         for (auto it=gui_ctx->getCustomGui().cbegin();it!=gui_ctx->getCustomGui().cend();it++) {
