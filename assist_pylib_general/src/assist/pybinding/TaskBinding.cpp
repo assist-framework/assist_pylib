@@ -110,9 +110,9 @@ int bind_task = AssistPython::RegisterCommand()
     assist::core::TaskNode * task = AssistPython::reinterpret_self<assist::core::TaskNode>(self);
     if (task == NULL) return AssistPython::returnError("Error the task doesn't exist");
 
-    for (auto it=task->m_requirements.cbegin();it!=task->m_requirements.cend();it++) {
-        std::cout << "*" << core::helper::NameDecoder::decodeFullName(*(it->first)) << std::endl;
-        for (auto it2=it->second.cbegin();it2!=it->second.cend();it2++) {
+    for (auto it=task->getSignals().cbegin();it!=task->getSignals().cend();it++) {
+        std::cout << "*" << (*it)->getName() << std::endl;
+        for (auto it2=(*it)->getRequirementsMap().cbegin();it2!=(*it)->getRequirementsMap().cend();it2++) {
             std::cout << "-" << (*it2)->getClassName() << std::endl;
         }
     }
@@ -127,9 +127,9 @@ int bind_task = AssistPython::RegisterCommand()
     if (task == NULL) return AssistPython::returnError("Error the task doesn't exist");
 
 
-    for (auto it=task->m_inputs.cbegin();it!=task->m_inputs.cend();it++) {
-        std::cout << "*" << core::helper::NameDecoder::decodeFullName(*(it->first)) << std::endl;
-        for (auto it2=it->second.cbegin();it2!=it->second.cend();it2++) {
+    for (auto it=task->getSignals().cbegin();it!=task->getSignals().cend();it++) {
+        std::cout << "*" << (*it)->getName() << std::endl;
+        for (auto it2=(*it)->getInputsMap().cbegin();it2!=(*it)->getInputsMap().cend();it2++) {
             std::cout << "-" << (*it2)->getClassName() << std::endl;
         }
     }
@@ -144,9 +144,9 @@ int bind_task = AssistPython::RegisterCommand()
     if (task == NULL) return AssistPython::returnError("Error the task doesn't exist");
 
 
-    for (auto it=task->m_tasks_exec.cbegin();it!=task->m_tasks_exec.cend();it++) {
-        std::cout << "*" << core::helper::NameDecoder::decodeFullName(*(it->first)) << std::endl;
-        for (auto it2=it->second.cbegin();it2!=it->second.cend();it2++) {
+    for (auto it=task->getSignals().cbegin();it!=task->getSignals().cend();it++) {
+        std::cout << "*" << (*it)->getName() << std::endl;
+        for (auto it2=(*it)->getExecMap().cbegin();it2!=(*it)->getExecMap().cend();it2++) {
             std::cout << "==" << it2->first->getClassName() << std::endl;
 
             for (auto it3=it2->second.cbegin();it3!=it2->second.cend();it3++) {
