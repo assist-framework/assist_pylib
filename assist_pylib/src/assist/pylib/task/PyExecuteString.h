@@ -11,8 +11,8 @@ namespace assist::python {
 class PyExecuteString : public assist::core::TaskNode {
 public:
 
-    core::Signal d_signal;
-    core::DataLinkIn<std::string> d_string;
+    SignalIn d_signal;
+    DataLinkIn<std::string> d_string;
 
     PyExecuteString()
     : d_signal(initLink(&d_signal,"signal","Signal To trigger"))

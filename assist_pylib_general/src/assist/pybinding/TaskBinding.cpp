@@ -81,7 +81,7 @@ int bind_task = AssistPython::RegisterCommand()
     assist::core::TaskNode * task = AssistPython::reinterpret_self<assist::core::TaskNode>(self);
     if (task == NULL) return AssistPython::returnError("Error the task doesn't exist");
 
-    assist::core::Signal::SPtr obj = task->getSignal(*objectPath).lock();
+    assist::core::SignalIn::SPtr obj = task->getInputSignal(*objectPath).lock();
 
     if (obj == NULL)
         return AssistPython::returnError(std::string("ERROR the param ") + *objectPath + std::string(" does not exists"));
@@ -110,7 +110,7 @@ int bind_task = AssistPython::RegisterCommand()
     assist::core::TaskNode * task = AssistPython::reinterpret_self<assist::core::TaskNode>(self);
     if (task == NULL) return AssistPython::returnError("Error the task doesn't exist");
 
-    for (auto it=task->getSignals().cbegin();it!=task->getSignals().cend();it++) {
+    for (auto it=task->getOutputSignals().cbegin();it!=task->getOutputSignals().cend();it++) {
         std::cout << "*" << (*it)->getName() << std::endl;
         for (auto it2=(*it)->getRequirements().cbegin();it2!=(*it)->getRequirements().cend();it2++) {
             std::cout << "-" << (*it2)->getClassName() << std::endl;
@@ -127,7 +127,7 @@ int bind_task = AssistPython::RegisterCommand()
     if (task == NULL) return AssistPython::returnError("Error the task doesn't exist");
 
 
-    for (auto it=task->getSignals().cbegin();it!=task->getSignals().cend();it++) {
+    for (auto it=task->getOutputSignals().cbegin();it!=task->getOutputSignals().cend();it++) {
         std::cout << "*" << (*it)->getName() << std::endl;
         for (auto it2=(*it)->getExecMap().cbegin();it2!=(*it)->getExecMap().cend();it2++) {
             std::cout << "==" << it2->first->getClassName() << std::endl;
