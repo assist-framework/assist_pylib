@@ -112,24 +112,7 @@ int bind_task = AssistPython::RegisterCommand()
 
     for (auto it=task->getSignals().cbegin();it!=task->getSignals().cend();it++) {
         std::cout << "*" << (*it)->getName() << std::endl;
-        for (auto it2=(*it)->getRequirementsMap().cbegin();it2!=(*it)->getRequirementsMap().cend();it2++) {
-            std::cout << "-" << (*it2)->getClassName() << std::endl;
-        }
-    }
-
-    return AssistPython::returnNone();
-})
-
-.add<assist::core::TaskNode>("print_inputs", "Get a pointer to an output link",
-[] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
-
-    assist::core::TaskNode * task = AssistPython::reinterpret_self<assist::core::TaskNode>(self);
-    if (task == NULL) return AssistPython::returnError("Error the task doesn't exist");
-
-
-    for (auto it=task->getSignals().cbegin();it!=task->getSignals().cend();it++) {
-        std::cout << "*" << (*it)->getName() << std::endl;
-        for (auto it2=(*it)->getInputsMap().cbegin();it2!=(*it)->getInputsMap().cend();it2++) {
+        for (auto it2=(*it)->getRequirements().cbegin();it2!=(*it)->getRequirements().cend();it2++) {
             std::cout << "-" << (*it2)->getClassName() << std::endl;
         }
     }
