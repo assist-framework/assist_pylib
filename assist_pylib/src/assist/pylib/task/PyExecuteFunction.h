@@ -48,7 +48,7 @@ private:
     std::string m_module;
 };
 
-class PyConvLinkIn : public core::BaseDataLinkIn, public core::DataTaskInstaller {
+class PyConvLinkIn : public core::BaseDataLinkIn {
 public:
     PyConvLinkIn(const BaseLink::InitLink & init)
     : BaseDataLinkIn(init)
@@ -69,14 +69,6 @@ public:
     core::BaseDataContainer * getLinked() const override {
         if (core::BaseDataLink * l = dynamic_cast<core::BaseDataLink*>(m_link_in)) return l->getLinked();
         return m_link_in;
-    }
-
-    void add_task_on_event(const std::type_info * info, Base * i,core::LocalTask* t) override {
-        if (getLinked()) getLinked()->add_task_on_event(info,i,t);
-    }
-
-    void del_task_on_event(const std::type_info * info, Base * i,core::LocalTask* t) override {
-        if (getLinked()) getLinked()->del_task_on_event(info,i,t);
     }
 
     void disconnect(core::BaseDataContainer * = NULL) override {
