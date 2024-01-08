@@ -63,7 +63,7 @@ public:
         if (m_owner)
             m_owner->unregisterInputLink(this);
 
-        disconnect(NULL);
+        doDisconnect(NULL);
     }
 
     core::BaseDataContainer * getLinked() const override {
@@ -71,7 +71,7 @@ public:
         return m_link_in;
     }
 
-    void disconnect(core::BaseDataContainer * = NULL) override {
+    void doDisconnect(core::BaseDataContainer * = NULL) override {
         if (m_link_in) {
             m_disconnectionState = true;
             m_link_in->delListner(this);
@@ -90,10 +90,10 @@ public:
         return core::TypeConvFactory::hasInputOutput(t,typeid(PyObject*));
     }
 
-    void connect(core::BaseDataContainer * l) override {
+    void doConnect(core::BaseDataContainer * l) override {
         if (l==NULL) return;
         if (!canConnect(l->getTypeInfo())) return;
-        disconnect(l);
+        doDisconnect(l);
 
         m_link_in = l;
 
@@ -142,7 +142,7 @@ public:
         if (m_owner)
             m_owner->unregisterOutputLink(this);
 
-        disconnect(NULL);
+        doDisconnect(NULL);
     }
 
     core::BaseDataContainer * getLinked() const override {
@@ -150,7 +150,7 @@ public:
         return m_link_out;
     }
 
-    void disconnect(core::BaseDataContainer * = NULL) override {
+    void doDisconnect(core::BaseDataContainer * = NULL) override {
         if (m_link_out) {
             m_disconnectionState = true;
             m_link_out->delListner(this);
@@ -169,10 +169,10 @@ public:
         return core::TypeConvFactory::hasInputOutput(typeid(PyObject*),t);
     }
 
-    void connect(core::BaseDataContainer * l) override {
+    void doConnect(core::BaseDataContainer * l) override {
         if (l==NULL) return;
         if (!canConnect(l->getTypeInfo())) return;
-        disconnect(l);
+        doDisconnect(l);
 
         m_link_out = l;
 

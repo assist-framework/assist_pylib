@@ -7,23 +7,10 @@
 
 namespace assist::python {
 
-
-template<>
-inline PyObject * AssistPythonType::makePy<core::DataRTScheduler>(const core::DataRTScheduler & v)
-{
-    return Py_BuildValue("I", v.getNbCall());
-}
-
-
 template<>
 inline PyObject * AssistPythonType::makePy<long>(const long & v)
 {
     return Py_BuildValue("i",v);
 }
-
-
-
-
-
 
 }
