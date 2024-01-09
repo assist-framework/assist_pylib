@@ -35,11 +35,11 @@ int bind_rootNode = AssistPython::RegisterCommand()
 
     assist::core::BaseDataNode::WPtr obj = root->getData(*objectPath);
     auto data = obj.lock();
-
     if (! data)
         return AssistPython::returnError(std::string("ERROR the object ") + *objectPath + std::string(" does not exists"));
 
-    return AssistPython::makePyPtr(data.get());
+    if (auto d = std::dynamic_pointer_cast<core::BaseTDataContainer<bool>>(data)) return AssistPython::makePyPtr(d.get());
+    else return AssistPython::makePyPtr(data.get());
 })
 .add<assist::core::Context>("create_data", "Get an object from the graph",
 [] (PyObject * self, PyObject * args,PyObject * kwds) -> PyObject * {

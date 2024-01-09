@@ -66,12 +66,12 @@ struct RegisterDataCommand {
     template<typename TDATA>
     RegisterDataCommand & add() {
         AssistPython::RegisterCommand()
-        .add<assist::core::DataNode<TDATA> >("get_value", "Get an object from the graph",
+        .add<assist::core::BaseTDataContainer<TDATA> >("get_value", "Get an object from the graph",
         [] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
-            assist::core::BaseDataNode * data_base = AssistPython::reinterpret_self<core::BaseDataNode>(self);
+            assist::core::BaseDataContainer * data_base = AssistPython::reinterpret_self<core::BaseDataContainer>(self);
 
-			//Passing directly to a reinterpret_cast doesn't work properly, the resulting point is misplaced.
-			assist::core::DataNode<TDATA> * data = dynamic_cast<assist::core::DataNode<TDATA>*>(data_base);
+            //Passing directly to a reinterpret_cast doesn't work properly, the resulting point is misplaced.
+            assist::core::BaseTDataContainer<TDATA> * data = dynamic_cast<assist::core::BaseTDataContainer<TDATA>*>(data_base);
 
             if (data == NULL) return AssistPython::returnError(std::string("Cannot cast the data as ") +
                                                        core::helper::NameDecoder::decodeFullName(typeid(TDATA)));
@@ -89,10 +89,10 @@ struct RegisterDataCommand {
 
 
             TDATA * val = pargs->template get<0>();
-            assist::core::BaseDataNode * data_base = AssistPython::reinterpret_self<core::BaseDataNode>(self);
+            assist::core::BaseDataContainer * data_base = AssistPython::reinterpret_self<core::BaseDataContainer>(self);
 
-			//Passing directly to a reinterpret_cast doesn't work properly, the resulting point is misplaced.
-			assist::core::DataNode<TDATA> * data = dynamic_cast<assist::core::DataNode<TDATA>*>(data_base);
+            //Passing directly to a reinterpret_cast doesn't work properly, the resulting point is misplaced.
+            assist::core::BaseTDataContainer<TDATA> * data = dynamic_cast<assist::core::BaseTDataContainer<TDATA>*>(data_base);
             if (data == NULL) return AssistPython::returnError(std::string("Cannot cast the data as ") +
 															 core::helper::NameDecoder::decodeFullName(typeid(TDATA)));
 

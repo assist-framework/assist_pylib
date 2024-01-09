@@ -265,16 +265,18 @@ void AssistPythonModule::initNumpy() {
 #endif
 }
 
-void AssistPythonModule::getCommands(const std::type_info& p, PyWrapper::MapCommand::Map & res) {
+void AssistPythonModule::getCommands(PyWrapper *wrapper, PyWrapper::MapCommand::Map & res) {
     const FactoryType & factory = getFactory();
+
 
     for (auto it=factory.cbegin();it!=factory.cend();it++) {
         //first is the cast function
-        if (it->first->canCast(p)) {
+
+        if (it->second->canCast(wrapper)) {
             //If the cast function is ok then we append all the command (in the second) to the object
 
-            const PyWrapper::MapCommand & cast_commands = it->second;
-            for (auto it2=cast_commands.map.cbegin();it2!=cast_commands.map.cend();it2++) {
+            const PyWrapper::MapCommand::SPtr cast_commands = it->second;
+            for (auto it2=cast_commands->map.cbegin();it2!=cast_commands->map.cend();it2++) {
                 const std::string & command_name = it2->first;
 
                 if (res.find(command_name) != res.end()) {
@@ -287,32 +289,9 @@ void AssistPythonModule::getCommands(const std::type_info& p, PyWrapper::MapComm
     }
 }
 
-PyWrapper::MapCommand & AssistPythonModule::getCommandFactory(const std::type_info & p) {
-    FactoryType & factory = AssistPythonModule::getFactory();
 
-    for (auto it=factory.begin();it!=factory.end();it++) {
-        if (it->first->isEq(p)) //if the object is already build we append to it
-            return it->second;
-    }
 
-    PyWrapper::MapCommand & command_factory = factory[core::helper::CanCast::create(p)];
 
-    return command_factory;
-}
 
-void AssistPythonModule::registerCommand(const std::type_info & p,const char * command, const char * help, PyWrapper::Function f) {
-    PyWrapper::MapCommand & command_factory = getCommandFactory(p);
-    std::string typeName = assist::core::helper::NameDecoder::decodeFullName(p);
-
-    if (command_factory.map.find(command) != command_factory.map.cend()) {
-//                std::string type = sofa::core::objectmodel::BaseClass::decodeClassName(typeid(T));
-//                std::string templateName = sofa::core::objectmodel::BaseClass::decodeTemplateName(typeid(T));
-        std::cerr << "Error, this command " << command << " is already registered for type " << typeName << std::endl;
-        return;
-    }
-
-    command_factory.name = typeName;
-    command_factory.map[command] = PyWrapper::FunctionBinding(help,f);
-}
 
 }

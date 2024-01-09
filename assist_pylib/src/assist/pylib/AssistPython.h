@@ -215,7 +215,7 @@ public:
 
         template<class T>
         RegisterCommand & add(const char * command, const char * help, PyWrapper::Function f) {
-            AssistPythonModule::registerCommand(typeid(T), command,help,f);
+            AssistPythonModule::registerCommand<T>(command,help,f);
             return *this;
         }
 
