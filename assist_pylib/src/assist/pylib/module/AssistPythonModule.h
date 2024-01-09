@@ -188,7 +188,7 @@ public:
 
     static std::vector<ModuleCommand> listPyCommands(const char * module);
 
-    static inline void setUpCommand(PyWrapper * wrapper, const std::type_info & p) {
+    static inline void setUpCommand(PyWrapper * wrapper) {
         PyWrapper::MapCommand::Map map;
         AssistPythonModule::getCommands(wrapper,map);
 
@@ -209,7 +209,7 @@ public:
         wrapper->m_methods[id].ml_doc = NULL;
 
         std::string type = "AssistObject.";
-        type += assist::core::helper::NameDecoder::decodeFullName(p);
+        type += assist::core::helper::NameDecoder::decodeFullName(wrapper->getTypeInfo());
         wrapper->m_type_name = strdup(type.c_str());
     }
 
@@ -243,7 +243,7 @@ public:
     PyWrapperInfo(const std::type_info & info,void * data)
     : m_data(data)
     , m_info(info){
-        AssistPythonModule::setUpCommand(this,info);
+        AssistPythonModule::setUpCommand(this);
     }
 
     void * getData() { return m_data; }
@@ -269,6 +269,9 @@ public:
 
     typedef std::shared_ptr<TPyWrapper<T> > SPtr;
 
+    TPyWrapper(const std::type_info & t)
+    : m_derived_type(t) {}
+
     bool canCast(const std::type_info & info) override {
         return core::helper::CanCast::create(info)->canCast(typeid(T));
     }
@@ -282,16 +285,20 @@ public:
         cast->doCast(typeid(T),buffer,getTData());
     }
 
-    const std::type_info & getTypeInfo() override { return typeid(T); }
+    const std::type_info & getTypeInfo() override { return m_derived_type; }
+
+private:
+    const std::type_info & m_derived_type;
 };
 
 template<class T>
 class TPyWrapperPtr : public TPyWrapper<T> {
 public:
 
-    TPyWrapperPtr(T * o)
-    : m_object(o) {
-        AssistPythonModule::setUpCommand(this,typeid(T));
+    TPyWrapperPtr(T * o, const std::type_info & d = typeid(T))
+    : TPyWrapper<T>(d)
+    , m_object(o) {
+        AssistPythonModule::setUpCommand(this);
     }
 
     T * getTData() { return m_object; }
@@ -306,8 +313,9 @@ class TPyWrapperCpy : public TPyWrapper<T> {
 public:
 
     TPyWrapperCpy(const T & o)
-    : m_object(o) {
-        AssistPythonModule::setUpCommand(this,typeid(T));
+    : TPyWrapper<T>(typeid(T))
+    , m_object(o) {
+        AssistPythonModule::setUpCommand(this);
     }
 
     T * getTData() { return m_object; }
@@ -322,8 +330,9 @@ class TPyWrapperNew : public TPyWrapper<T> {
 public:
 
     TPyWrapperNew(T * obj)
-    : m_object(obj) {
-        AssistPythonModule::setUpCommand(this,typeid(T));
+    : TPyWrapper<T>(typeid(T))
+    , m_object(obj) {
+        AssistPythonModule::setUpCommand(this);
     }
 
     virtual ~TPyWrapperNew() {

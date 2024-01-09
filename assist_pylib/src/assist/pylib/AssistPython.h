@@ -189,8 +189,8 @@ public:
     }
 
     template<class T>
-    static inline PyObject * makePyPtr(const T * obj) {
-        return AssistPythonType::makePyPtr<T>(const_cast<T*>(obj));
+    static inline PyObject * makePyPtr(const T * obj, const std::type_info & derived = typeid(T)) {
+        return AssistPythonType::makePyPtr<T>(const_cast<T*>(obj),derived);
     }
 
     template<class T>
