@@ -1,6 +1,5 @@
 #include <assist/pylib/imgui/ImguiModule.h>
 #include <assist/visual/ImguiWindow.h>
-#include <assist/visual/custom_gui/CustomGUI/CustomGuiContext.h>
 
 namespace assist::python {
 

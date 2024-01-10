@@ -47,20 +47,8 @@ void BlenderBackend::stop() {
 
 void BlenderBackend::load_scene(const std::string & filename) {
     std::cout << "LOADING " << filename << std::endl;
-    if (assist::core::Context::getRootContext()->loadXML(filename/*,false*/))
-    {
-        if (std::filesystem::exists(filename + std::string(".view")))
-        {
-            if(! assist::core::Context::getRootContext()->loadView(filename + std::string(".view")))
-            {
-                std::cerr << "View file not loaded" << std::endl;
-            }
-        }
-        else
-            std::cerr << "View file does not exist" << std::endl;
-    } else {
+    if (! assist::core::Context::getRootContext()->loadXML(filename/*,false*/))
         std::cerr << "FILE " << filename << " NOT LOADED" << std::endl;
-    }
 }
 
 void BlenderBackend::init_blender(PyObject * bpy) {

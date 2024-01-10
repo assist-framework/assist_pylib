@@ -11,7 +11,7 @@
 #include <assist/pylib/BlenderBackend.h>
 #include <assist/blender/BlenderHandler.h>
 #include <assist/visual/custom_gui/CustomGUI/MainMenuBar.h>
-
+#include <assist/visual/custom_gui/CustomGUIFactory.h>
 
 namespace assist::blender {
 
@@ -329,6 +329,9 @@ public:
         mw.push_back(m_window);
     }
 
+    visual::MainWindow * getWindow(const std::string & ) {
+        return m_window;
+    }
 
     visual::MainWindow * getWindow(visual::BaseCustomGUI * mw) {
         auto it = m_custom_in_window.find(mw);
@@ -357,7 +360,7 @@ public:
         }
     }
 
-    void loadFromXml(core::helper::TreeElement::SPtr loadedInternalData) {
+    void loadWindowsFromXml(core::helper::TreeElement::SPtr loadedInternalData) {
         for (auto it=loadedInternalData->childs().cbegin();it!=loadedInternalData->childs().cend();it++) {
             core::helper::TreeElement::SPtr e = *it;
             if (e->Value() != std::string("ExternalWindow")) continue; // e have already processed that
@@ -373,18 +376,9 @@ public:
 
             break;
         }
-
-        visual::CustomGuiContext::SPtr gui_ctx = core::Context::getRootContext()->internalData().get<visual::CustomGuiContext>().lock();
-        if (gui_ctx == NULL) return;
-
-        for (auto it=gui_ctx->getCustomGui().cbegin();it!=gui_ctx->getCustomGui().cend();it++) {
-            if ((*it)->p_window.getValue() == "Blender") {
-                setWindow(*it,m_window);
-            }
-        }
     }
 
-    void saveToXml(core::helper::TreeElement::SPtr currXmlElem) {
+    void saveWindowsToXml(core::helper::TreeElement::SPtr currXmlElem) {
         core::helper::TreeElement::SPtr component = core::helper::TreeElement::create("ExternalWindow");
         component->setAttribute("name", "Blender");
         component->setAttribute("frequency", m_window->getFrequency());
@@ -394,6 +388,48 @@ public:
 
     const std::set<visual::BaseCustomGUI*> & getCustomGui(visual::MainWindow * ) {
         return m_custom_in_window;
+    }
+
+    void loadBackendFromXml(core::helper::TreeElement::SPtr loadedInternalData) {
+        clearCustomGui();
+
+        //CREATE CUSTOM GUI
+        for (auto it=loadedInternalData->childs().cbegin();it!=loadedInternalData->childs().cend();it++) {
+            core::helper::TreeElement::SPtr e = *it;
+            if (e->Value() == std::string("ExternalWindow")) continue; // e have already processed that
+
+            visual::BaseCustomGUI * CGUI = visual::CustomGUIFactory::getFactory()->createCustomGUI(e->Value());
+            if (CGUI) {
+                CGUI->loadFromXml(e);
+
+                visual::MainWindow::getBackend()->add_custom_gui(CGUI);
+            } else {
+                std::cerr << "Error cannot create custom GUI with type " << e->Value() << std::endl;
+            }
+        }
+    }
+
+    void loadFromXml(core::helper::TreeElement::SPtr loadedInternalData) override {
+        for (auto it=loadedInternalData->childs().cbegin();it!=loadedInternalData->childs().cend();it++) {
+            core::helper::TreeElement::SPtr e = *it;
+
+            if (e->Value() == std::string("BlenderBackend")) {
+                loadBackendFromXml(e);
+            }
+        }
+    }
+
+    void saveBackendToXml(core::helper::TreeElement::SPtr currXmlElem) {
+        for (auto it=m_custom_gui.cbegin();it!=m_custom_gui.cend();it++) {
+            visual::BaseCustomGUI * object = (*it);
+            object->saveToXml(currXmlElem);
+        }
+    }
+
+    void saveToXml(core::helper::TreeElement::SPtr currXmlElem) override {
+        core::helper::TreeElement::SPtr glfw = core::helper::TreeElement::create("GlfwBackend");
+        saveBackendToXml(glfw);
+        currXmlElem->insertEndChild(glfw);
     }
 
 private:
