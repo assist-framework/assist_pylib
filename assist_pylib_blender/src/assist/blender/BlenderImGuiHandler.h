@@ -422,12 +422,7 @@ public:
     void saveBackendToXml(core::helper::TreeElement::SPtr currXmlElem) {
         for (auto it=m_custom_gui.cbegin();it!=m_custom_gui.cend();it++) {
             visual::BaseCustomGUI * object = (*it);
-    //        if (object == this) continue; // the object params are stored in the parameters
-
-            core::helper::TreeElement::SPtr component = core::helper::TreeElement::create(object->getClassName());
-
-            object->saveToXml(component);
-            currXmlElem->insertEndChild(component);
+            object->saveToXml(currXmlElem);
         }
     }
 
