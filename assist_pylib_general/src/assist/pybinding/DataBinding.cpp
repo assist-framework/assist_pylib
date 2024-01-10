@@ -200,6 +200,131 @@ int vectorDataBinding = RegisterDataVecCommand()
 .add<std::string>()
 ;
 
+struct RegisterDataVecVecCommand {
+
+    template<typename T>
+    RegisterDataVecVecCommand & add() {
+        AssistPython::RegisterCommand()
+                .add<assist::core::DataNode<std::vector<std::vector<T>> > >("get_value", "Get the value of a vector of vectors",
+                [] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
+                  _import_array();
+
+                    assist::core::BaseDataNode * data_base = AssistPython::reinterpret_self<core::BaseDataNode>(self);
+
+                    //Passing directly to a reinterpret_cast doesn't work properly, the resulting point is misplaced.
+                    assist::core::DataNode<std::vector<std::vector<T>> > * flowData = dynamic_cast<assist::core::DataNode<std::vector<std::vector<T>> > *>(data_base);
+
+                    if (flowData == NULL) return AssistPython::returnError(std::string("Cannot cast the data as ") +
+                                                                     core::helper::NameDecoder::decodeFullName(typeid(std::vector<std::vector<T>>)));
+                    std::vector<std::vector<T>> vec = flowData->beginEdit();
+
+                    const int ND{ 2 };
+                    npy_intp npysize1 = vec.size();
+
+
+
+                    if (npysize1 <1) return NULL;
+                    npy_intp npysize2 = vec[0].size();
+
+                    // This loop guarantees that we do not return only if all the vectors have the same size
+                    for (unsigned i=0; i<vec.size(); i++) {
+                        if (vec[i].size() != vec[0].size()) return NULL;
+                    }
+
+
+                    npy_intp npysize[2] = {npysize1,npysize2};
+
+                    PyObject * obj = PyArray_SimpleNew(ND,npysize,AssistPythonType::getNpyType<T>());
+                    T * pyData = (T*) PyArray_DATA((PyArrayObject*) obj);
+
+                    for (unsigned j=0; j<vec.size(); j++) {
+                        memcpy(pyData,vec[j].data(),vec[0].size()*sizeof(T));
+                        pyData += vec[0].size();
+                    }
+
+                    return obj;
+                });
+
+        // set_value function Not working
+//        AssistPython::RegisterCommand()
+//                .add<assist::core::DataNode<std::vector<std::vector<T>> > >("set_value", "Set the value of a vector of vectors",
+//                [] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
+//                    _import_array();
+
+//                    auto pargs = AssistPython::parseArguments<PyArrayObject>(args);
+//                    if (!pargs->isValid()) return AssistPython::returnError(pargs->error());
+
+//                    PyArrayObject * array = pargs->get<0>();
+
+//                    NPY_TYPES type = (NPY_TYPES) PyArray_TYPE(array);
+//                    if (type != AssistPythonType::getNpyType<std::vector<T>>()) {
+//                        std::stringstream err;
+//                        err << "Type " << type << " is incompatible with std::vector<" << core::helper::NameDecoder::decodeFullName(typeid(std::vector<T>))<<">";
+//                        return AssistPython::returnError(err.str());
+//                    }
+
+//                    assist::core::BaseDataNode * data_base = AssistPython::reinterpret_self<core::BaseDataNode>(self);
+
+//                    //Passing directly to a reinterpret_cast doesn't work properly, the resulting point is misplaced.
+//                    assist::core::DataNode<std::vector<std::vector<T>> > * flowData = dynamic_cast<assist::core::DataNode<std::vector<std::vector<T>> >* >(data_base);
+//                    if (flowData == NULL) return AssistPython::returnError(std::string("Cannot cast the data as ") +
+//                                                                     core::helper::NameDecoder::decodeFullName(typeid(assist::core::DataNode<std::vector<std::vector<T>> >)));
+
+//                    std::vector<std::vector<T>>& vec = flowData->beginEdit();
+
+////                    unsigned totalSize = PyArray_SIZE(array);
+////                    vec.resize(totalSize);
+
+////                    void * data = PyArray_DATA(array);
+
+////                    memcpy((char*) vec.data(),data,totalSize*sizeof(T));
+
+
+
+
+
+//                    int nbDims =  PyArray_NDIM(array); // number of dimensions of the array
+//                    npy_intp dims = *PyArray_DIMS(array); // Number of elements per dimension of the array (??)
+//                    unsigned totalSizeTest = PyArray_SIZE(array);
+
+//                    vec.resize(nbDims);
+//                    for (int i=0; i<nbDims; i++) {
+//                        vec[i].resize(dims);
+//                        void * data = PyArray_DATA(array);
+
+//                        dims++;
+//                    }
+
+//                    std::cout << "nbDims : " << nbDims << "   dims : " << dims << "   totalSizeTest : " << totalSizeTest << std::endl;
+//                    int test =0;
+//                    for (int id=0; id<nbDims; id++) {
+//                        test += dims;
+//                        dims += 1;
+//                    }
+//                    std::cout << "test : " << test << std::endl;
+
+
+
+
+
+//                    flowData->endEdit();
+
+//                    return AssistPython::returnNone();
+//                });
+
+        return *this;
+    }
+
+    operator int() { return 0; }
+};
+int vectorVectorDataBinding = RegisterDataVecVecCommand()
+.add<unsigned>()
+.add<int>()
+.add<float>()
+.add<double>()
+.add<std::string>()
+;
+
 
 struct RegisterDataVecVecXxCommand {
 
