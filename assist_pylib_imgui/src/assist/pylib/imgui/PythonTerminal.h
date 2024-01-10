@@ -48,15 +48,19 @@ public:
     }
 
     void draw(visual::MainWindow * ) override {
+        bool setSize = false;
         if (ImGui::MenuItem("Python")) {
             m_show_terminal = true;
+            setSize = true;
         }
 
         if (m_show_terminal) {
             ImGui::Begin("PythonTerminal",&m_show_terminal);
 
             ImGuiID id((long) this);
-            ImGui::BeginChild(id);
+
+            if (setSize) ImGui::BeginChild(id,ImVec2(800,600));
+            else ImGui::BeginChild(id);
 
             draw();
 

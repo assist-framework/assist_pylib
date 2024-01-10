@@ -272,11 +272,11 @@ void AssistPythonModule::getCommands(PyWrapper *wrapper, PyWrapper::MapCommand::
     for (auto it=factory.cbegin();it!=factory.cend();it++) {
         //first is the cast function
 
-        if (it->second->canCast(wrapper)) {
+        if (it->second.cast->canCast(wrapper->getTypeInfo())) {
             //If the cast function is ok then we append all the command (in the second) to the object
 
-            const PyWrapper::MapCommand::SPtr cast_commands = it->second;
-            for (auto it2=cast_commands->map.cbegin();it2!=cast_commands->map.cend();it2++) {
+            const PyWrapper::MapCommand & cast_commands = it->second;
+            for (auto it2=cast_commands.map.cbegin();it2!=cast_commands.map.cend();it2++) {
                 const std::string & command_name = it2->first;
 
                 if (res.find(command_name) != res.end()) {

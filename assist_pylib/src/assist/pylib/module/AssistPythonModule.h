@@ -29,62 +29,13 @@ public:
     };
 
 
-    class MapCommand {
-    public:
-        typedef std::shared_ptr<MapCommand> SPtr;
-
-        virtual bool canCast(PyWrapper * wrapper) = 0;
-
+    struct MapCommand {
         typedef std::map<std::string,FunctionBinding> Map;
+
         std::string name;
         Map map; // list of commands with their respective <help msg, functions>
+        core::helper::CanCast::UPtr cast;
     };
-
-    template<class T>
-    class TMapCommand : public MapCommand{
-    public:
-        typedef std::shared_ptr<MapCommand> SPtr;
-
-        TMapCommand() {
-            m_cast = core::helper::CanCast::create(typeid(T));
-        }
-
-        bool canCast(PyWrapper * wrapper) override {
-//            if (typeid(T) == wrapper->getTypeInfo()) return true;
-
-//            auto cast = core::helper::CanCast::create(wrapper->getTypeInfo());
-
-            std::cout << (/*cast->canCast(typeid(T)) || */m_cast->canCast(wrapper->getTypeInfo())) << " : " <<
-                         core::helper::NameDecoder::decodeFullName(typeid(T)) << " " <<
-                         core::helper::NameDecoder::decodeFullName(wrapper->getTypeInfo()) <<
-                         std::endl;
-
-            return
-//                    cast->canCast(typeid(T))
-//                    ||
-                    m_cast->canCast(wrapper->getTypeInfo());
-
-//            return core::helper::CanCast::create(wrapper->getTypeInfo())->canCast(typeid(T));
-
-//            if (typeid(T) == wrapper->getTypeInfo()) return true;
-
-//            m_tmp = NULL;
-//            m_cast->doCast(typeid(T),
-//                           (void**) &m_tmp,
-//                           wrapper->getData());
-
-//            if ((long) m_tmp - (long) wrapper->getData()) {
-//                std::cout << "CAST OK " << core::helper::NameDecoder::decodeFullName(typeid(T)) << std::endl;
-//            }
-
-//            return ((long) m_tmp - (long) wrapper->getData());
-//            return false;
-        }
-
-        core::helper::CanCast::UPtr m_cast;
-//        T * m_tmp;
-    };
-
 
     PyWrapper()
     : m_nbmethods(0)
@@ -122,20 +73,6 @@ protected:
     PyMethodDef * m_methods;
 };
 
-
-//class CanCast {
-//public:
-//    typedef std::unique_ptr<CanCast> UPtr;
-
-//    virtual bool canCast(const std::type_info &) = 0;
-
-//    virtual bool isEq(const std::type_info & p) = 0;
-
-//    virtual void doCast(const std::type_info & info,void ** buffer) = 0;
-
-//    static UPtr create_cast(const std::type_info & p);
-//};
-
 class ModuleCommand {
 public:
     ModuleCommand();
@@ -155,7 +92,7 @@ private:
 class AssistPythonModule {
 public:
 
-    typedef std::unordered_map<const std::type_info *, PyWrapper::MapCommand::SPtr> FactoryType; // bind cast function with list of commands
+    typedef std::unordered_map<const std::type_info *, PyWrapper::MapCommand> FactoryType; // bind cast function with list of commands
 
     static void initModule();
 
@@ -170,18 +107,18 @@ public:
 //    static void registerCommand(const std::type_info & ,const char * command, const char * help, PyWrapper::Function f);
     template<class T>
     static inline void registerCommand(const char * command, const char * help, PyWrapper::Function f) {
-        PyWrapper::MapCommand::SPtr command_factory = getCommandFactory<T>();
+        PyWrapper::MapCommand & command_factory = getCommandFactory<T>();
         std::string typeName = assist::core::helper::NameDecoder::decodeFullName(typeid(T));
 
-        if (command_factory->map.find(command) != command_factory->map.cend()) {
+        if (command_factory.map.find(command) != command_factory.map.cend()) {
     //                std::string type = sofa::core::objectmodel::BaseClass::decodeClassName(typeid(T));
     //                std::string templateName = sofa::core::objectmodel::BaseClass::decodeTemplateName(typeid(T));
             std::cerr << "Error, this command " << command << " is already registered for type " << typeName << std::endl;
             return;
         }
 
-        command_factory->name = typeName;
-        command_factory->map[command] = PyWrapper::FunctionBinding(help,f);
+        command_factory.name = typeName;
+        command_factory.map[command] = PyWrapper::FunctionBinding(help,f);
     }
 
     static void getCommands(PyWrapper * wrapper, PyWrapper::MapCommand::Map & res);
@@ -222,19 +159,16 @@ private:
 
 //    static PyWrapper::MapCommand::SPtr getCommandFactory(const std::type_info & p);
     template<class T>
-    static PyWrapper::MapCommand::SPtr getCommandFactory() {
+    static PyWrapper::MapCommand & getCommandFactory() {
         FactoryType & factory = AssistPythonModule::getFactory();
 
         auto it = factory.find(&typeid(T));
         if (it != factory.cend()) return it->second;
 
-        PyWrapper::MapCommand::SPtr command_factory(new PyWrapper::TMapCommand<T>());
-        factory[&typeid(T)] = command_factory;
-        return command_factory;
+        auto & res = factory[&typeid(T)];
+        res.cast = core::helper::CanCast::create(typeid(T));
+        return res;
     }
-//    static CanCast::UPtr createCast(const std::type_info &);
-
-
 };
 
 class PyWrapperInfo : public PyWrapper {
