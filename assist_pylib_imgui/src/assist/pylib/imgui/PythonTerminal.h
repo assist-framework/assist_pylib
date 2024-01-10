@@ -2,6 +2,7 @@
 
 #include <assist/core/type/Vec.h>
 #include <assist/visual/custom_gui/BaseCustomGUI.h>
+#include <assist/visual/custom_gui/CustomGUI/MainMenuBar.h>
 #include <assist/core/helper/Scheduler.h>
 #include <assist/core/Context.h>
 #include <assist/pylib/AssistPython.h>
@@ -15,16 +16,16 @@
 
 namespace assist::pylib {
 
-class PythonTerminal : public visual::BaseCustomGUI {
+class PythonTerminal : public visual::MenuBarItem, public visual::BaseCustomGUI {
 public:
 
     Params<core::Filename> d_script;
 
     PythonTerminal()
-    : d_script(initParams(&d_script,"script","script saved")){
-//        m_bottom_height = 200;
-        m_height = 0;//ImGui::GetContentRegionAvail().y - m_bottom_height;
-        m_width = 0;
+    : d_script(initParams(&d_script,"script","script saved"))
+    , m_show_terminal(false) {
+        m_width = 400;
+        m_height = 500;
 
         m_id = 0;
         m_buf.resize(BUFFER_SIZE);
@@ -46,13 +47,26 @@ public:
         m_text_changed = false;
     }
 
-    void draw() {
-        if (m_width==0)
-            m_width = ImGui::GetContentRegionAvail().x - 400;
+    void draw(visual::MainWindow * ) override {
+        if (ImGui::MenuItem("Python")) {
+            m_show_terminal = true;
+        }
 
-        if (m_height==0)
-            m_height = ImGui::GetContentRegionAvail().y - 30;
+        if (m_show_terminal) {
+            ImGui::Begin("PythonTerminal",&m_show_terminal);
 
+            ImGuiID id((long) this);
+            ImGui::BeginChild(id);
+
+            draw();
+
+            ImGui::EndChild();
+
+            ImGui::End();
+        }
+    }
+
+    void draw() override {
         visual::Splitter("##PythonSplitterTerminal", false, 4.0f, &m_height, &m_bottom_height, 200.0f, 20.0f);
         m_bottom_height=ImGui::GetContentRegionAvail().y - m_height - 10;
 
@@ -84,8 +98,6 @@ public:
 //                }
 //            ImGui::EndChild();
         ImGui::EndChild();
-
-
     }
 
     void showTerminal() {
@@ -97,8 +109,6 @@ public:
             }
             return 0;
         };
-
-
 
         ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,255,0,255));
         ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(0,0,0,255));
@@ -543,7 +553,7 @@ public:
 
 private:
     std::vector<char> m_buf;
-    float m_height,m_bottom_height,m_width,m_right_width;
+    float m_width,m_height,m_bottom_height,m_right_width;
     std::stringstream m_terminal;
     std::vector<std::string> m_history;
     unsigned m_id;
@@ -556,6 +566,8 @@ private:
 
     ImGui::FileBrowser m_openFileDialog;
     ImGui::FileBrowser m_saveAsFileDialog;
+
+    bool m_show_terminal;
 };
 
 }

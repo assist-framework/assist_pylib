@@ -10,6 +10,8 @@
 #include <assist/pylib/AssistPython.h>
 #include <assist/pylib/BlenderBackend.h>
 #include <assist/blender/BlenderHandler.h>
+#include <assist/visual/custom_gui/CustomGUI/MainMenuBar.h>
+
 
 namespace assist::blender {
 
@@ -126,7 +128,7 @@ public:
         m_window = assist::visual::MainWindow::create<assist::visual::ImguiWindow>("Blender", 25);
         if (m_window==NULL) std::cerr << "Cannot create blender window" << std::endl;
 
-        setMenu<assist::visual::MainMenuBar>();
+//        setMenu<assist::visual::MainMenuBar>();
 
         python::AssistPython::RegisterCommand()
         .add<BlenderImguiHandler>("redraw_assist", "Get an object from the graph",
@@ -228,7 +230,7 @@ public:
         }
 
         m_window->draw_begin();
-            getMenu()->draw_menu(m_window);
+            visual::MainMenuBar::getMenuBar()->draw_menu(m_window);
             m_window->draw_content();
         m_window->draw_end();
 
