@@ -373,15 +373,6 @@ public:
 
             break;
         }
-
-        visual::CustomGuiContext::SPtr gui_ctx = core::Context::getRootContext()->internalData().get<visual::CustomGuiContext>().lock();
-        if (gui_ctx == NULL) return;
-
-        for (auto it=gui_ctx->getCustomGui().cbegin();it!=gui_ctx->getCustomGui().cend();it++) {
-            if ((*it)->p_window.getValue() == "Blender") {
-                setWindow(*it,m_window);
-            }
-        }
     }
 
     void saveToXml(core::helper::TreeElement::SPtr currXmlElem) {
