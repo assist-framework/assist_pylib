@@ -1,8 +1,8 @@
 #pragma once
 
 #include <assist/pylib/AssistPython.h>
-#include <assist/visual/ImguiWindow.h>
-#include <assist/visual/custom_gui/CustomGUI/MainMenuBar.h>
+#include <assist/visual/window/ImguiWindow.h>
+#include <assist/visual/custom_gui/MainMenuBar.h>
 #include <thread>
 #include <assist/blender/BlenderHandler.h>
 

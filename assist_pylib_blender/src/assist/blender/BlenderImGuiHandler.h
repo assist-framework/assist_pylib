@@ -10,7 +10,7 @@
 #include <assist/pylib/AssistPython.h>
 #include <assist/pylib/BlenderBackend.h>
 #include <assist/blender/BlenderHandler.h>
-#include <assist/visual/custom_gui/CustomGUI/MainMenuBar.h>
+#include <assist/visual/custom_gui/MainMenuBar.h>
 #include <assist/visual/custom_gui/CustomGUIFactory.h>
 
 namespace assist::blender {

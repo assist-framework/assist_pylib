@@ -2,7 +2,7 @@
 
 #include <assist/core/type/Vec.h>
 #include <assist/visual/custom_gui/BaseCustomGUI.h>
-#include <assist/visual/custom_gui/CustomGUI/MainMenuBar.h>
+#include <assist/visual/custom_gui/MainMenuBar.h>
 #include <assist/core/helper/Scheduler.h>
 #include <assist/core/Context.h>
 #include <assist/pylib/AssistPython.h>
