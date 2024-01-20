@@ -238,7 +238,7 @@ struct RegisterDataVecVecCommand {
                     T * pyData = (T*) PyArray_DATA((PyArrayObject*) obj);
 
                     for (unsigned j=0; j<vec.size(); j++) {
-                        memcpy(pyData,vec[j].data(),vec[0].size()*sizeof(T));
+                        memcpy((char*) pyData,vec[j].data(),vec[0].size()*sizeof(T));
                         pyData += vec[0].size();
                     }
 
