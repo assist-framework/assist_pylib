@@ -73,7 +73,10 @@ int bind_rootNode = AssistPython::RegisterCommand()
 
     auto obj = root->createData(&arg);
     auto o = obj.lock();
-    if (! o) {
+
+    auto data = std::dynamic_pointer_cast<core::BaseDataNode>(o);
+
+    if (! data) {
         return AssistPython::returnError(std::string("ERROR the object ") + arg.className + std::string(" is not in the factory"));
     }
 
@@ -81,7 +84,7 @@ int bind_rootNode = AssistPython::RegisterCommand()
         o->setAttribute(it->first,it->second);
     }
 
-    return AssistPython::makePyPtr(o.get(),o->getDerivedTypeInfo());
+    return AssistPython::makePyPtr(data.get(),data->getDerivedTypeInfo());
 })
 
 .add<assist::core::Context>("create_task", "Get an object from the graph",
