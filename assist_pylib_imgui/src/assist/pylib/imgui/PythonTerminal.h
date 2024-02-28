@@ -55,7 +55,7 @@ public:
         visual::BaseCustomGUI::saveToXml(e);
     }
 
-    void draw(visual::MainWindow * ) override {
+    void draw_menu(visual::MainWindow * mw) override {
         bool setSize = false;
         if (ImGui::MenuItem("Python")) {
             m_show_terminal = true;
@@ -70,7 +70,7 @@ public:
             if (setSize) ImGui::BeginChild(id,ImVec2(800,600));
             else ImGui::BeginChild(id);
 
-            draw();
+            draw(mw);
 
             ImGui::EndChild();
 
@@ -78,7 +78,7 @@ public:
         }
     }
 
-    void draw() override {
+    void draw(visual::MainWindow * ) override {
         visual::Splitter("##PythonSplitterTerminal", false, 4.0f, &m_height, &m_bottom_height, 200.0f, 20.0f);
         m_bottom_height=ImGui::GetContentRegionAvail().y - m_height - 10;
 
