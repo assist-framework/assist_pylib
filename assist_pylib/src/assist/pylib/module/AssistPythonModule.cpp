@@ -11,7 +11,6 @@
 #include <assist/core/helper/Scheduler.h>
 #include <assist/core/helper/PluginRepository.h>
 #include <assist/pylib/AssistPythonTypes.h>
-#include <thread>
 #include <dlfcn.h>
 
 #define QUOTE(x) Q(x)
@@ -20,8 +19,6 @@
 #define DEBUG_PRINT(A)
 
 namespace assist::pylib {
-
-static std::thread * s_async_thread = NULL;
 
 //Python object containing a Assistbase sptr and the map of binding functions avalaible
 typedef struct {
@@ -265,19 +262,6 @@ PyObject * assist_load_plugin(PyObject */*self*/, PyObject * args) {
     return AssistPython::returnNone();
 }
 
-PyObject * assist_load_scene(PyObject */*self*/, PyObject * args) {
-    auto pargs = AssistPython::parseArguments<std::string>(args);
-    if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
-
-    std::string filename = *pargs->get<0>();
-
-    assist::core::Context::getRootContext()->clear();
-    bool b = assist::core::Context::getRootContext()->loadXML(filename);
-
-    return AssistPython::makePy(b);
-}
-
-
 PyObject * assist_list_plugins(PyObject */*self*/, PyObject * args)  {
     bool show_plugin=true;
     bool show_autoload_plugin=true;
@@ -321,32 +305,6 @@ PyObject * assist_list_plugins(PyObject */*self*/, PyObject * args)  {
     return AssistPython::returnNone();
 }
 
-
-PyObject * assist_start(PyObject */*self*/, PyObject */*args*/)  {
-//    std::cout << "Starting scheduler in python..."  << std::endl;
-    if (s_async_thread!=NULL)
-        return AssistPython::returnError("The thread scheduler is already started");
-
-    s_async_thread = new std::thread([=]() {
-        assist::core::helper::Scheduler::start();
-    });
-
-    return AssistPython::returnNone();
-}
-
-PyObject * assist_stop(PyObject */*self*/, PyObject */*args*/)  {
-    if (s_async_thread==NULL)
-        return AssistPython::returnError("The thread scheduler is not started");
-
-    assist::core::helper::Scheduler::stop();
-
-    s_async_thread->join();
-    delete s_async_thread;
-    s_async_thread = NULL;
-
-    return AssistPython::returnNone();
-}
-
 PyObject * assist_step(PyObject */*self*/, PyObject */*args*/)  {
     assist::core::helper::Scheduler::step();
     return AssistPython::returnNone();
@@ -372,10 +330,7 @@ PyMODINIT_FUNC PyInit_libassist_pylib(void) {
     static PyMethodDef module_commands[] = {
         {"get_context",  assist_get_context, METH_NOARGS, "Get the root context."},
         {"load_plugin",  assist_load_plugin, METH_VARARGS, "Load a plugin."},
-        {"load_scene",  assist_load_scene, METH_VARARGS, "Load a scene file."},
         {"list_plugins",  assist_list_plugins, METH_VARARGS, "List plugins."},
-        {"start",  assist_start, METH_NOARGS, "Start scheduler in a thread."},
-        {"stop",  assist_stop, METH_NOARGS, "Stop thread scheduler."},
         {"step",  assist_step, METH_NOARGS, "Step scheduler."},
         {NULL, NULL, 0, NULL}        /* Sentinel */
     };

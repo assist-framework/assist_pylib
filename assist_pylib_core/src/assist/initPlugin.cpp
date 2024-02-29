@@ -2,13 +2,39 @@
 
 #include <assist/core/helper/Scheduler.h>
 #include <assist/core/helper/PluginRepository.h>
-#include <assist/pybinding/GeneralModule.h>
 
 namespace assist::pylib {
 
-PyMODINIT_FUNC PyInit_libassist_pybinding_general(void) {
+PyObject * new_vec_d(PyObject */*self*/, PyObject * /*args*/) {
+    return AssistPython::makePyNew<std::vector<double>>();
+}
+
+static PyModuleDef * getModule() {
+    static PyMethodDef module_commands[] = {
+        {"new_vec_d",  new_vec_d, METH_VARARGS, "Get the root context."},
+        {NULL, NULL, 0, NULL}        /* Sentinel */
+    };
+
+    static struct PyModuleDef libassist_pylib_core_Module = {
+        PyModuleDef_HEAD_INIT,
+        "pylib_core",   /* name of module */
+        NULL, /* module documentation, may be NULL */
+        -1,       /* size of per-interpreter state of the module,
+                     or -1 if the module keeps state in global variables. */
+        module_commands,
+        NULL,
+        NULL,
+        NULL,
+        NULL
+    };
+
+    return &libassist_pylib_core_Module;
+}
+
+
+PyMODINIT_FUNC PyInit_libassist_pylib_core(void) {
     static PyObject* m_assistObject = NULL;
-    if (m_assistObject == NULL) m_assistObject = PyModule_Create(PyModule_general::getModule());
+    if (m_assistObject == NULL) m_assistObject = PyModule_Create(getModule());
     return m_assistObject;
 }
 
@@ -16,8 +42,8 @@ PyMODINIT_FUNC PyInit_libassist_pybinding_general(void) {
 static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
 //	PyRun_SimpleString("import libassist_pybinding_general as pybinding_general");
-
 //    _import_array();
+    AssistPythonModule::initModule();
 }
 
 }

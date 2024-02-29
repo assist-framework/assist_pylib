@@ -176,7 +176,7 @@ int bind_rootNode = AssistPython::RegisterCommand()
     return AssistPython::returnNone();
 })
 
-.add<assist::core::Context>("load_xml", "Load a XML file",
+.add<assist::core::Context>("load_scene", "Load a XML file",
 [] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
     auto pargs = AssistPython::parseArguments<std::string>(args);
     if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
