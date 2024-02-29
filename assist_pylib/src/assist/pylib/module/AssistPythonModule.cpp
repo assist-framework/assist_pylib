@@ -245,12 +245,6 @@ void AssistPythonModule::getCommands(PyWrapper *wrapper, PyWrapper::MapCommand::
 }
 
 
-PyObject * assist_get_context(PyObject */*self*/, PyObject */*args*/) {
-    assist::core::Context * root = assist::core::Context::getRootContext();
-    if (root == NULL) return AssistPython::returnError("Error the context is not initialized");
-
-    return AssistPython::makePyPtr(root);
-}
 
 PyObject * assist_load_plugin(PyObject */*self*/, PyObject * args) {
     auto pargs = AssistPython::parseArguments<std::string>(args);
@@ -328,7 +322,6 @@ PyMODINIT_FUNC PyInit_libassist_pylib(void) {
     if (PyType_Ready(&PyAssistObjectType) < 0) return NULL;
 
     static PyMethodDef module_commands[] = {
-        {"get_context",  assist_get_context, METH_NOARGS, "Get the root context."},
         {"load_plugin",  assist_load_plugin, METH_VARARGS, "Load a plugin."},
         {"list_plugins",  assist_list_plugins, METH_VARARGS, "List plugins."},
         {"step",  assist_step, METH_NOARGS, "Step scheduler."},
