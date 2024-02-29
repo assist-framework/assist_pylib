@@ -16,7 +16,7 @@
 #include <assist/pylib/module/AssistPythonModule.h>
 #include <assist/core/factory/TypeConvFactory.h>
 
-namespace assist::python {
+namespace assist::pylib {
 
 template<class T>
 class AssistPythonTypeConversion;

@@ -11,7 +11,7 @@
 #include <unordered_map>
 #include <assist/core/helper/Cast.h>
 
-namespace assist::python {
+namespace assist::pylib {
 
 class PyWrapper {
     friend class AssistPythonModule;
@@ -94,17 +94,12 @@ public:
 
     typedef std::unordered_map<const std::type_info *, PyWrapper::MapCommand> FactoryType; // bind cast function with list of commands
 
-    static void initModule();
-
-    static void init();
-
     static PyObject* createPyObject(PyWrapper::SPtr sptr);
-
-    static void initNumpy();
 
     static PyWrapper::SPtr reinterpret_base(PyObject * self);
 
-//    static void registerCommand(const std::type_info & ,const char * command, const char * help, PyWrapper::Function f);
+    static void initModule();
+
     template<class T>
     static inline void registerCommand(const char * command, const char * help, PyWrapper::Function f) {
         PyWrapper::MapCommand & command_factory = getCommandFactory<T>();

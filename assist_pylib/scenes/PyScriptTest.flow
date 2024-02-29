@@ -7,8 +7,8 @@
     <RequiredPlugin plugin="assist_pylib" />
     <RequiredPlugin plugin="imgui" />
     <DataNode name="DataString" saveValue="1" loadValue="1" template="std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; " value="a" />
-    <DataNode name="DataNode94825450396232" saveValue="1" loadValue="1" template="assist::python::DataScript" value="method()&#x0A;" />
-    <DataNode name="DataNode94825459535192" saveValue="1" loadValue="1" template="assist::python::DataScript" value="import sys&#x0A;import numpy&#x0A;&#x0A;incr = 0&#x0A;&#x0A;def method():&#x0A;    global incr&#x0A;&#x0A;    incr = incr + 1&#x0A;    print(incr)&#x0A;" />
+    <DataNode name="DataNode94825450396232" saveValue="1" loadValue="1" template="assist::pylib::DataScript" value="method()&#x0A;" />
+    <DataNode name="DataNode94825459535192" saveValue="1" loadValue="1" template="assist::pylib::DataScript" value="import sys&#x0A;import numpy&#x0A;&#x0A;incr = 0&#x0A;&#x0A;def method():&#x0A;    global incr&#x0A;&#x0A;    incr = incr + 1&#x0A;    print(incr)&#x0A;" />
     <DataNode name="DataVecDouble" saveValue="1" loadValue="1" template="std::vector&lt;double, std::allocator&lt;double&gt; &gt; " value="1 1.2 1.5 1" />
     <DataNode name="DataVecFloat" saveValue="1" loadValue="1" template="std::vector&lt;float, std::allocator&lt;float&gt; &gt; " value="156.259 0.2 1" />
     <DataNode name="DataVecUnsigned" saveValue="1" loadValue="1" template="std::vector&lt;unsigned int, std::allocator&lt;unsigned int&gt; &gt; " value="1 2 6" />

@@ -2,7 +2,7 @@
 #include <assist/pylib/AssistPython.h>
 #include <assist/core/factory/TypeConvFactory.h>
 
-namespace assist::python {
+namespace assist::pylib {
 
 //static std::map<std::size_t, AssistPythonTypeConv::SPtr> s_map_py_typconv;
 

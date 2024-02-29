@@ -6,7 +6,7 @@
 #include <map>
 #include <memory>
 
-namespace assist::python {
+namespace assist::pylib {
 
 class AssistPython {
 public:
@@ -221,8 +221,6 @@ public:
 
         operator int() { return 0; }
     };
-
-    static void init() { AssistPythonModule::init(); }
 
 private:
     template<std::size_t...  Idx>
