@@ -117,7 +117,7 @@ int bind_data = AssistPython::RegisterCommand()
 //.add<unsigned>()
 ////.add<core::DataRTScheduler>()
 //.add<std::string>();
-//*/
+
 
 //struct RegisterDataVecCommand {
 
