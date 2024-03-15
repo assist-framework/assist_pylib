@@ -71,7 +71,7 @@ int bind_rootNode = AssistPython::RegisterCommand()
         }
     }
 
-    auto obj = root->createData(&arg);
+    auto obj = root->createObject(&arg);
     auto o = obj.lock();
 
     auto data = std::dynamic_pointer_cast<core::BaseDataNode>(o);
@@ -117,7 +117,7 @@ int bind_rootNode = AssistPython::RegisterCommand()
         }
     }
 
-    auto obj = root->createTask(&arg);
+    auto obj = root->createObject(&arg);
     auto o = obj.lock();
     if (! o) {
         return AssistPython::returnError(std::string("ERROR the object ") + arg.className + std::string(" is not in the factory"));
