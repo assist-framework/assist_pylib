@@ -71,18 +71,17 @@ int bind_rootNode = AssistPython::RegisterCommand()
         }
     }
 
-    auto obj = root->createObject(&arg);
-    auto o = obj.lock();
-
-    auto data = std::dynamic_pointer_cast<core::BaseDataNode>(o);
-
+    auto obj = root->createNode(&arg);
+    auto data = std::dynamic_pointer_cast<core::BaseDataNode>(obj);
     if (! data) {
         return AssistPython::returnError(std::string("ERROR the object ") + arg.className + std::string(" is not in the factory"));
     }
 
     for (auto it=py_args.cbegin();it!=py_args.cend();it++) {
-        o->setAttribute(it->first,it->second);
+        obj->setAttribute(it->first,it->second);
     }
+
+    root->addNode(obj);
 
     return AssistPython::makePyPtr(data.get(),data->getDerivedTypeInfo());
 })
@@ -117,17 +116,18 @@ int bind_rootNode = AssistPython::RegisterCommand()
         }
     }
 
-    auto obj = root->createObject(&arg);
-    auto o = obj.lock();
-    if (! o) {
+    auto obj = root->createNode(&arg);
+    if (! obj) {
         return AssistPython::returnError(std::string("ERROR the object ") + arg.className + std::string(" is not in the factory"));
     }
 
     for (auto it=py_args.cbegin();it!=py_args.cend();it++) {
-        o->setAttribute(it->first,it->second);
+        obj->setAttribute(it->first,it->second);
     }
 
-    return AssistPython::makePyPtr(o.get());
+    root->addNode(obj);
+
+    return AssistPython::makePyPtr(obj.get());
 })
 
 .add<assist::core::Context>("del_object", "Get an object from the graph",
@@ -143,7 +143,7 @@ int bind_rootNode = AssistPython::RegisterCommand()
         return AssistPython::returnError(std::string("The parameter is not an object of the graph"));
     }
 
-    root->delObject(object);
+    root->delNode(object);
 
     return AssistPython::returnNone();
 })
