@@ -3,6 +3,7 @@
 #include <assist/pylib/AssistPython.h>
 #include <assist/core/model/TaskNode.h>
 #include <assist/core/helper/FileRepository.h>
+#include <assist/core/components/RTScheduler.h>
 #include <sys/stat.h>
 #include <assist/pylib/AssistPython.h>
 #include <assist/core/type/FileName.h>
@@ -209,7 +210,7 @@ class PyExecuteFunction : public assist::core::TaskNode {
 public:
 
 //    Signal d_signal;
-    SignalIn d_signal;
+    SignalIn<core::RTEvent> d_signal;
     Params<DataPyFunction> d_function;
     Params<unsigned> p_in_args;
     Params<unsigned> p_out_args;

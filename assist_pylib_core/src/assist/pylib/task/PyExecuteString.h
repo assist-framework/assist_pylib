@@ -11,7 +11,7 @@ namespace assist::pylib {
 class PyExecuteString : public assist::core::TaskNode {
 public:
 
-    SignalIn d_signal;
+    SignalIn<core::RTEvent> d_signal;
     DataLinkIn<std::string> d_string;
 
     PyExecuteString()
