@@ -210,7 +210,7 @@ class PyExecuteFunction : public assist::core::TaskNode {
 public:
 
 //    Signal d_signal;
-    SignalIn<core::RTEvent> d_signal;
+    SignalIn<core::TaskEvent_Any> d_signal;
     Params<DataPyFunction> d_function;
     Params<unsigned> p_in_args;
     Params<unsigned> p_out_args;
@@ -226,7 +226,7 @@ public:
 
         installTask("PyExecuteFunction", std::bind(&PyExecuteFunction::execute,this,std::placeholders::_1))
         .addRequirements(m_required_trigger)
-        .addInputs(core::TaskInput_OnModification::create({&d_signal}));
+        .addInputs(core::TaskInput_OnAnyEvent::create({&d_signal}));
 
         p_in_args.addCallback(std::bind(&PyExecuteFunction::update_input,this));
         p_out_args.addCallback(std::bind(&PyExecuteFunction::update_output,this));
