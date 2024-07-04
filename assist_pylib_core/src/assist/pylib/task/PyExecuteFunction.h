@@ -68,25 +68,32 @@ public:
     }
 
     core::BaseDataContainer * getLinked() const override {
-        if (core::BaseDataLink * l = dynamic_cast<core::BaseDataLink*>(m_link_in)) return l->getLinked();
         return m_link_in;
     }
+
+    bool isValid() const { return hasInput(); }
 
     bool hasInput() const override { return getLinked() != NULL; }
 
     bool hasOutput() const override { return false; }
 
-    void getInput(std::vector<BaseConnectable *> & c) const override {
+    void getInputs(std::vector<BaseConnectable *> & c) const override {
         if (getLinked()) c.push_back(getLinked());
     }
 
-    void getOutput(std::vector<BaseConnectable *> & ) const override {}
+    void getOutputs(std::vector<BaseConnectable *> & ) const override {}
+
+    void getDataInputs(std::vector<core::BaseDataContainer *> & c) const override {
+        if (getLinked()) c.push_back(getLinked());
+    }
+
+    void getDataOutputs(std::vector<core::BaseDataContainer *> & ) const override {}
 
     void delDataInput(core::BaseDataContainer * = NULL) override {
         if (m_link_in) {
             m_disconnectionState = true;
             m_link_in->delListner(this);
-            if (m_owner) m_owner->notify_disconnection(this);
+            if (m_owner) m_owner->notify_disconnection(this,m_link_in);
             m_link_in = NULL;
             m_disconnectionState = false;
         }
@@ -95,7 +102,7 @@ public:
 
     void delDataOutput(core::BaseDataContainer * = NULL) override {}
 
-    bool isConnected() const override {
+    bool isConnected() const {
         return (!m_disconnectionState) && (getLinked() != NULL);
     }
 
@@ -114,7 +121,7 @@ public:
 
         if (m_link_in) {
             m_link_in->addListner(this);
-            if (m_owner) m_owner->notify_connection(this);
+            if (m_owner) m_owner->notify_connection(this,m_link_in);
             m_entry = core::TypeConvFactory::getEntry(m_link_in->getTypeInfo(),typeid(PyObject*));
         }
     }
@@ -163,15 +170,22 @@ public:
     }
 
     core::BaseDataContainer * getLinked() const override {
-        if (core::BaseDataLink * l = dynamic_cast<core::BaseDataLink*>(m_link_out)) return l->getLinked();
         return m_link_out;
     }
 
-    void getInput(std::vector<BaseConnectable *> & ) const override {}
+    void getInputs(std::vector<BaseConnectable *> & ) const override {}
 
-    void getOutput(std::vector<BaseConnectable *> & c) const override {
+    void getOutputs(std::vector<BaseConnectable *> & c) const override {
         if (getLinked()) c.push_back(getLinked());
     }
+
+    void getDataInputs(std::vector<core::BaseDataContainer *> & ) const override {}
+
+    void getDataOutputs(std::vector<core::BaseDataContainer *> & c) const override {
+        if (getLinked()) c.push_back(getLinked());
+    }
+
+    bool isValid() const { return hasOutput(); }
 
     bool hasInput() const override { return false; }
 
@@ -183,14 +197,14 @@ public:
         if (m_link_out) {
             m_disconnectionState = true;
             m_link_out->delListner(this);
-            if (m_owner) m_owner->notify_disconnection(this);
+            if (m_owner) m_owner->notify_disconnection(this,m_link_out);
             m_link_out = NULL;
             m_disconnectionState = false;
         }
         m_entry=NULL;
     }
 
-    bool isConnected() const override {
+    bool isConnected() const {
         return (!m_disconnectionState) && (getLinked() != NULL);
     }
 
@@ -211,7 +225,7 @@ public:
 
         if (m_link_out) {
             m_link_out->addListner(this);
-            if (m_owner) m_owner->notify_connection(this);
+            if (m_owner) m_owner->notify_connection(this,m_link_out);
             m_entry = core::TypeConvFactory::getEntry(typeid(PyObject*),m_link_out->getTypeInfo());
         }
     }
@@ -314,7 +328,7 @@ public:
                 }
 
                 core::BaseDataLinkOut * arg_res = m_out_args[0];
-                if (!arg_res->isConnected())
+                if (!arg_res->hasOutput())
                 {
                     std::cerr << "The output is not connected" << std::endl;
                     return;
