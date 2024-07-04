@@ -64,7 +64,7 @@ public:
         if (m_owner)
             m_owner->unregisterInputLink(this);
 
-        doDisconnect(NULL);
+        delDataInput(NULL);
     }
 
     core::BaseDataContainer * getLinked() const override {
@@ -72,7 +72,17 @@ public:
         return m_link_in;
     }
 
-    void doDisconnect(core::BaseDataContainer * = NULL) override {
+    bool hasInput() const override { return getLinked() != NULL; }
+
+    bool hasOutput() const override { return false; }
+
+    void getInput(std::vector<BaseConnectable *> & c) const override {
+        if (getLinked()) c.push_back(getLinked());
+    }
+
+    void getOutput(std::vector<BaseConnectable *> & ) const override {}
+
+    void delDataInput(core::BaseDataContainer * = NULL) override {
         if (m_link_in) {
             m_disconnectionState = true;
             m_link_in->delListner(this);
@@ -83,18 +93,22 @@ public:
         m_entry=NULL;
     }
 
+    void delDataOutput(core::BaseDataContainer * = NULL) override {}
+
     bool isConnected() const override {
         return (!m_disconnectionState) && (getLinked() != NULL);
     }
 
-    bool canConnect(const std::type_info & t) override {
-        return core::TypeConvFactory::hasInputOutput(t,typeid(PyObject*));
+    bool canAddInput(BaseConnectable * t) override {
+        return core::TypeConvFactory::hasInputOutput(t->getTypeInfo(),typeid(PyObject*));
     }
 
-    void doConnect(core::BaseDataContainer * l) override {
+    bool canAddOutput(BaseConnectable * ) override { return false; }
+
+    void addDataInput(core::BaseDataContainer * l) override {
         if (l==NULL) return;
-        if (!canConnect(l->getTypeInfo())) return;
-        doDisconnect(l);
+        if (!canAddInput(l)) return;
+        delDataInput(l);
 
         m_link_in = l;
 
@@ -104,6 +118,8 @@ public:
             m_entry = core::TypeConvFactory::getEntry(m_link_in->getTypeInfo(),typeid(PyObject*));
         }
     }
+
+    void addDataOutput(core::BaseDataContainer * ) override {}
 
     PyObject * getPy() {
         PyObject * res = NULL;
@@ -143,7 +159,7 @@ public:
         if (m_owner)
             m_owner->unregisterOutputLink(this);
 
-        doDisconnect(NULL);
+        delDataOutput(NULL);
     }
 
     core::BaseDataContainer * getLinked() const override {
@@ -151,7 +167,19 @@ public:
         return m_link_out;
     }
 
-    void doDisconnect(core::BaseDataContainer * = NULL) override {
+    void getInput(std::vector<BaseConnectable *> & ) const override {}
+
+    void getOutput(std::vector<BaseConnectable *> & c) const override {
+        if (getLinked()) c.push_back(getLinked());
+    }
+
+    bool hasInput() const override { return false; }
+
+    bool hasOutput() const override { return getLinked() != NULL; }
+
+    void delDataInput(core::BaseDataContainer * = NULL) override {}
+
+    void delDataOutput(core::BaseDataContainer * = NULL) override {
         if (m_link_out) {
             m_disconnectionState = true;
             m_link_out->delListner(this);
@@ -166,14 +194,18 @@ public:
         return (!m_disconnectionState) && (getLinked() != NULL);
     }
 
-    bool canConnect(const std::type_info & t) override {
-        return core::TypeConvFactory::hasInputOutput(typeid(PyObject*),t);
+    bool canAddInput(BaseConnectable * ) override { return false; }
+
+    bool canAddOutput(BaseConnectable *  t) override {
+        return core::TypeConvFactory::hasInputOutput(typeid(PyObject*),t->getTypeInfo());
     }
 
-    void doConnect(core::BaseDataContainer * l) override {
+    void addDataInput(core::BaseDataContainer * ) override {}
+
+    void addDataOutput(core::BaseDataContainer * l) override {
         if (l==NULL) return;
-        if (!canConnect(l->getTypeInfo())) return;
-        doDisconnect(l);
+        if (!canAddOutput(l)) return;
+        delOutput(l);
 
         m_link_out = l;
 
