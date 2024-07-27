@@ -11,15 +11,15 @@ namespace assist::pylib {
 class PyExecuteString : public assist::core::TaskNode {
 public:
 
-    SignalIn<core::RTEvent> d_signal;
+    SignalIn<TaskEvent_Any> d_signal;
     Params<std::string> d_string;
 
     PyExecuteString()
-    : d_signal(initLink(&d_signal,"signal","Signal To trigger"))
+    : d_signal(initSignal(&d_signal,"signal","Signal To trigger"))
     , d_string(initParams(&d_string,"script","Script data"))
 	{
         installTask("Output update",std::bind(&PyExecuteString::execute,this,std::placeholders::_1))
-        .addInputs(core::TaskInput_OnAnyEvent::create({&d_signal}))
+        .addInputs(core::TaskInput_OnSignal::create({&d_signal}))
         ;
     }
 

@@ -16,13 +16,13 @@ class PyExecuteFunction : public assist::core::TaskNode {
 public:
 
 //    Signal d_signal;
-    SignalIn<core::TaskEvent_Any> d_signal;
+    SignalIn<TaskEvent_Any> d_signal;
     Params<std::string> d_string;
     Params<unsigned> p_in_args;
     Params<unsigned> p_out_args;
 
     PyExecuteFunction()
-    : d_signal(initLink(&d_signal,"signal","Execute on mofification of signal"))
+    : d_signal(initSignal(&d_signal,"signal","Execute on mofification of signal"))
     , d_string(initParams(&d_string,"function","Link to funciton"))
     , p_in_args(initParams(&p_in_args, (unsigned) 0, "input","number of input params"))
     , p_out_args(initParams(&p_out_args,(unsigned) 0, "ouput","types of output params")) {
@@ -32,7 +32,7 @@ public:
 
         installTask("PyExecuteFunction", std::bind(&PyExecuteFunction::execute,this,std::placeholders::_1))
         .addRequirements(m_required_trigger)
-        .addInputs(core::TaskInput_OnAnyEvent::create({&d_signal}));
+        .addInputs(core::TaskInput_OnSignal::create({&d_signal}));
 
         p_in_args.addCallback(std::bind(&PyExecuteFunction::update_input,this));
         p_out_args.addCallback(std::bind(&PyExecuteFunction::update_output,this));
