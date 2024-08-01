@@ -158,7 +158,8 @@ public:
     , m_internalData(this)
     , m_link_out(NULL)
     , m_disconnectionState(false)
-    , m_entry(NULL) {
+    , m_entry(NULL)
+    , nb_event(0) {
         init.m_owner->registerOutputLink(this);
     }
 
@@ -240,8 +241,14 @@ public:
         if (m_entry && m_link_out) {
             m_entry->conv(typeid(PyObject*),&obj,
                           m_link_out->getTypeInfo(),m_link_out->beginEditVoid());
+            nb_event++;
             m_link_out->endEdit();
         }
+    }
+
+    unsigned getNbEvent(BaseConnectable * c) const override {
+        if (c == getLinked()) return nb_event;
+        return 0;
     }
 
 private:
@@ -249,6 +256,7 @@ private:
     core::BaseDataContainer * m_link_out;
     bool m_disconnectionState;
     core::TypeConvFactory::TypeConvEntry::SPtr m_entry;
+    unsigned nb_event;
 };
 
 }
