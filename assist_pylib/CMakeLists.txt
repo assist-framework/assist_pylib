@@ -31,4 +31,5 @@ include_directories(${PYTHON_INCLUDE_DIRS})
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES} ${SCENE_FILES})
 target_link_libraries(${PROJECT_NAME} assist_core ${PYTHON_LIBRARIES})
 #target_link_options(${PROJECT_NAME} PUBLIC "LINKER:-export-dynamic")
-create_package()
+
+assist_create_plugin(${PROJECT_NAME})
