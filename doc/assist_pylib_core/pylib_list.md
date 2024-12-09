@@ -15,30 +15,30 @@ Get an object from the graph
 
 Get an object from the graph
 
-\defgroup std-vector-unsignedint-std-allocator-unsignedint-- std::vector<unsigned int, std::allocator<unsigned int> >
-\defgroup std-vector-unsignedint-std-allocator-unsignedint---from_numpy from_numpy
-\ingroup std-vector-unsignedint-std-allocator-unsignedint--
+\defgroup std-vector-int-std-allocator-int-- std::vector<int, std::allocator<int> >
+\defgroup std-vector-int-std-allocator-int---from_numpy from_numpy
+\ingroup std-vector-int-std-allocator-int--
 **from_numpy**
 
 Get an object from the graph
 
-\defgroup std-vector-unsignedint-std-allocator-unsignedint-- std::vector<unsigned int, std::allocator<unsigned int> >
-\defgroup std-vector-unsignedint-std-allocator-unsignedint---to_numpy to_numpy
-\ingroup std-vector-unsignedint-std-allocator-unsignedint--
+\defgroup std-vector-int-std-allocator-int-- std::vector<int, std::allocator<int> >
+\defgroup std-vector-int-std-allocator-int---to_numpy to_numpy
+\ingroup std-vector-int-std-allocator-int--
 **to_numpy**
 
 Get an object from the graph
 
-\defgroup std-vector-float-std-allocator-float-- std::vector<float, std::allocator<float> >
-\defgroup std-vector-float-std-allocator-float---from_numpy from_numpy
-\ingroup std-vector-float-std-allocator-float--
+\defgroup std-vector-double-std-allocator-double-- std::vector<double, std::allocator<double> >
+\defgroup std-vector-double-std-allocator-double---from_numpy from_numpy
+\ingroup std-vector-double-std-allocator-double--
 **from_numpy**
 
 Get an object from the graph
 
-\defgroup std-vector-float-std-allocator-float-- std::vector<float, std::allocator<float> >
-\defgroup std-vector-float-std-allocator-float---to_numpy to_numpy
-\ingroup std-vector-float-std-allocator-float--
+\defgroup std-vector-double-std-allocator-double-- std::vector<double, std::allocator<double> >
+\defgroup std-vector-double-std-allocator-double---to_numpy to_numpy
+\ingroup std-vector-double-std-allocator-double--
 **to_numpy**
 
 Get an object from the graph
@@ -82,20 +82,6 @@ Get an object from the graph
 \defgroup assist-core-DataNode-std-vector-assist-core-Vec-2-unsignedint--std-allocator-assist-core-Vec-2-unsignedint-----set_value set_value
 \ingroup assist-core-DataNode-std-vector-assist-core-Vec-2-unsignedint--std-allocator-assist-core-Vec-2-unsignedint----
 **set_value**
-
-Get an object from the graph
-
-\defgroup std-vector-int-std-allocator-int-- std::vector<int, std::allocator<int> >
-\defgroup std-vector-int-std-allocator-int---from_numpy from_numpy
-\ingroup std-vector-int-std-allocator-int--
-**from_numpy**
-
-Get an object from the graph
-
-\defgroup std-vector-int-std-allocator-int-- std::vector<int, std::allocator<int> >
-\defgroup std-vector-int-std-allocator-int---to_numpy to_numpy
-\ingroup std-vector-int-std-allocator-int--
-**to_numpy**
 
 Get an object from the graph
 
@@ -470,6 +456,20 @@ Get an object from the graph
 
 Get an object from the graph
 
+\defgroup std-vector-unsignedint-std-allocator-unsignedint-- std::vector<unsigned int, std::allocator<unsigned int> >
+\defgroup std-vector-unsignedint-std-allocator-unsignedint---from_numpy from_numpy
+\ingroup std-vector-unsignedint-std-allocator-unsignedint--
+**from_numpy**
+
+Get an object from the graph
+
+\defgroup std-vector-unsignedint-std-allocator-unsignedint-- std::vector<unsigned int, std::allocator<unsigned int> >
+\defgroup std-vector-unsignedint-std-allocator-unsignedint---to_numpy to_numpy
+\ingroup std-vector-unsignedint-std-allocator-unsignedint--
+**to_numpy**
+
+Get an object from the graph
+
 \defgroup assist-core-DataNode-assist-core-Vec-4-int-- assist::core::DataNode<assist::core::Vec<4, int> >
 \defgroup assist-core-DataNode-assist-core-Vec-4-int---get_value get_value
 \ingroup assist-core-DataNode-assist-core-Vec-4-int--
@@ -495,20 +495,6 @@ Get an object from the graph
 \defgroup assist-core-DataNode-assist-core-Vec-3-unsignedint---set_value set_value
 \ingroup assist-core-DataNode-assist-core-Vec-3-unsignedint--
 **set_value**
-
-Get an object from the graph
-
-\defgroup std-vector-double-std-allocator-double-- std::vector<double, std::allocator<double> >
-\defgroup std-vector-double-std-allocator-double---from_numpy from_numpy
-\ingroup std-vector-double-std-allocator-double--
-**from_numpy**
-
-Get an object from the graph
-
-\defgroup std-vector-double-std-allocator-double-- std::vector<double, std::allocator<double> >
-\defgroup std-vector-double-std-allocator-double---to_numpy to_numpy
-\ingroup std-vector-double-std-allocator-double--
-**to_numpy**
 
 Get an object from the graph
 
@@ -551,6 +537,20 @@ Get an object from the graph
 \defgroup assist-core-DataNode-std-vector-assist-core-Quater-double--std-allocator-assist-core-Quater-double-----set_value set_value
 \ingroup assist-core-DataNode-std-vector-assist-core-Quater-double--std-allocator-assist-core-Quater-double----
 **set_value**
+
+Get an object from the graph
+
+\defgroup std-vector-float-std-allocator-float-- std::vector<float, std::allocator<float> >
+\defgroup std-vector-float-std-allocator-float---from_numpy from_numpy
+\ingroup std-vector-float-std-allocator-float--
+**from_numpy**
+
+Get an object from the graph
+
+\defgroup std-vector-float-std-allocator-float-- std::vector<float, std::allocator<float> >
+\defgroup std-vector-float-std-allocator-float---to_numpy to_numpy
+\ingroup std-vector-float-std-allocator-float--
+**to_numpy**
 
 Get an object from the graph
 
