@@ -145,13 +145,13 @@ public:
         wrapper->m_type_name = strdup(type.c_str());
     }
 
-private:
     static FactoryType & getFactory() {
         static FactoryType * s_factory = NULL;
         if (s_factory == NULL) s_factory = new FactoryType();
         return *s_factory;
     }
 
+private:
 //    static PyWrapper::MapCommand::SPtr getCommandFactory(const std::type_info & p);
     template<class T>
     static PyWrapper::MapCommand & getCommandFactory() {
