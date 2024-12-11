@@ -1,10 +1,11 @@
 PROJECT_NAME = assist_pylib
 INPUT = doc/assist_pylib assist_pylib/src README.md
+USE_MDFILE_AS_MAINPAGE = README.md
+
 GENERATE_TAGFILE = public/assist_pylib.tag 
 OUTPUT_DIRECTORY = public/assist_pylib
 IMAGE_PATH = doc/assist_pylib/img
 
-LAYOUT_FILE = public/DoxygenLayout.xml
 SHOW_INCLUDE_FILES = FALSE 
 RECURSIVE = TRUE 
 GENERATE_LATEX = NO 
