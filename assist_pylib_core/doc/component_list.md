@@ -9,29 +9,6 @@ See more details
 \defgroup Task_group_list-assist-pylib assist::pylib
 \ingroup Task_group_list-assist
 
-\defgroup Task_group_list-assist-pylib-PyRunFunction PyRunFunction
-\ingroup Task_group_list-assist-pylib
-Component to load a python file in the python interpretor
-
-##Parameters: 
-+ __name__ : Name of the component
-+ __printLog__ : Print the log of the component on terminal
-+ __function__ : Link to funciton
-+ __input__ : number of input params
-+ __ouput__ : types of output params
-##Input Signals: 
-+ __signal__ : Execute on mofification of signal
-##Output Signals: 
-+ __connection__ : Signal event called at connection
-+ __disconnection__ : Signal event called at connection
-
-
-\defgroup Task_group_list-assist assist
-\ingroup Task_group_list
-
-\defgroup Task_group_list-assist-pylib assist::pylib
-\ingroup Task_group_list-assist
-
 \defgroup Task_group_list-assist-pylib-PyExecuteFile PyExecuteFile
 \ingroup Task_group_list-assist-pylib
 Simple component embedding a DataTerminal. All commands are redirected to python interpretor
@@ -85,6 +62,29 @@ Simple component embedding a DataTerminal. All commands are redirected to python
 + __script__ : Script data
 ##Input Signals: 
 + __signal__ : Signal To trigger
+##Output Signals: 
++ __connection__ : Signal event called at connection
++ __disconnection__ : Signal event called at connection
+
+
+\defgroup Task_group_list-assist assist
+\ingroup Task_group_list
+
+\defgroup Task_group_list-assist-pylib assist::pylib
+\ingroup Task_group_list-assist
+
+\defgroup Task_group_list-assist-pylib-PyRunFunction PyRunFunction
+\ingroup Task_group_list-assist-pylib
+Component to load a python file in the python interpretor
+
+##Parameters: 
++ __name__ : Name of the component
++ __printLog__ : Print the log of the component on terminal
++ __function__ : Link to funciton
++ __input__ : number of input params
++ __ouput__ : types of output params
+##Input Signals: 
++ __signal__ : Execute on mofification of signal
 ##Output Signals: 
 + __connection__ : Signal event called at connection
 + __disconnection__ : Signal event called at connection
