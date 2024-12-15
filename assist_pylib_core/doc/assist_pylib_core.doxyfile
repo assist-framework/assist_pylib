@@ -1,10 +1,12 @@
 PROJECT_NAME = assist_pylib_core
-INPUT = doc/assist_pylib_core assist_pylib_core/src README.md
-GENERATE_TAGFILE = public/assist_pylib_core.tag 
-OUTPUT_DIRECTORY = public/assist_pylib_core
-IMAGE_PATH = doc/assist_pylib_core/img
+INPUT = assist_pylib_core/doc assist_pylib_core/src
 
-LAYOUT_FILE = public/DoxygenLayout.xml
+GENERATE_TAGFILE = public/assist_pylib_core.tag 
+
+OUTPUT_DIRECTORY = public/assist_pylib_core
+
+IMAGE_PATH = assist_pylib_core/doc/img
+
 SHOW_INCLUDE_FILES = FALSE 
 RECURSIVE = TRUE 
 GENERATE_LATEX = NO 
