@@ -360,7 +360,15 @@ void AssistPythonModule::initModule() {
     dlopen("libpython3.10.so.1.0", RTLD_GLOBAL | RTLD_NOW );
 
     wchar_t name[] = L"libassist_pylib";
-    Py_SetProgramName(name);
+    // Py_SetProgramName(name);
+    PyStatus status;
+    PyConfig config;
+    // config.program_name = name;
+    PyConfig_InitPythonConfig(&config);
+    status = PyConfig_SetBytesString(&config, &config.program_name, "assist");
+    if (PyStatus_Exception(status)) {
+        return;
+    }
 
     PyImport_AppendInittab("libassist_pylib", &PyInit_libassist_pylib);
     Py_Initialize();
