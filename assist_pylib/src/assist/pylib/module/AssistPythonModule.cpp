@@ -357,9 +357,9 @@ void AssistPythonModule::initModule() {
     if (Py_IsInitialized()) return;
 
     //solve the unlinked to dynamic lib of python
-    dlopen("libpython3.10.so.1.0", RTLD_GLOBAL | RTLD_NOW );
+    dlopen("libpython3.12.so.1.0", RTLD_GLOBAL | RTLD_NOW );
 
-    wchar_t name[] = L"libassist_pylib";
+    // wchar_t name[] = L"libassist_pylib";
     // Py_SetProgramName(name);
     PyStatus status;
     PyConfig config;
