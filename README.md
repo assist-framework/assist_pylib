@@ -68,4 +68,7 @@ Expose your C++ functions directly in Python using a simple registration system:
 3. **Register functions, types, and classes to expose them to Python.**
 4. **Compile the module and test the Python interface.**
 
-
+/** 
+ * @section intro_section Introduction
+ * Cette section décrit l'introduction.
+ */
