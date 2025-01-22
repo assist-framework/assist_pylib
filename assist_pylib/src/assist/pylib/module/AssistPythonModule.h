@@ -12,6 +12,10 @@
 #include <assist/core/helper/Cast.h>
 #include "PyWrapper.h"
 #include "ArgumentParser.h"
+#include <iostream>
+#include <sys/mman.h>
+#include <cstring>
+#include <unistd.h>
 
 namespace assist::pylib {
 
@@ -425,32 +429,97 @@ public:
     template<class SELF, class... ARGS>
     class ArgumentParsingFunctionBinding : public PyWrapper::BaseFunctionBinding {
     public:
-        typedef PyObject* (*FunctionBinding)(SELF *, ParsedArguments<ARGS...> & args);
+        typedef PyObject* (*FunctionBinding)(SELF *, ParsedArguments<ARGS...> * args);
 
         ArgumentParsingFunctionBinding(std::string h, FunctionBinding c) {
             this->help = h;
-            this->m_command = c;
+            // this->m_command = c;
 
-            // this->m_ptr_wrapper = [this](PyObject *self, PyObject *args, PyObject *kword) -> PyObject * {
-            //     return this->wrapper(self, args, kword);
-            // };
+            void * fct = create_dynamic_function();
+            getStaticBindingMap()[fct] = c;
+            this->m_ptr_wrapper = (PyCFunction) fct;
         }
 
-        PyObject * wrapper(PyObject * self,PyObject * args,PyObject * /*kword*/) {
+        PyCFunction getFunction() override { return m_ptr_wrapper; }
+
+        // Génération d'une fonction dynamique
+        void* create_dynamic_function() {
+            const size_t code_size = 64;
+
+            // Allocation de mémoire exécutable
+            void* memory = mmap(nullptr, code_size, PROT_READ | PROT_WRITE | PROT_EXEC,
+                                MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+            if (memory == MAP_FAILED) {
+                throw std::runtime_error("Failed to allocate executable memory");
+            }
+
+            uint8_t* code = static_cast<uint8_t*>(memory);
+            size_t offset = 0;
+
+            // 1. Sauvegarder les registres critiques
+            code[offset++] = 0x51; // push rcx (sauvegarder RCX)
+            code[offset++] = 0x52; // push rdx (sauvegarder RDX)
+            code[offset++] = 0x53; // push rbx (sauvegarder RBX)
+
+            // 2. Charger l'adresse de la fonction courante dans RCX (quatrième paramètre)
+            uintptr_t function_address = reinterpret_cast<uintptr_t>(memory);
+            code[offset++] = 0x48; // REX.W
+            code[offset++] = 0xb9; // movabs rcx, <immediate>
+            std::memcpy(&code[offset], &function_address, sizeof(uintptr_t));
+            offset += sizeof(uintptr_t);
+
+            // 3. Charger l'adresse de target_function_wrapper dans RAX
+            uintptr_t target_function_address = reinterpret_cast<uintptr_t>(&target_function_wrapper);
+            code[offset++] = 0x48; // REX.W
+            code[offset++] = 0xb8; // movabs rax, <immediate>
+            std::memcpy(&code[offset], &target_function_address, sizeof(uintptr_t));
+            offset += sizeof(uintptr_t);
+
+            // 4. Appeler target_function_wrapper
+            code[offset++] = 0xff; // call rax
+            code[offset++] = 0xd0; // call rax
+
+            // 5. Restaurer les registres sauvegardés
+            code[offset++] = 0x5b; // pop rbx (restaurer RBX)
+            code[offset++] = 0x5a; // pop rdx (restaurer RDX)
+            code[offset++] = 0x59; // pop rcx (restaurer RCX)
+
+            // 6. Retourner au point appelant
+            code[offset++] = 0xc3; // ret
+
+            // Vérifier que le code généré ne dépasse pas la taille allouée
+            if (offset > code_size) {
+                munmap(memory, code_size);
+                throw std::runtime_error("Generated code exceeds allocated size");
+            }
+
+            return memory;
+        }
+
+    private:
+        // FunctionBinding m_command;
+        PyCFunction m_ptr_wrapper;
+
+        static std::map<void*,FunctionBinding> & getStaticBindingMap() {
+            static std::map<void*,FunctionBinding> s_functions_parsed;
+            return s_functions_parsed;
+        }
+
+
+        static PyObject * target_function_wrapper(PyObject * self,PyObject * args,PyObject * /*kword*/,void * call_fct) {
             SELF * root = AssistPythonModule::reinterpret_self<SELF>(self);
             if (root == NULL) return AssistPythonModule::returnError("Cannot cast Sefl");
 
-            auto pargs = ArgumentParsing::parseArguments<ARGS...>(args);
+            typename ParsedArguments<ARGS...>::SPtr pargs = ArgumentParsing::parseArguments<ARGS...>(args);
             if (! pargs->isValid()) return AssistPythonModule::returnError(pargs->error());
 
-            return m_command(root,pargs);
+            auto it = getStaticBindingMap().find(call_fct);
+            if (it == getStaticBindingMap().cend()) {
+                return AssistPythonModule::returnError("Cannot find binding wrapper");
+            }
+            FunctionBinding fct = it->second;
+            return fct(root,pargs.get());
         }
-
-        PyCFunction getFunction() override { return (PyCFunction) m_ptr_wrapper; }
-
-    private:
-        FunctionBinding m_command;
-        PyWrapper::Function m_ptr_wrapper;
     };
 
 

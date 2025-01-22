@@ -201,12 +201,11 @@ int bind_rootNode = AssistPython::RegisterCommand()
 })
 
 
-// .add_args<assist::core::Context,std::string>("test_string", "Clear the graph",
-// [] (assist::core::Context * self, AssistPythonModule::ParsedArguments<std::string> & args) -> PyObject * {
-
-
-//     return AssistPython::returnNone();
-// })
+.add_args<assist::core::Context,std::string>("test_string", "Clear the graph",
+[] (assist::core::Context * self, AssistPythonModule::ParsedArguments<std::string> * args) -> PyObject * {
+    std::cout << "Arg : " << *args->get<0>() << std::endl;
+    return AssistPython::returnNone();
+})
 ;
 
 }
