@@ -10,7 +10,7 @@
 #include <assist/core/Context.h>
 #include <assist/core/helper/Scheduler.h>
 #include <assist/core/helper/PluginRepository.h>
-#include <assist/pylib/AssistPythonTypes.h>
+#include <assist/pylib/module/AssistPythonTypes.h>
 #include <dlfcn.h>
 
 #define QUOTE(x) Q(x)
@@ -220,7 +220,7 @@ std::vector<ModuleCommand> AssistPythonModule::listPyCommands(const char * modul
     return res;
 }
 
-void AssistPythonModule::getCommands(PyWrapper *wrapper, PyWrapper::MapCommand::Map & res) {
+void AssistPythonModule::getCommands(PyWrapper *wrapper, PyWrapper::MapCommand::BindingMap & res) {
     const FactoryType & factory = getFactory();
 
 

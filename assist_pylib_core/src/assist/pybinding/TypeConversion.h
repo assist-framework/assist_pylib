@@ -8,7 +8,7 @@
 namespace assist::pylib {
 
 template<>
-inline PyObject * AssistPythonType::makePy<long>(const long & v)
+inline PyObject * AssistPythonModule::AssistPythonType::makePy<long>(const long & v)
 {
     return Py_BuildValue("i",v);
 }

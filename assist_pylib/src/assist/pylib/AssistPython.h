@@ -1,7 +1,8 @@
 #pragma once
 
-#include <assist/pylib/AssistPythonTypes.h>
+#include <assist/pylib/module/AssistPythonTypes.h>
 #include <assist/pylib/module/AssistPythonModule.h>
+#include <assist/pylib/module/ArgumentParser.h>
 #include <functional>
 #include <map>
 #include <memory>
@@ -12,13 +13,8 @@ class AssistPython {
 public:
 
     template<class T>
-    static T * reinterpret_self(PyObject * self) {
-        PyWrapper::SPtr base = AssistPythonModule::reinterpret_base(self);
-        if (base==NULL) return NULL;
-
-        T * res;
-        base->doCast(typeid(T),(void**) &res);
-        return res;
+    static inline T * reinterpret_self(PyObject * self) {
+        return AssistPythonModule::reinterpret_self<T>(self);
     }
 
     static bool executePyFile(const char * filename) {
@@ -115,9 +111,8 @@ public:
         return std::string(Py_TYPE(args)->tp_name);
     }
 
-    static PyObject * returnError(std::string msg) {
-        PyErr_SetString(PyExc_RuntimeError,msg.c_str());
-        return PyExc_RuntimeError;
+    static inline PyObject * returnError(std::string msg) {
+        return AssistPythonModule::returnError(msg);
     }
 
     template<class T>
@@ -129,7 +124,7 @@ public:
                 PyObject * key_bytes = PyUnicode_AsEncodedString(PyKey, "UTF-8", "strict");
                 std::string key (PyBytes_AS_STRING(key_bytes));
                 if (key == kw) {
-                    return AssistPythonType::getPy<T>(val, PyValue);
+                    return AssistPythonModule::AssistPythonType::getPy<T>(val, PyValue);
                 }
             }
         }
@@ -138,74 +133,33 @@ public:
     }
 
     template<class ... VArgs>
-    static inline typename ParsedArguments<VArgs...>::SPtr parseArguments(PyObject * args) {
-        auto res = typename ParsedArguments<VArgs...>::SPtr(new ParsedArguments<VArgs...>());
-
-        constexpr unsigned SIZE = sizeof...(VArgs);
-        if (size(args) != SIZE) {
-            res->setError("Wrong number of parameters");
-            return res;
-        }
-
-        std::index_sequence_for<VArgs...> seqId{};
-
-        std::string parse_pack;
-
-        void * addr[SIZE];
-        PyObject * objects[SIZE];
-
-        for (unsigned i=0;i<SIZE;i++) {
-            parse_pack.push_back('O');
-            addr[i] = &objects[i];
-        }
-
-        if (! parseArguments_unpack(args, parse_pack.c_str(), seqId, addr)) {
-            res->setError("Cannot unpack parameters");
-            return res;
-        }
-
-        unsigned i=0;
-        ([&] {// Lambda loop over arguments
-//            const std::type_info & p = typeid(VArgs);
-            PyObject * arg_i = objects[i];
-            res->template createArgument<VArgs>(i, arg_i);
-            i++;
-        } (), ...);
-
-        return res;
+    static inline typename AssistPythonModule::ParsedArguments<VArgs...>::SPtr parseArguments(PyObject * args) {
+        return AssistPythonModule::ArgumentParsing::parseArguments<VArgs...>(args);
     }
-
-//    template<class T>
-//    static PyObject* createPyObject(T * obj) {
-//        PyWrapper::SPtr wrapper(new TPyWrapper<T>(obj));
-//        return AssistPythonModule::createPyObject(wrapper);
-//    }
-
-
 
     template<class T>
     static inline PyObject * makePy(const T & obj) {
-        return AssistPythonType::makePy<T>(obj);
+        return AssistPythonModule::AssistPythonType::makePy<T>(obj);
     }
 
     template<class T>
     static inline PyObject * makePyPtr(const T * obj, const std::type_info & derived = typeid(T)) {
-        return AssistPythonType::makePyPtr<T>(const_cast<T*>(obj),derived);
+        return AssistPythonModule::AssistPythonType::makePyPtr<T>(const_cast<T*>(obj),derived);
     }
 
     template<class T>
     static inline PyObject * makePyCpy(const T & obj) {
-        return AssistPythonType::makePyCpy<T>(obj);
+        return AssistPythonModule::AssistPythonType::makePyCpy<T>(obj);
     }
 
     template<typename T, typename... Args >
     static inline PyObject* makePyNew(Args&&... args) {
-        return AssistPythonType::makePyNew<T>(args...);
+        return AssistPythonModule::AssistPythonType::makePyNew<T>(args...);
     }
 
     template<typename T>
     static inline PyObject* makePyNew(T * obj) {
-        return AssistPythonType::makePyNew<T>(obj);
+        return AssistPythonModule::AssistPythonType::makePyNew<T>(obj);
     }
 
     class RegisterCommand {
@@ -214,23 +168,92 @@ public:
         RegisterCommand() {}
 
         template<class T>
-        RegisterCommand & add(const char * command, const char * help, PyWrapper::Function f) {
+        RegisterCommand & add(const char * command, const char * help, AssistPythonModule::SimpleFunctionBinding::FunctionBinding f) {
             AssistPythonModule::registerCommand<T>(command,help,f);
+            return *this;
+        }
+
+        template<class T,class... Vargs>
+        RegisterCommand & add_args(const char * command, const char * help, typename AssistPythonModule::ArgumentParsingFunctionBinding<T,Vargs...>::FunctionBinding f) {
+            AssistPythonModule::registerCommandArgs<T,Vargs...>(command,help,f);
             return *this;
         }
 
         operator int() { return 0; }
     };
-
-private:
-    template<std::size_t...  Idx>
-    static inline bool parseArguments_unpack(PyObject * args,
-                                             const char * str,
-                                             std::index_sequence<Idx...>,
-                                             void ** addr) {
-        return PyArg_ParseTuple(args, str, addr[Idx]...);
-    }
-
 };
+
+
+
+template<>
+inline PyArgument::UPtr AssistPythonModule::ArgumentCreator<double>::create(PyObject * obj) {
+    return PyArgument::UPtr(new SimpleArgument<double>(obj));
+}
+template<>
+inline PyArgument::UPtr AssistPythonModule::ArgumentCreator<unsigned>::create(PyObject * obj) {
+    return PyArgument::UPtr(new SimpleArgument<unsigned>(obj));
+}
+
+template<>
+inline PyArgument::UPtr AssistPythonModule::ArgumentCreator<int>::create(PyObject * obj) {
+    return PyArgument::UPtr(new SimpleArgument<int>(obj));
+}
+template<>
+inline PyArgument::UPtr AssistPythonModule::ArgumentCreator<float>::create(PyObject * obj) {
+    return PyArgument::UPtr(new SimpleArgument<float>(obj));
+}
+
+template<>
+inline PyArgument::UPtr AssistPythonModule::ArgumentCreator<std::string>::create(PyObject * obj) {
+    return PyArgument::UPtr(new SimpleArgument<std::string>(obj));
+}
+
+template<>
+inline PyArgument::UPtr AssistPythonModule::ArgumentCreator<bool>::create(PyObject * obj) {
+    return PyArgument::UPtr(new SimpleArgument<bool>(obj));
+}
+
+template<>
+inline PyArgument::UPtr AssistPythonModule::ArgumentCreator<PyArrayObject>::create(PyObject * obj) {
+    return PyArgument::UPtr(new ArrayArgument(obj));
+}
+
+template<>
+inline PyArgument::UPtr AssistPythonModule::ArgumentCreator<std::vector<double>>::create(PyObject * obj) {
+    return PyArgument::UPtr(new ArrayArgument(obj));
+}
+
+template<>
+inline PyArgument::UPtr AssistPythonModule::ArgumentCreator<Vec3d>::create(PyObject * obj) {
+    return PyArgument::UPtr(new ArrayArgument(obj));
+}
+
+template<>
+inline PyArgument::UPtr AssistPythonModule::ArgumentCreator<Rigid3d>::create(PyObject * obj) {
+    return PyArgument::UPtr(new ArrayArgument(obj));
+}
+
+template<>
+inline PyArgument::UPtr AssistPythonModule::ArgumentCreator<std::vector<Rigid3d>>::create(PyObject * obj) {
+    return PyArgument::UPtr(new ArrayArgument(obj));
+}
+
+template<>
+inline PyArgument::UPtr AssistPythonModule::ArgumentCreator<std::vector<Vec3d>>::create(PyObject * obj) {
+    return PyArgument::UPtr(new ArrayArgument(obj));
+}
+
+
+template<>
+inline PyArgument::UPtr AssistPythonModule::ArgumentCreator<std::vector<Vec2i>>::create(PyObject * obj) {
+    return PyArgument::UPtr(new ArrayArgument(obj));
+}
+
+template<>
+inline PyArgument::UPtr AssistPythonModule::ArgumentCreator<std::vector<Vec2u>>::create(PyObject * obj) {
+    return PyArgument::UPtr(new ArrayArgument(obj));
+}
+
+
 
 }

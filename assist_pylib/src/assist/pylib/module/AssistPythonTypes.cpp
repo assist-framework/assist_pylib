@@ -1,4 +1,4 @@
-#include <assist/pylib/AssistPythonTypes.h>
+#include <assist/pylib/module/AssistPythonTypes.h>
 #include <assist/pylib/AssistPython.h>
 #include <assist/core/factory/TypeConvFactory.h>
 
