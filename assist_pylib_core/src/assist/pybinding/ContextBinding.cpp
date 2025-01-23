@@ -6,6 +6,20 @@
 
 namespace assist::pylib::binding {
 
+int bind_rootNode_attr = AssistPython::RegisterAttribute()
+.add<assist::core::Context>([](PyWrapper * wrapper) {
+
+    wrapper->addAttribute("internalData",[](PyObject * self) -> PyObject * {
+        assist::core::Context * root = AssistPython::reinterpret_self<assist::core::Context>(self);
+        if (root == NULL) return AssistPython::returnError("Error the root context is not initialized");
+
+        auto & id = root->internalData();
+        return AssistPython::makePyPtr(&id);
+    });
+
+});
+
+
 int bind_rootNode = AssistPython::RegisterCommand()
 .add<assist::core::Context>("get_task", "Get an object from the graph",
 [] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {

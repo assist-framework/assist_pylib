@@ -27,37 +27,14 @@ public:
         std::string help;
     };
 
-    struct MapCommand {
-        typedef std::map<std::string,BaseFunctionBinding::SPtr> BindingMap;
-
-        std::string name;
-        BindingMap map; // list of commands with their respective <help msg, functions>
-        core::helper::CanCast::UPtr cast;
-    };
-
-    PyWrapper()
-    : m_nbmethods(0)
-    , m_type_name(NULL)
-    , m_methods(NULL) {}
-
-    virtual ~PyWrapper() {
-        free(m_type_name);
-        for (unsigned i=0;i<m_nbmethods;i++) {
-            free((char*) m_methods[i].ml_name);
-            free((char*) m_methods[i].ml_doc);
-        }
-        free(m_methods);
-    }
+    typedef std::function<PyObject*(PyObject*)> AttributesFunction;
+    typedef std::map<std::string, BaseFunctionBinding::SPtr> MapCommand;
 
     typedef std::shared_ptr<PyWrapper> SPtr;
 
-    inline char * getTypeName() { return m_type_name; }
-
-    inline PyMethodDef * getMethods() { return m_methods; }
+    inline const char * getTypeName() { return m_type_name.c_str(); }
 
     virtual void * getData() = 0;
-
-    inline unsigned getNbCommands() { return m_nbmethods; }
 
     virtual bool canCast(const std::type_info & info) = 0;
 
@@ -65,10 +42,13 @@ public:
 
     virtual const std::type_info & getTypeInfo() = 0;
 
+    const std::map<std::string,AttributesFunction > & getAttributes() { return m_attributes; }
+
+    void addAttribute(std::string n, AttributesFunction f) { m_attributes[n] = f; }
+
 protected:
-    unsigned m_nbmethods;
-    char * m_type_name;
-    PyMethodDef * m_methods;
+    std::string m_type_name;
+    std::map<std::string, AttributesFunction > m_attributes;
 };
 
 

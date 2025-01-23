@@ -39,33 +39,6 @@ private:
 class AssistPythonModule {
 public:
 
-
-    class PyWrapperInfo : public PyWrapper {
-    public:
-
-        PyWrapperInfo(const std::type_info & info,void * data)
-            : m_data(data)
-            , m_info(info){
-            AssistPythonModule::setUpCommand(this);
-        }
-
-        void * getData() { return m_data; }
-
-        bool canCast(const std::type_info & ) {
-            return false;
-        }
-
-        void doCast(const std::type_info & /*info*/,void ** buffer) override {
-            *buffer = NULL;
-        }
-
-        const std::type_info & getTypeInfo() override { return m_info; }
-
-    private:
-        void * m_data;
-        const std::type_info & m_info;
-    };
-
     template<class T>
     class TPyWrapper : public PyWrapper {
     public:
@@ -73,7 +46,9 @@ public:
         typedef std::shared_ptr<TPyWrapper<T> > SPtr;
 
         TPyWrapper(const std::type_info & t)
-            : m_derived_type(t) {}
+        : m_derived_type(t) {
+            m_type_name += "AssistObject." + assist::core::helper::NameDecoder::decodeFullName(t);
+        }
 
         bool canCast(const std::type_info & info) override {
             return core::helper::CanCast::create(info)->canCast(typeid(T));
@@ -100,9 +75,7 @@ public:
 
         TPyWrapperPtr(T * o, const std::type_info & d = typeid(T))
             : TPyWrapper<T>(d)
-            , m_object(o) {
-            AssistPythonModule::setUpCommand(this);
-        }
+            , m_object(o) {}
 
         T * getTData() { return m_object; }
 
@@ -117,9 +90,7 @@ public:
 
         TPyWrapperCpy(const T & o)
             : TPyWrapper<T>(typeid(T))
-            , m_object(o) {
-            AssistPythonModule::setUpCommand(this);
-        }
+            , m_object(o) {}
 
         T * getTData() { return m_object; }
 
@@ -133,9 +104,7 @@ public:
 
         TPyWrapperNew(T * obj)
             : TPyWrapper<T>(typeid(T))
-            , m_object(obj) {
-            AssistPythonModule::setUpCommand(this);
-        }
+            , m_object(obj) {}
 
         virtual ~TPyWrapperNew() {
             delete m_object;
@@ -522,8 +491,9 @@ public:
         }
     };
 
-
-    typedef std::unordered_map<const std::type_info *, PyWrapper::MapCommand> FactoryType; // bind cast function with list of commands
+    typedef std::unordered_map<const std::type_info *, PyWrapper::MapCommand> FactoryMethods; // bind cast function with list of commands
+    typedef std::unordered_map<const std::type_info *, std::vector<std::function<void(PyWrapper*)> > > FactoryAttributes; // bind cast function with list of commands
+    typedef std::map<const std::type_info *,std::vector<PyMethodDef> > FactoryMethodDef;
 
     static PyObject* createPyObject(PyWrapper::SPtr sptr);
 
@@ -547,81 +517,89 @@ public:
     }
 
     template<class T>
-    static inline void registerCommand(const char * command, const char * help, PyWrapper::Function f) {
-        PyWrapper::MapCommand & command_factory = getCommandFactory<T>();
-        std::string typeName = assist::core::helper::NameDecoder::decodeFullName(typeid(T));
+    static inline void registerAttribute(std::function<void(PyWrapper*)> f) {
+        getFactoryAttributes()[&typeid(T)].push_back(f);
+    }
 
-        if (command_factory.map.find(command) != command_factory.map.cend()) {
+    template<class T>
+    static inline void registerCommand(const char * command, const char * help, PyWrapper::Function f) {
+        PyWrapper::MapCommand & command_factory = getFactoryMethods()[&typeid(T)];
+
+        if (command_factory.find(command) != command_factory.cend()) {
+            std::string typeName = assist::core::helper::NameDecoder::decodeFullName(typeid(T));
             std::cerr << "Error, this command " << command << " is already registered for type " << typeName << std::endl;
             return;
         }
 
-        command_factory.name = typeName;
-        command_factory.map[command] = PyWrapper::BaseFunctionBinding::SPtr(new SimpleFunctionBinding(help,f));
+        command_factory[command] = PyWrapper::BaseFunctionBinding::SPtr(new SimpleFunctionBinding(help,f));
+
+        // update factory method def
+        // this is necessary if for instance a binding on an object was created -> creation of the methoddef map
+        // then a plugin is added with new binding of the object.
+        // in this case we need to completely recompute all the methods
+        // auto it = getFactoryMethodDef().find(&typeid(T));
+        getFactoryMethodDef().erase(&typeid(T));
     }
 
     template<class T,class... Vargs>
     static inline void registerCommandArgs(const char * command, const char * help, typename ArgumentParsingFunctionBinding<T,Vargs...>::FunctionBinding func) {
-        PyWrapper::MapCommand & command_factory = getCommandFactory<T>();
-        std::string typeName = assist::core::helper::NameDecoder::decodeFullName(typeid(T));
+        PyWrapper::MapCommand & command_factory = getFactoryMethods()[&typeid(T)];
 
-        if (command_factory.map.find(command) != command_factory.map.cend()) {
+        if (command_factory.find(command) != command_factory.cend()) {
+            std::string typeName = assist::core::helper::NameDecoder::decodeFullName(typeid(T));
             std::cerr << "Error, this command " << command << " is already registered for type " << typeName << std::endl;
             return;
         }
 
-        command_factory.name = typeName;
-        command_factory.map[command] = PyWrapper::BaseFunctionBinding::SPtr(new ArgumentParsingFunctionBinding(help,func));
+        command_factory[command] = PyWrapper::BaseFunctionBinding::SPtr(new ArgumentParsingFunctionBinding(help,func));
+
+        // update factory method def
+        // this is necessary if for instance a binding on an object was created -> creation of the methoddef map
+        // then a plugin is added with new binding of the object.
+        // in this case we need to completely recompute all the methods
+        // auto it = getFactoryMethodDef().find(&typeid(T));
+        getFactoryMethodDef().erase(&typeid(T));
     }
 
-    static void getCommands(PyWrapper * wrapper, PyWrapper::MapCommand::BindingMap & res);
+    // static void getCommands(PyWrapper * wrapper, PyWrapper::MapCommand & res);
 
     static std::vector<ModuleCommand> listPyCommands(const char * module);
 
-    static inline void setUpCommand(PyWrapper * wrapper) {
-        PyWrapper::MapCommand::BindingMap map;
-        AssistPythonModule::getCommands(wrapper,map);
+    static PyMethodDef * getMethodDef(const std::type_info * type) {
+        auto it = getFactoryMethodDef().find(type);
 
-        wrapper->m_nbmethods = map.size();
-        wrapper->m_methods = (PyMethodDef*) malloc(sizeof(PyMethodDef)*(wrapper->m_nbmethods+1));
-
-        unsigned id=0;
-        for (auto it=map.cbegin();it!=map.cend();it++) {
-            wrapper->m_methods[id].ml_name = strdup(it->first.c_str());
-            wrapper->m_methods[id].ml_meth = (PyCFunction) (void*)it->second->getFunction();
-            wrapper->m_methods[id].ml_flags = METH_VARARGS|METH_KEYWORDS;
-            wrapper->m_methods[id].ml_doc = strdup(it->second->getHelp().c_str());
-            id++;
-        }
-        wrapper->m_methods[id].ml_name = NULL;
-        wrapper->m_methods[id].ml_meth = NULL;
-        wrapper->m_methods[id].ml_flags = 0;
-        wrapper->m_methods[id].ml_doc = NULL;
-
-        std::string type = "AssistObject.";
-        type += assist::core::helper::NameDecoder::decodeFullName(wrapper->getTypeInfo());
-        wrapper->m_type_name = strdup(type.c_str());
+        if (it == getFactoryMethodDef().cend()) return build_method_def(type);
+        return it->second.data();
     }
 
-    static FactoryType & getFactory() {
-        static FactoryType * s_factory = NULL;
-        if (s_factory == NULL) s_factory = new FactoryType();
-        return *s_factory;
+    static FactoryMethods & getFactoryMethods() {
+        static FactoryMethods * s_factory_method = NULL;
+        if (s_factory_method == NULL) s_factory_method = new FactoryMethods();
+        return *s_factory_method;
+    }
+
+    static FactoryAttributes & getFactoryAttributes() {
+        static FactoryAttributes * s_factory_attributes = NULL;
+        if (s_factory_attributes == NULL) s_factory_attributes = new FactoryAttributes();
+        return *s_factory_attributes;
     }
 
 private:
-//    static PyWrapper::MapCommand::SPtr getCommandFactory(const std::type_info & p);
-    template<class T>
-    static PyWrapper::MapCommand & getCommandFactory() {
-        FactoryType & factory = AssistPythonModule::getFactory();
 
-        auto it = factory.find(&typeid(T));
-        if (it != factory.cend()) return it->second;
 
-        auto & res = factory[&typeid(T)];
-        res.cast = core::helper::CanCast::create(typeid(T));
-        return res;
+    //in this map we maintain the method def for the exact type of each component that will be created
+    //This avoid to cast all the binding factory every time we whant to create a new object.
+    //however we must recompute the factory map each time a binding is added
+    static FactoryMethodDef & getFactoryMethodDef() {
+        static FactoryMethodDef * s_fast_method = NULL;
+        if (s_fast_method == NULL) s_fast_method = new FactoryMethodDef();
+        return *s_fast_method;
     }
+
+
+    static PyMethodDef * build_method_def(const std::type_info * info);
+
+
 };
 
 using AssistPythonType=AssistPythonModule::AssistPythonType;

@@ -162,10 +162,20 @@ public:
         return AssistPythonModule::AssistPythonType::makePyNew<T>(obj);
     }
 
+    class RegisterAttribute {
+    public:
+        template<class T>
+        RegisterAttribute & add(std::function<void(PyWrapper*)> f) {
+            AssistPythonModule::registerAttribute<T>(f);
+            return *this;
+        }
+
+        operator int() { return 0; }
+
+    };
+
     class RegisterCommand {
     public:
-
-        RegisterCommand() {}
 
         template<class T>
         RegisterCommand & add(const char * command, const char * help, AssistPythonModule::SimpleFunctionBinding::FunctionBinding f) {
@@ -181,6 +191,22 @@ public:
 
         operator int() { return 0; }
     };
+
+
+    class RegisterAttributes {
+    public:
+
+        RegisterAttributes() {}
+
+        template<class T>
+        RegisterAttributes & add(std::function<void(T *, PyObject * pyobj)> f) {
+
+            return *this;
+        }
+
+        operator int() { return 0; }
+    };
+
 };
 
 

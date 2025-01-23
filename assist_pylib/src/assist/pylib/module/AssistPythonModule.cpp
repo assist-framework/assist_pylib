@@ -87,13 +87,118 @@ static PyTypeObject PyAssistObjectType = {
     .tp_vectorcall = 0
 };
 
+
+// static PyObject* assist_dir(PyObject* self, PyObject* ) {
+//     PyAssistObject* obj = (PyAssistObject*)self;
+//     PyObject* dir_list = PyList_New(0);
+//     if (!dir_list) return nullptr;
+
+//     // for (size_t i = 0; i < obj->attr_count; ++i) {
+//     //     if (obj->attributes[i]) {
+//     //         PyObject* attr_name = PyUnicode_FromFormat("attr_%zu", i);
+//     //         PyList_Append(dir_list, attr_name);
+//     //         Py_DECREF(attr_name);
+//     //     }
+//     // }
+//     return dir_list;
+// }
+
+static PyObject* assist_dir(PyObject* self, PyObject* ) {
+    PyAssistObject* obj = (PyAssistObject*)self;
+
+    // Créer une liste Python pour les noms d'attributs
+    PyObject* dir_list = PyList_New(0);
+    if (!dir_list) return nullptr;
+
+    // Ajouter les noms d'attributs dynamiques
+    for (auto it=obj->sptr->getAttributes().cbegin();it!=obj->sptr->getAttributes().cend();it++) {
+        PyObject* attr_name = AssistPythonType::makePy(it->first);
+        PyList_Append(dir_list, attr_name);
+        Py_DECREF(attr_name);
+    }
+
+    return dir_list;
+}
+
+static void initAttributes(PyWrapper::SPtr w) {
+    auto cast = core::helper::CanCast::create(w->getTypeInfo());
+
+    auto & factory = AssistPythonModule::getFactoryAttributes();
+    for (auto it=factory.cbegin();it!=factory.cend();it++) {
+        //first is the cast function
+        if (cast->canCast(*it->first)) {
+
+            auto & init_attributes = it->second;
+            for (unsigned i=0;i<init_attributes.size();i++) {
+                init_attributes[i](w.get());
+            }
+        }
+    }
+}
+
+PyMethodDef * AssistPythonModule::build_method_def(const std::type_info * info) {
+    std::vector<PyMethodDef> & methods = getFactoryMethodDef()[info];
+    methods.clear();
+
+    auto cast = core::helper::CanCast::create(*info);
+
+    const FactoryMethods & factory = getFactoryMethods();
+    for (auto it=factory.cbegin();it!=factory.cend();it++) {
+        //first is the cast function
+
+        if (cast->canCast(*it->first)) {
+            //If the cast function is ok then we append all the command (in the second) to the object
+
+            const PyWrapper::MapCommand & cast_commands = it->second;
+            for (auto it2=cast_commands.cbegin();it2!=cast_commands.cend();it2++) {
+                const std::string & command_name = it2->first;
+
+                methods.resize(methods.size()+1);
+                PyMethodDef & meth = methods[methods.size()-1];
+                meth.ml_name = strdup(command_name.c_str());
+                meth.ml_meth = (PyCFunction) (void*)it2->second->getFunction();
+                meth.ml_flags = METH_VARARGS|METH_KEYWORDS;
+                meth.ml_doc = strdup(it2->second->getHelp().c_str());
+            }
+        }
+    }
+
+
+    methods.resize(methods.size()+1);
+    PyMethodDef & meth_dir = methods[methods.size()-1];
+    meth_dir.ml_name = "__dir__";
+    meth_dir.ml_meth = (PyCFunction)assist_dir;
+    meth_dir.ml_flags = METH_NOARGS,
+    meth_dir.ml_doc = "List dynamic attributes";
+
+    methods.resize(methods.size()+1);
+    PyMethodDef & meth = methods[methods.size()-1];
+    meth.ml_name = NULL;
+    meth.ml_meth = NULL;
+    meth.ml_flags = 0;
+    meth.ml_doc = NULL;
+
+    return methods.data();
+}
+
+static PyObject* assist_getattro(PyObject* self, PyObject* name) {
+    PyAssistObject* obj = (PyAssistObject*)self;
+    const char* c_string = PyUnicode_AsUTF8(name);
+
+    auto map = obj->sptr->getAttributes();
+    auto it = map.find(c_string);
+    if (it != map.cend()) return it->second(self);
+    return PyObject_GenericGetAttr(self, name);
+}
+
 PyObject * getPyAssistObjectType(PyWrapper::SPtr wrapper) {
+    PyMethodDef * methods = AssistPythonModule::getMethodDef(&wrapper->getTypeInfo());
+
     PyType_Slot my_slots[] = {
-//        { Py_tp_doc, wrapper->getTypeName() },
+        // { Py_tp_doc, (void*) wrapper->getTypeName() },
         { Py_tp_base, &PyAssistObjectType },
-        { Py_tp_methods, wrapper->getMethods() },
-//        { Py_tp_getattr, (void*) &PyObject_GenericGetAttr },
-//        { Py_tp_getattro, (void*) &PyObject_GenericGetAttr },
+        { Py_tp_methods, methods },
+        { Py_tp_getattro, (void*)assist_getattro},
         { 0 },
     };
 
@@ -123,6 +228,9 @@ PyObject* AssistPythonModule::createPyObject(PyWrapper::SPtr sptr) {
 
     PyAssistObject * Assist = reinterpret_cast<PyAssistObject*>(pInst);
     Assist->sptr=sptr;
+
+    initAttributes(Assist->sptr);
+
 //    Py_INCREF(pInst);
     DEBUG_PRINT("ALLOC OBJECT : " << (long) pInst << " type = " << Assist->sptr->getTypeName());
     return pInst;
@@ -140,9 +248,6 @@ PyWrapper::SPtr AssistPythonModule::reinterpret_base(PyObject * self) {
     std::cout << "The shared ptr is null" << std::endl;
     return NULL;
 }
-
-
-
 
 
 int ModuleCommand::getNbArguments() {
@@ -219,32 +324,6 @@ std::vector<ModuleCommand> AssistPythonModule::listPyCommands(const char * modul
 
     return res;
 }
-
-void AssistPythonModule::getCommands(PyWrapper *wrapper, PyWrapper::MapCommand::BindingMap & res) {
-    const FactoryType & factory = getFactory();
-
-
-    for (auto it=factory.cbegin();it!=factory.cend();it++) {
-        //first is the cast function
-
-        if (it->second.cast->canCast(wrapper->getTypeInfo())) {
-            //If the cast function is ok then we append all the command (in the second) to the object
-
-            const PyWrapper::MapCommand & cast_commands = it->second;
-            for (auto it2=cast_commands.map.cbegin();it2!=cast_commands.map.cend();it2++) {
-                const std::string & command_name = it2->first;
-
-                if (res.find(command_name) != res.end()) {
-                    std::cerr << "Warning the command " << command_name << " is registered several times for the object" << std::endl;
-                }
-
-                res[command_name] = it2->second;
-            }
-        }
-    }
-}
-
-
 
 PyObject * assist_load_plugin(PyObject */*self*/, PyObject * args) {
     auto pargs = AssistPython::parseArguments<std::string>(args);
