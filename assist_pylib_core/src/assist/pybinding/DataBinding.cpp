@@ -46,18 +46,18 @@ int bind_data = AssistPython::RegisterCommand()
     return AssistPython::returnNone();
 })
 
-.add<assist::core::BaseDataContainer>("print_listeners", "Get an object from the graph",
-[] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
-//    auto pargs = AssistPython::parseArguments<>(args);
-//    if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
+// .add<assist::core::BaseDataContainer>("print_listeners", "Get an object from the graph",
+// [] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
+// //    auto pargs = AssistPython::parseArguments<>(args);
+// //    if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
 
-    assist::core::BaseDataContainer * data = AssistPython::reinterpret_self<assist::core::BaseDataContainer>(self);
-    for (auto it=data->m_listeners.cbegin();it!=data->m_listeners.cend();it++) {
-        std::cout << (*it) << std::endl;
-    }
+//     assist::core::BaseDataContainer * data = AssistPython::reinterpret_self<assist::core::BaseDataContainer>(self);
+//     for (auto it=data->m_listeners.cbegin();it!=data->m_listeners.cend();it++) {
+//         std::cout << (*it) << std::endl;
+//     }
 
-    return AssistPython::returnNone();
-})
+//     return AssistPython::returnNone();
+// })
 
 ;
 

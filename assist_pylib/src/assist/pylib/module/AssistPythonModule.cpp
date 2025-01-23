@@ -107,13 +107,13 @@ PyMethodDef * AssistPythonModule::build_method_def(const std::type_info * info) 
     std::vector<PyMethodDef> & methods = getFactoryMethodDef()[info];
     methods.clear();
 
-    auto cast = core::helper::CanCast::create(*info);
 
     const FactoryMethods & factory = getFactoryMethods();
     for (auto it=factory.cbegin();it!=factory.cend();it++) {
         //first is the cast function
 
-        if (cast->canCast(*it->first)) {
+        auto cast = core::helper::CanCast::create(*it->first);
+        if (cast->canCast(*info)) {
             //If the cast function is ok then we append all the command (in the second) to the object
 
             const PyWrapper::MapCommand & cast_commands = it->second;
