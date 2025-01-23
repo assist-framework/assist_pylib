@@ -280,11 +280,6 @@ public:
             return ptr;
         }
 
-        //    template<int S>
-        //    inline std::tuple_element_t<S, std::tuple<VArgs...>> * get() {
-        //        return (std::tuple_element_t<S, std::tuple<VArgs...>> *) m_arguments[S]->data();
-        //    }
-
         std::string error() {
             if (m_error.size()) return m_error;
 
@@ -319,9 +314,23 @@ public:
             m_arguments[i] = ArgumentCreator<T>::create(obj);
         }
 
+        // Fonction pour appeler une fonction avec les arguments
+        template <typename F, typename ROOT>
+        PyObject* callWithArguments(F&& f, ROOT* root) {
+            // Déplier les arguments et appeler la fonction avec les arguments extraits
+            return callWithArgumentsHelper(std::forward<F>(f), root, std::index_sequence_for<VArgs...>{});
+        }
+
     private:
         PyArgument::UPtr m_arguments[sizeof...(VArgs)];
         std::string m_error;
+
+        // Helper pour déplier les arguments et appeler la fonction
+        template <typename F, typename ROOT, std::size_t... I>
+        PyObject* callWithArgumentsHelper(F&& f, ROOT* root, std::index_sequence<I...>) {
+            // Déplier les arguments de façon sécurisée
+            return f(root, *get<I>()...);
+        }
     };
 
     class ArgumentParsing {
@@ -398,7 +407,7 @@ public:
     template<class SELF, class... ARGS>
     class ArgumentParsingFunctionBinding : public PyWrapper::BaseFunctionBinding {
     public:
-        typedef PyObject* (*FunctionBinding)(SELF *, ParsedArguments<ARGS...> * args);
+        typedef PyObject* (*FunctionBinding)(SELF *, ARGS &...);
 
         ArgumentParsingFunctionBinding(std::string h, FunctionBinding c) {
             this->help = h;
@@ -474,7 +483,6 @@ public:
             return s_functions_parsed;
         }
 
-
         static PyObject * target_function_wrapper(PyObject * self,PyObject * args,PyObject * /*kword*/,void * call_fct) {
             SELF * root = AssistPythonModule::reinterpret_self<SELF>(self);
             if (root == NULL) return AssistPythonModule::returnError("Cannot cast Sefl");
@@ -487,7 +495,7 @@ public:
                 return AssistPythonModule::returnError("Cannot find binding wrapper");
             }
             FunctionBinding fct = it->second;
-            return fct(root,pargs.get());
+            return pargs->callWithArguments(fct, root);
         }
     };
 

@@ -189,17 +189,9 @@ int bind_rootNode = AssistPython::RegisterCommand()
     return AssistPython::returnNone();
 })
 
-.add<assist::core::Context>("load_scene", "Load a XML file",
-[] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
-    auto pargs = AssistPython::parseArguments<std::string>(args);
-    if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
-    std::string * filename = pargs->get<0>();
-
-    assist::core::Context * root = AssistPython::reinterpret_self<assist::core::Context>(self);
-    if (root == NULL) return AssistPython::returnError("Error the root context is not initialized");
-
-    root->loadXML(*filename);
-
+.add_args<assist::core::Context, std::string>("load_scene", "Load a XML file",
+[] (assist::core::Context * root, std::string & filename) -> PyObject * {
+    root->loadXML(filename);
     return AssistPython::returnNone();
 })
 
@@ -214,9 +206,9 @@ int bind_rootNode = AssistPython::RegisterCommand()
 })
 
 
-.add_args<assist::core::Context,std::string>("test_string", "Clear the graph",
-[] (assist::core::Context * self, AssistPythonModule::ParsedArguments<std::string> * args) -> PyObject * {
-    std::cout << "Arg : " << *args->get<0>() << std::endl;
+.add_args<assist::core::Context, std::string>("test_string", "Clear the graph",
+[] (assist::core::Context * self, std::string & args) -> PyObject * {
+    std::cout << "Arg : " << args << std::endl;
     return AssistPython::returnNone();
 })
 ;
