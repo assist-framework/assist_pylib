@@ -16,7 +16,8 @@ namespace assist::pylib {
 class PyWrapper {
     friend class AssistPythonModule;
 public:
-    typedef PyObject * (*Function) (PyObject * ,PyObject *,PyObject * );
+    typedef PyObject * (*MethodFunction) (PyObject * ,PyObject *,PyObject * );
+    typedef PyObject * (*AttributeFunction) (PyObject * , const char* );
 
     class BaseFunctionBinding {
     public :
@@ -27,7 +28,20 @@ public:
         std::string help;
     };
 
-    typedef std::function<PyObject*(PyObject*)> AttributesFunction;
+    class AttributeBinding {
+    public:
+        PyCFunction getFunction() { return fct; }
+        const std::string & getHelp() { return help; }
+
+        std::string help;
+        PyCFunction fct;
+    };
+
+    PyWrapper() {
+        addSentinel();
+    }
+
+    // typedef  AttributesFunction;
     typedef std::map<std::string, BaseFunctionBinding::SPtr> MapCommand;
 
     typedef std::shared_ptr<PyWrapper> SPtr;
@@ -40,15 +54,45 @@ public:
 
     virtual void doCast(const std::type_info & info,void ** buffer) = 0;
 
+    template<class C>
+    C * doCast() {
+        C * res;
+        doCast(typeid(C),(void**) &res);
+        return res;
+    }
+
     virtual const std::type_info & getTypeInfo() = 0;
 
-    const std::map<std::string,AttributesFunction > & getAttributes() { return m_attributes; }
+    // const std::map<std::string,AttributeBinding > & getAttributes() { return m_attributes; }
 
-    void addAttribute(std::string n, AttributesFunction f) { m_attributes[n] = f; }
+    void addAttribute(std::string n, std::string doc, AttributeFunction f) {
+        PyGetSetDef & getset = m_getset[m_getset.size()-1];
+
+        getset.closure = strdup(n.c_str());
+        getset.doc = strdup(doc.c_str());
+        getset.name = strdup(n.c_str());
+        getset.get = (getter) f;
+        getset.set = NULL;
+
+        addSentinel();
+    }
+
+    PyGetSetDef * dynamic_getset() { return m_getset.data(); }
 
 protected:
     std::string m_type_name;
-    std::map<std::string, AttributesFunction > m_attributes;
+    // std::map<std::string, AttributeBinding > m_attributes;
+    std::vector<PyGetSetDef> m_getset;
+
+    void addSentinel() {
+        m_getset.resize(m_getset.size()+1);
+        PyGetSetDef & getset = m_getset[m_getset.size()-1];
+        getset.closure = NULL;
+        getset.doc = NULL;
+        getset.get = NULL;
+        getset.name = NULL;
+        getset.set = NULL;
+    }
 };
 
 

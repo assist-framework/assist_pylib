@@ -103,39 +103,6 @@ static PyTypeObject PyAssistObjectType = {
 //     return dir_list;
 // }
 
-static PyObject* assist_dir(PyObject* self, PyObject* ) {
-    PyAssistObject* obj = (PyAssistObject*)self;
-
-    // Créer une liste Python pour les noms d'attributs
-    PyObject* dir_list = PyList_New(0);
-    if (!dir_list) return nullptr;
-
-    // Ajouter les noms d'attributs dynamiques
-    for (auto it=obj->sptr->getAttributes().cbegin();it!=obj->sptr->getAttributes().cend();it++) {
-        PyObject* attr_name = AssistPythonType::makePy(it->first);
-        PyList_Append(dir_list, attr_name);
-        Py_DECREF(attr_name);
-    }
-
-    return dir_list;
-}
-
-static void initAttributes(PyWrapper::SPtr w) {
-    auto cast = core::helper::CanCast::create(w->getTypeInfo());
-
-    auto & factory = AssistPythonModule::getFactoryAttributes();
-    for (auto it=factory.cbegin();it!=factory.cend();it++) {
-        //first is the cast function
-        if (cast->canCast(*it->first)) {
-
-            auto & init_attributes = it->second;
-            for (unsigned i=0;i<init_attributes.size();i++) {
-                init_attributes[i](w.get());
-            }
-        }
-    }
-}
-
 PyMethodDef * AssistPythonModule::build_method_def(const std::type_info * info) {
     std::vector<PyMethodDef> & methods = getFactoryMethodDef()[info];
     methods.clear();
@@ -163,14 +130,6 @@ PyMethodDef * AssistPythonModule::build_method_def(const std::type_info * info) 
         }
     }
 
-
-    methods.resize(methods.size()+1);
-    PyMethodDef & meth_dir = methods[methods.size()-1];
-    meth_dir.ml_name = "__dir__";
-    meth_dir.ml_meth = (PyCFunction)assist_dir;
-    meth_dir.ml_flags = METH_NOARGS,
-    meth_dir.ml_doc = "List dynamic attributes";
-
     methods.resize(methods.size()+1);
     PyMethodDef & meth = methods[methods.size()-1];
     meth.ml_name = NULL;
@@ -181,24 +140,83 @@ PyMethodDef * AssistPythonModule::build_method_def(const std::type_info * info) 
     return methods.data();
 }
 
-static PyObject* assist_getattro(PyObject* self, PyObject* name) {
-    PyAssistObject* obj = (PyAssistObject*)self;
-    const char* c_string = PyUnicode_AsUTF8(name);
+// static PyObject* assist_getattro(PyObject* self, PyObject* name) {
+//     PyAssistObject* obj = (PyAssistObject*)self;
+//     const char* c_string = PyUnicode_AsUTF8(name);
 
-    auto map = obj->sptr->getAttributes();
-    auto it = map.find(c_string);
-    if (it != map.cend()) return it->second(self);
-    return PyObject_GenericGetAttr(self, name);
+//     auto map = obj->sptr->getAttributes();
+//     auto it = map.find(c_string);
+//     if (it != map.cend()) return it->second(self);
+//     return PyObject_GenericGetAttr(self, name);
+// }
+
+
+// static PyObject* get_dynamic_attribute(PyObject* self, void* closure) {
+//     const char* name = (const char*)closure;
+//     PyAssistObject* obj = (PyAssistObject*)self;
+
+//     // Récupérer l'attribut dynamique
+//     PyObject* value = obj->sptr->getAttribute(name);
+//     if (value) {
+//         Py_INCREF(value);
+//         return value;
+//     }
+//     PyErr_SetString(PyExc_AttributeError, "Attribute not found");
+//     return nullptr;
+// }
+
+// static int set_dynamic_attribute(PyObject* self, PyObject* value, void* closure) {
+//     const char* name = (const char*)closure;
+//     PyAssistObject* obj = (PyAssistObject*)self;
+
+//     // Définir l'attribut dynamique
+//     if (obj->sptr->setAttribute(name, value) == 0) {
+//         return 0;
+//     }
+//     PyErr_SetString(PyExc_AttributeError, "Failed to set attribute");
+//     return -1;
+// }
+
+// static PyGetSetDef dynamic_getset[] = {
+//     {"attr1", (getter)get_dynamic_attribute, (setter)set_dynamic_attribute, "Dynamic attribute 1", (void*)"attr1"},
+//     {"attr2", (getter)get_dynamic_attribute, (setter)set_dynamic_attribute, "Dynamic attribute 2", (void*)"attr2"},
+//     {nullptr}  // Terminaison
+// };
+
+// PyType_Slot my_slots[] = {
+//     {Py_tp_getset, dynamic_getset},
+//     {Py_tp_base, &PyAssistObjectType},
+//     {Py_tp_methods, methods},
+//     {0},
+//     };
+
+static void initAttributes(PyWrapper::SPtr w) {
+    auto cast = core::helper::CanCast::create(w->getTypeInfo());
+
+    auto & factory = AssistPythonModule::getFactoryAttributes();
+    for (auto it=factory.cbegin();it!=factory.cend();it++) {
+        //first is the cast function
+        if (cast->canCast(*it->first)) {
+            auto & init_attributes = it->second;
+            for (unsigned i=0;i<init_attributes.size();i++) {
+                init_attributes[i](w.get());
+            }
+        }
+    }
 }
 
+
 PyObject * getPyAssistObjectType(PyWrapper::SPtr wrapper) {
+    initAttributes(wrapper);
+
     PyMethodDef * methods = AssistPythonModule::getMethodDef(&wrapper->getTypeInfo());
 
     PyType_Slot my_slots[] = {
         // { Py_tp_doc, (void*) wrapper->getTypeName() },
         { Py_tp_base, &PyAssistObjectType },
         { Py_tp_methods, methods },
-        { Py_tp_getattro, (void*)assist_getattro},
+        // { Py_tp_getattro, (void*)assist_getattro},
+        {Py_tp_getset, wrapper->dynamic_getset()},
         { 0 },
     };
 
@@ -212,6 +230,10 @@ PyObject * getPyAssistObjectType(PyWrapper::SPtr wrapper) {
 
 
 PyObject* AssistPythonModule::createPyObject(PyWrapper::SPtr sptr) {
+    AssistPythonModule::init_getset(sptr.get()); //create list of attributew from the wrapper
+    //this is done before the creation of ŷthon object since we need to know all attribute to initial the structure
+
+
 #ifdef OLD_ATTTRO
     PyObject * pInst = PyObject_CallObject((PyObject *)&PyAssistObjectType, NULL);
 #else
@@ -228,8 +250,6 @@ PyObject* AssistPythonModule::createPyObject(PyWrapper::SPtr sptr) {
 
     PyAssistObject * Assist = reinterpret_cast<PyAssistObject*>(pInst);
     Assist->sptr=sptr;
-
-    initAttributes(Assist->sptr);
 
 //    Py_INCREF(pInst);
     DEBUG_PRINT("ALLOC OBJECT : " << (long) pInst << " type = " << Assist->sptr->getTypeName());

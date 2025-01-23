@@ -74,8 +74,8 @@ public:
     public:
 
         TPyWrapperPtr(T * o, const std::type_info & d = typeid(T))
-            : TPyWrapper<T>(d)
-            , m_object(o) {}
+        : TPyWrapper<T>(d)
+        , m_object(o) {}
 
         T * getTData() { return m_object; }
 
@@ -89,8 +89,8 @@ public:
     public:
 
         TPyWrapperCpy(const T & o)
-            : TPyWrapper<T>(typeid(T))
-            , m_object(o) {}
+        : TPyWrapper<T>(typeid(T))
+        , m_object(o) {}
 
         T * getTData() { return m_object; }
 
@@ -103,8 +103,8 @@ public:
     public:
 
         TPyWrapperNew(T * obj)
-            : TPyWrapper<T>(typeid(T))
-            , m_object(obj) {}
+        : TPyWrapper<T>(typeid(T))
+        , m_object(obj) {}
 
         virtual ~TPyWrapperNew() {
             delete m_object;
@@ -382,7 +382,7 @@ public:
 
     class SimpleFunctionBinding : public PyWrapper::BaseFunctionBinding {
     public:
-        typedef PyWrapper::Function FunctionBinding;
+        typedef PyWrapper::MethodFunction FunctionBinding;
 
         SimpleFunctionBinding(std::string h, FunctionBinding c) {
             this->help = h;
@@ -392,7 +392,7 @@ public:
         PyCFunction getFunction() override { return (PyCFunction) command;}
 
     private:
-        PyWrapper::Function command;
+        PyWrapper::MethodFunction command;
     };
 
     template<class SELF, class... ARGS>
@@ -522,7 +522,7 @@ public:
     }
 
     template<class T>
-    static inline void registerCommand(const char * command, const char * help, PyWrapper::Function f) {
+    static inline void registerCommand(const char * command, const char * help, PyWrapper::MethodFunction f) {
         PyWrapper::MapCommand & command_factory = getFactoryMethods()[&typeid(T)];
 
         if (command_factory.find(command) != command_factory.cend()) {
@@ -582,6 +582,22 @@ public:
         static FactoryAttributes * s_factory_attributes = NULL;
         if (s_factory_attributes == NULL) s_factory_attributes = new FactoryAttributes();
         return *s_factory_attributes;
+    }
+
+    static void init_getset(PyWrapper * w) {
+        auto cast = core::helper::CanCast::create(w->getTypeInfo());
+
+        auto & factory = AssistPythonModule::getFactoryAttributes();
+        for (auto it=factory.cbegin();it!=factory.cend();it++) {
+            //first is the cast function
+            if (cast->canCast(*it->first)) {
+
+                auto & init_attributes = it->second;
+                for (unsigned i=0;i<init_attributes.size();i++) {
+                    init_attributes[i](w);
+                }
+            }
+        }
     }
 
 private:
