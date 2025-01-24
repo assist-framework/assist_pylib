@@ -417,6 +417,40 @@ static void initNumpy() {
 #endif
 }
 
+void AssistPythonModule::make_module_available(PyObject * module) {
+    // Charger le module
+    if (module == nullptr) return;
+
+    // Accéder à l'attribut "__name__" du module
+    PyObject* nameObj = PyObject_GetAttrString(module, "__name__");
+    if (nameObj == NULL) return;
+
+    // Convertir la chaîne unicode en chaîne C
+    const char* module_name = PyUnicode_AsUTF8(nameObj);
+
+
+    // Ajouter le module à sys.modules
+    PyObject* sys_modules = PyImport_GetModuleDict();
+    if (sys_modules == nullptr) {
+        std::cerr << "Failed to get sys.modules" << std::endl;
+        return;
+    }
+    PyDict_SetItemString(sys_modules, module_name, module);
+
+    // Injecter le module dans l'espace global de l'interpréteur
+    PyObject* main_module = PyImport_AddModule("__main__");
+    if (main_module != nullptr) {
+        PyObject* globals = PyModule_GetDict(main_module);
+        if (globals != nullptr) {
+            PyDict_SetItemString(globals, module_name, module);
+        }
+    }
+
+    std::cout << "[Python] " << module_name << " is imported and available as module " << std::endl;
+
+    Py_DECREF(nameObj);
+}
+
 PyMODINIT_FUNC PyInit_libassist_pylib(void) {
     if (PyType_Ready(&PyAssistObjectType) < 0) return NULL;
 
@@ -429,7 +463,7 @@ PyMODINIT_FUNC PyInit_libassist_pylib(void) {
 
     static struct PyModuleDef libassist_pylibModule = {
         PyModuleDef_HEAD_INIT,
-        "libassist_pylib",   /* name of module */
+        "pylib",   /* name of module */
         NULL, /* module documentation, may be NULL */
         -1,       /* size of per-interpreter state of the module,
                      or -1 if the module keeps state in global variables. */
@@ -440,8 +474,7 @@ PyMODINIT_FUNC PyInit_libassist_pylib(void) {
         NULL
     };
 
-    static PyObject* s_assistModule = NULL;
-    s_assistModule = PyModule_Create(&libassist_pylibModule);
+    static PyObject* s_assistModule = PyModule_Create(&libassist_pylibModule);
     if (s_assistModule == NULL) {
         std::cerr << "Cannot create python module" << std::endl;
         return NULL;
@@ -458,27 +491,16 @@ void AssistPythonModule::initModule() {
     //solve the unlinked to dynamic lib of python
     dlopen("libpython3.12.so.1.0", RTLD_GLOBAL | RTLD_NOW );
 
-    // wchar_t name[] = L"libassist_pylib";
-    // Py_SetProgramName(name);
-    PyStatus status;
-    PyConfig config;
-    // config.program_name = name;
-    PyConfig_InitPythonConfig(&config);
-    status = PyConfig_SetBytesString(&config, &config.program_name, "assist");
-    if (PyStatus_Exception(status)) {
-        return;
-    }
+    PyImport_AppendInittab("pylib", &PyInit_libassist_pylib);
 
-    PyImport_AppendInittab("libassist_pylib", &PyInit_libassist_pylib);
     Py_Initialize();
 
     PyRun_SimpleString("import sys");
 
     initNumpy();
 
-//    PyRun_SimpleString("import libassist_pylib as pylib");
-
-    assist::core::helper::PluginRepository::auto_load();
+    PyObject* module = PyInit_libassist_pylib();
+    make_module_available(module);
 }
 
 

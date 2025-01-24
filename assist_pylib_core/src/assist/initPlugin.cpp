@@ -53,7 +53,8 @@ static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
 //	PyRun_SimpleString("import libassist_pybinding_general as pybinding_general");
 //    _import_array();
-    AssistPythonModule::initModule();
+    // AssistPythonModule::initModule();
+    AssistPythonModule::make_module_available(PyInit_libassist_pylib_core());
 }
 
 }

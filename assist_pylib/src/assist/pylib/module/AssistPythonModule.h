@@ -608,6 +608,8 @@ public:
         }
     }
 
+    static void make_module_available(PyObject * module);
+
 private:
 
 
