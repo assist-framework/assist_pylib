@@ -15,6 +15,41 @@
 
 namespace assist::pylib::binding {
 
+static void set_attribute_tasknode(PyWrapper * wrapper) {
+    assist::core::TaskNode * task = wrapper->doCast<assist::core::TaskNode>();
+
+    for (auto it=task->getInputLinks().cbegin();it!=task->getInputLinks().cend();it++) {
+        auto * link = (*it).get();
+        wrapper->addAttribute(link->getName(),link->getHelp(),
+        [](PyObject * self,const char * name) -> PyObject* {
+            assist::core::TaskNode * node = AssistPython::reinterpret_self<assist::core::TaskNode>(self);
+            if (node == NULL) return AssistPython::returnError("Self is no a TaskNode");
+
+            auto link = node->getInputLink(name).lock();
+
+            if (link) return AssistPythonType::makePyPtr(link.get());
+            else return AssistPython::returnError(std::string("InputLink ") + std::string(name) + " does not exists");
+        });
+    }
+
+    for (auto it=task->getOutputLinks().cbegin();it!=task->getOutputLinks().cend();it++) {
+        auto * link = (*it).get();
+        wrapper->addAttribute(link->getName(),link->getHelp(),
+        [](PyObject * self,const char * name) -> PyObject* {
+            assist::core::TaskNode * node = AssistPython::reinterpret_self<assist::core::TaskNode>(self);
+            if (node == NULL) return AssistPython::returnError("Self is no a TaskNode");
+
+            auto link = node->getOutputLink(name).lock();
+
+            if (link) return AssistPythonType::makePyPtr(link.get());
+            else return AssistPython::returnError(std::string("OutputLink ") + std::string(name) + " does not exists");
+        });
+    }
+}
+
+int bind_task_attribute = AssistPython::RegisterAttribute()
+.add<assist::core::TaskNode>(&set_attribute_tasknode);
+
 int bind_task = AssistPython::RegisterCommand()
 .add<assist::core::TaskNode>("get_param", "Get  a pointer to a parameter of the task",
 [] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {

@@ -63,7 +63,7 @@ AssistPython::RegisterCommand()
     if (link==NULL)
         return AssistPython::returnError("Cannot cast self pointer to BaseDataLink");
 
-    link->addInput(data);
+    link->addOutput(data);
 //    if (assist::core::BaseDataLinkIn* in = dynamic_cast<assist::core::BaseDataLinkIn*>(link)) task->registerInputLink(in);
 //    else if (assist::core::BaseDataLinkOut* out = dynamic_cast<assist::core::BaseDataLinkOut*>(link)) task->registerOutputLink(out);
 //    else return AssistPython::returnError("Error the type of the link is unknown");
