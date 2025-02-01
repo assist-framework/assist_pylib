@@ -45,6 +45,20 @@ static void set_attribute_tasknode(PyWrapper * wrapper) {
             else return AssistPython::returnError(std::string("OutputLink ") + std::string(name) + " does not exists");
         });
     }
+
+    for (auto it=task->getOutputSignals().cbegin();it!=task->getOutputSignals().cend();it++) {
+        auto * link = (*it).get();
+        wrapper->addAttribute(link->getName(),link->getHelp(),
+        [](PyObject * self,const char * name) -> PyObject* {
+          assist::core::TaskNode * node = AssistPython::reinterpret_self<assist::core::TaskNode>(self);
+          if (node == NULL) return AssistPython::returnError("Self is no a TaskNode");
+
+          auto link = node->getOutputSignal(name).lock();
+
+          if (link) return AssistPythonType::makePyPtr(link.get());
+          else return AssistPython::returnError(std::string("SignalOut ") + std::string(name) + " does not exists");
+        });
+    }
 }
 
 int bind_task_attribute = AssistPython::RegisterAttribute()

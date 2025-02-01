@@ -50,18 +50,9 @@ public:
             m_type_name += "AssistObject." + assist::core::helper::NameDecoder::decodeFullName(t);
         }
 
-        bool canCast(const std::type_info & info) override {
-            return core::helper::CanCast::create(info)->canCast(typeid(T));
-        }
-
         void * getData() { return getTData(); }
 
         virtual T * getTData() = 0;
-
-        virtual void doCast(const std::type_info & info,void ** buffer) {
-            core::helper::CanCast::UPtr cast = core::helper::CanCast::create(info);
-            cast->doCast(typeid(T),buffer,getTData());
-        }
 
         const std::type_info & getTypeInfo() override { return m_derived_type; }
 
@@ -187,7 +178,7 @@ public:
             }
             //		std::cout<<"WrapperArgument 2 : "<<core::helper::NameDecoder::decodeFullName(typeid(T))<<std::endl;
 
-            if (!m_wrapper->canCast(typeid(T))) {
+            if (! m_wrapper->doCast(typeid(T))) {
                 std::stringstream str_err;
                 str_err << core::helper::NameDecoder::decodeFullName(typeid(T)) <<
                     " is required but " << m_wrapper->getTypeName() << " is provided ";
@@ -198,7 +189,7 @@ public:
         }
 
         void doCast(const std::type_info & info,void ** buffer) override {
-            m_wrapper->doCast(info,buffer);
+            *buffer = m_wrapper->doCast(info);
         }
 
     private:
@@ -511,10 +502,7 @@ public:
     static inline T * reinterpret_self(PyObject * self) {
         PyWrapper::SPtr base = AssistPythonModule::reinterpret_base(self);
         if (base==NULL) return NULL;
-
-        T * res;
-        base->doCast(typeid(T),(void**) &res);
-        return res;
+        return base->doCast<T>();
     }
 
     static void initModule();
@@ -573,10 +561,10 @@ public:
 
     static std::vector<ModuleCommand> listPyCommands(const char * module);
 
-    static PyMethodDef * getMethodDef(const std::type_info * type) {
-        auto it = getFactoryMethodDef().find(type);
+    static PyMethodDef * getMethodDef(PyWrapper::SPtr wrapper) {
+        auto it = getFactoryMethodDef().find(&wrapper->getTypeInfo());
 
-        if (it == getFactoryMethodDef().cend()) return build_method_def(type);
+        if (it == getFactoryMethodDef().cend()) return build_method_def(wrapper);
         return it->second.data();
     }
 
@@ -593,12 +581,10 @@ public:
     }
 
     static void init_getset(PyWrapper * w) {
-        auto cast = core::helper::CanCast::create(w->getTypeInfo());
-
         auto & factory = AssistPythonModule::getFactoryAttributes();
         for (auto it=factory.cbegin();it!=factory.cend();it++) {
             //first is the cast function
-            if (cast->canCast(*it->first)) {
+            if (w->doCast(*it->first)) {
 
                 auto & init_attributes = it->second;
                 for (unsigned i=0;i<init_attributes.size();i++) {
@@ -623,7 +609,7 @@ private:
     }
 
 
-    static PyMethodDef * build_method_def(const std::type_info * info);
+    static PyMethodDef * build_method_def(PyWrapper::SPtr wrapper);
 
 
 };

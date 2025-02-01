@@ -103,8 +103,8 @@ static PyTypeObject PyAssistObjectType = {
 //     return dir_list;
 // }
 
-PyMethodDef * AssistPythonModule::build_method_def(const std::type_info * info) {
-    std::vector<PyMethodDef> & methods = getFactoryMethodDef()[info];
+PyMethodDef * AssistPythonModule::build_method_def(PyWrapper::SPtr wrapper) {
+    std::vector<PyMethodDef> & methods = getFactoryMethodDef()[&wrapper->getTypeInfo()];
     methods.clear();
 
 
@@ -112,8 +112,7 @@ PyMethodDef * AssistPythonModule::build_method_def(const std::type_info * info) 
     for (auto it=factory.cbegin();it!=factory.cend();it++) {
         //first is the cast function
 
-        auto cast = core::helper::CanCast::create(*it->first);
-        if (cast->canCast(*info)) {
+        if (wrapper->doCast(*it->first)) {
             //If the cast function is ok then we append all the command (in the second) to the object
 
             const PyWrapper::MapCommand & cast_commands = it->second;
@@ -191,12 +190,10 @@ PyMethodDef * AssistPythonModule::build_method_def(const std::type_info * info) 
 //     };
 
 static void initAttributes(PyWrapper::SPtr w) {
-    auto cast = core::helper::CanCast::create(w->getTypeInfo());
-
     auto & factory = AssistPythonModule::getFactoryAttributes();
     for (auto it=factory.cbegin();it!=factory.cend();it++) {
         //first is the cast function
-        if (cast->canCast(*it->first)) {
+        if (w->doCast(*it->first)) {
             auto & init_attributes = it->second;
             for (unsigned i=0;i<init_attributes.size();i++) {
                 init_attributes[i](w.get());
@@ -209,7 +206,7 @@ static void initAttributes(PyWrapper::SPtr w) {
 PyObject * getPyAssistObjectType(PyWrapper::SPtr wrapper) {
     initAttributes(wrapper);
 
-    PyMethodDef * methods = AssistPythonModule::getMethodDef(&wrapper->getTypeInfo());
+    PyMethodDef * methods = AssistPythonModule::getMethodDef(wrapper);
 
     PyType_Slot my_slots[] = {
         // { Py_tp_doc, (void*) wrapper->getTypeName() },

@@ -50,16 +50,15 @@ public:
 
     virtual void * getData() = 0;
 
-    virtual bool canCast(const std::type_info & info) = 0;
-
-    virtual void doCast(const std::type_info & info,void ** buffer) = 0;
-
     template<class C>
-    C * doCast() {
-        C * res;
-        doCast(typeid(C),(void**) &res);
-        return res;
+    inline C * doCast() {
+        return assist::core::helper::CanCast::abi_down_dynamic_cast<C>(getData(),getTypeInfo());
     }
+
+    inline void * doCast(const std::type_info & info) {
+        return assist::core::helper::CanCast::abi_down_dynamic_cast(getData(),getTypeInfo(),info);
+    }
+
 
     virtual const std::type_info & getTypeInfo() = 0;
 

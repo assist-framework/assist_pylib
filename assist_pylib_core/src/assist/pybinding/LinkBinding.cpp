@@ -89,6 +89,7 @@ operator int() { return 0; }
 int bind_links = RegisterDataCommand()
 .add<assist::core::BaseDataLink>()
 .add<assist::core::BaseSignalIn>()
+.add<assist::core::BaseSignalOut>()
 ;
 
 }
