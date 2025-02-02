@@ -207,7 +207,7 @@ int bind_rootNode = AssistPython::RegisterCommand()
 
 
 .add_args<assist::core::Context, std::string>("test_string", "Clear the graph",
-[] (assist::core::Context * self, std::string & args) -> PyObject * {
+[] (assist::core::Context * /*self*/, std::string & args) -> PyObject * {
     std::cout << "Arg : " << args << std::endl;
     return AssistPython::returnNone();
 })

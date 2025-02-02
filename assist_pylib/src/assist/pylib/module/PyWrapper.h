@@ -52,11 +52,11 @@ public:
 
     template<class C>
     inline C * doCast() {
-        return assist::core::helper::CanCast::abi_down_dynamic_cast<C>(getData(),getTypeInfo());
+        return assist::core::helper::AbiCast::abi_dynamic_cast<C>(getData(),getTypeInfo());
     }
 
     inline void * doCast(const std::type_info & info) {
-        return assist::core::helper::CanCast::abi_down_dynamic_cast(getData(),getTypeInfo(),info);
+        return assist::core::helper::AbiCast::abi_dynamic_cast(getData(),getTypeInfo(),info);
     }
 
 

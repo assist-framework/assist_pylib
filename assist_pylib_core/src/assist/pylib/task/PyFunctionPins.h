@@ -232,7 +232,7 @@ public:
     }
 
     const std::type_info & getTypeInfo() const override {
-        return typeid(core::helper::CastConversionType);
+        return typeid(PyConvLinkOut);
     }
 
     core::InternalDataContainer & internalData() override { return m_internalData; }
