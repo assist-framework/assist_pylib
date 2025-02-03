@@ -389,7 +389,7 @@ public:
             this->command = c;
         }
 
-        PyCFunction getFunction() override { return (PyCFunction) command;}
+        PyCFunction getFunction() override { return (PyCFunction) (void*) command;}
 
     private:
         PyWrapper::MethodFunction command;
