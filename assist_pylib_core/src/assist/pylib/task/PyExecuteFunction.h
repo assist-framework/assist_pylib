@@ -211,7 +211,7 @@ public:
             m_in_args.resize(p_in_args.getValue());
 
             for (;i<m_in_args.size();i++) {
-                m_in_args[i] = new PyConvLinkIn(core::BaseInitLink(std::string(1, 'a'+i),
+                m_in_args[i] = new PyConvLinkIn(core::BaseLink::InitLink(std::string(1, 'a'+i),
                                                                     "TPython Type converter",
                                                                     this));
                 m_inputs_trigger->addInput(m_in_args[i]);
@@ -249,7 +249,7 @@ public:
             m_out_args.resize(p_out_args.getValue());
 
             for (;i<m_out_args.size();i++) {
-                m_out_args[i] = new PyConvLinkOut(core::BaseInitLink(std::string("out_") + std::to_string(i),
+                m_out_args[i] = new PyConvLinkOut(core::BaseLink::InitLink(std::string("out_") + std::to_string(i),
                                                                          "TPython Type converter",
                                                                          this));
             }
