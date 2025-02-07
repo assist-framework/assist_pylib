@@ -1,7 +1,7 @@
 #pragma once
 
 #include <assist/pylib/AssistPython.h>
-#include <assist/core/model/TaskNode.h>
+#include <assist/core/model/nodes/TaskNode.h>
 #include <assist/core/helper/FileRepository.h>
 #include <assist/core/components/RTScheduler.h>
 #include <sys/stat.h>
@@ -51,7 +51,7 @@ private:
 
 class PyConvLinkIn : public core::BaseDataLinkIn {
 public:
-    PyConvLinkIn(const BaseLink::InitLink & init)
+    PyConvLinkIn(const core::BaseInitLink & init)
     : BaseDataLinkIn(init)
     , m_internalData(this)
     , m_link_in(NULL)
@@ -153,7 +153,7 @@ private:
 
 class PyConvLinkOut : public core::BaseDataLinkOut {
 public:
-    PyConvLinkOut(const BaseLink::InitLink & init)
+    PyConvLinkOut(const core::BaseInitLink & init)
     : BaseDataLinkOut(init)
     , m_internalData(this)
     , m_link_out(NULL)

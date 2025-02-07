@@ -8,7 +8,7 @@
 #define private public
 #define protected public
 
-#include <assist/core/model/TaskNode.h>
+#include <assist/core/model/nodes/TaskNode.h>
 
 #undef protected
 #undef private

@@ -8,7 +8,7 @@
 #define private public
 #define protected public
 
-#include <assist/core/model/DataNode.h>
+#include <assist/core/model/nodes/DataNode.h>
 
 #undef protected
 #undef private
