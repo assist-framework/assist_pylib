@@ -64,7 +64,7 @@ public:
         if (m_owner)
             m_owner->unregisterInputLink(this);
 
-        delDataInput(NULL);
+        delInput(NULL);
     }
 
     core::BaseDataContainer * getLinked() const override {
@@ -83,13 +83,7 @@ public:
 
     void getOutputs(std::vector<BaseConnectable *> & ) const override {}
 
-    void getDataInputs(std::vector<core::BaseDataContainer *> & c) const override {
-        if (getLinked()) c.push_back(getLinked());
-    }
-
-    void getDataOutputs(std::vector<core::BaseDataContainer *> & ) const override {}
-
-    void delDataInput(core::BaseDataContainer * = NULL) override {
+    void delInput(core::BaseConnectable * = NULL) override {
         if (m_link_in) {
             m_disconnectionState = true;
             m_link_in->delListner(this);
@@ -100,22 +94,25 @@ public:
         m_entry=NULL;
     }
 
-    void delDataOutput(core::BaseDataContainer * = NULL) override {}
+    void delOutput(core::BaseConnectable * = NULL) override {}
 
     bool isConnected() const {
         return (!m_disconnectionState) && (getLinked() != NULL);
     }
 
-    bool canAddInput(BaseConnectable * t) override {
-        return core::TypeConvFactory::hasInputOutput(t->getTypeInfo(),typeid(PyObject*));
+    bool canAddInput(BaseConnectable * c) override {
+        auto l = dynamic_cast<core::BaseDataContainer*>(c);
+        if (l==NULL) return false;
+        return core::TypeConvFactory::hasInputOutput(c->getTypeInfo(),typeid(PyObject*));
     }
 
     bool canAddOutput(BaseConnectable * ) override { return false; }
 
-    void addDataInput(core::BaseDataContainer * l) override {
+    void addInput(core::BaseConnectable * c) override {
+        auto l = dynamic_cast<core::BaseDataContainer*>(c);
         if (l==NULL) return;
         if (!canAddInput(l)) return;
-        delDataInput(l);
+        delInput(l);
 
         m_link_in = l;
 
@@ -126,7 +123,7 @@ public:
         }
     }
 
-    void addDataOutput(core::BaseDataContainer * ) override {}
+    void addOutput(core::BaseConnectable * ) override {}
 
     PyObject * getPy() {
         PyObject * res = NULL;
@@ -167,7 +164,7 @@ public:
         if (m_owner)
             m_owner->unregisterOutputLink(this);
 
-        delDataOutput(NULL);
+        delOutput(NULL);
     }
 
     core::BaseDataContainer * getLinked() const override {
@@ -180,21 +177,15 @@ public:
         if (getLinked()) c.push_back(getLinked());
     }
 
-    void getDataInputs(std::vector<core::BaseDataContainer *> & ) const override {}
-
-    void getDataOutputs(std::vector<core::BaseDataContainer *> & c) const override {
-        if (getLinked()) c.push_back(getLinked());
-    }
-
     bool isValid() const { return hasOutput(); }
 
     bool hasInput() const override { return false; }
 
     bool hasOutput() const override { return getLinked() != NULL; }
 
-    void delDataInput(core::BaseDataContainer * = NULL) override {}
+    void delInput(core::BaseConnectable * = NULL) override {}
 
-    void delDataOutput(core::BaseDataContainer * = NULL) override {
+    void delOutput(core::BaseConnectable * = NULL) override {
         if (m_link_out) {
             m_disconnectionState = true;
             m_link_out->delListner(this);
@@ -211,13 +202,16 @@ public:
 
     bool canAddInput(BaseConnectable * ) override { return false; }
 
-    bool canAddOutput(BaseConnectable *  t) override {
-        return core::TypeConvFactory::hasInputOutput(typeid(PyObject*),t->getTypeInfo());
+    bool canAddOutput(BaseConnectable * c) override {
+        auto l = dynamic_cast<core::BaseDataContainer*>(c);
+        if (l==NULL) return false;
+        return core::TypeConvFactory::hasInputOutput(typeid(PyObject*),l->getTypeInfo());
     }
 
-    void addDataInput(core::BaseDataContainer * ) override {}
+    void addInput(core::BaseConnectable * ) override {}
 
-    void addDataOutput(core::BaseDataContainer * l) override {
+    void addOutput(core::BaseConnectable * c) override {
+        auto l = dynamic_cast<core::BaseDataContainer*>(c);
         if (l==NULL) return;
         if (!canAddOutput(l)) return;
         delOutput(l);
