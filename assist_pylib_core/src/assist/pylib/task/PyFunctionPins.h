@@ -57,12 +57,12 @@ public:
     , m_link_in(NULL)
     , m_disconnectionState(false)
     , m_entry(NULL) {
-        init.m_owner->registerInputLink(this);
+        init.m_owner->registerConnectable(this);
     }
 
     virtual ~PyConvLinkIn() {
         if (m_owner)
-            m_owner->unregisterInputLink(this);
+            m_owner->unregisterConnectable(this);
 
         delInput(NULL);
     }
@@ -157,12 +157,12 @@ public:
     , m_disconnectionState(false)
     , m_entry(NULL)
     , nb_event(0) {
-        init.m_owner->registerOutputLink(this);
+        init.m_owner->registerConnectable(this);
     }
 
     virtual ~PyConvLinkOut() {
         if (m_owner)
-            m_owner->unregisterOutputLink(this);
+            m_owner->unregisterConnectable(this);
 
         delOutput(NULL);
     }

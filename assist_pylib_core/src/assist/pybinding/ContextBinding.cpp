@@ -20,7 +20,7 @@ int bind_rootNode_attr = AssistPython::RegisterAttribute()
 
 
 int bind_rootNode = AssistPython::RegisterCommand()
-.add<assist::core::Context>("get_task", "Get an object from the graph",
+.add<assist::core::Context>("get_node", "Get an object from the graph",
 [] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
     auto pargs = AssistPython::parseArguments<std::string>(args);
     if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
@@ -30,28 +30,12 @@ int bind_rootNode = AssistPython::RegisterCommand()
     assist::core::Context * root = AssistPython::reinterpret_self<assist::core::Context>(self);
     if (root == NULL) return AssistPython::returnError("Error the root context is not initialized");
 
-    assist::core::TaskNode::WPtr obj = root->getTask(*objectPath);
+    assist::core::BaseNode::WPtr obj = root->getNode(*objectPath);
     auto task = obj.lock();
     if (! task)
         return AssistPython::returnError(std::string("ERROR the object ") + *objectPath + std::string(" does not exists"));
 
     return AssistPython::makePyPtr(task.get());
-}).add<assist::core::Context>("get_data", "Get an object from the graph",
-[] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
-    auto pargs = AssistPython::parseArguments<std::string>(args);
-    if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
-
-    std::string * objectPath = pargs->get<0>();
-
-    assist::core::Context * root = AssistPython::reinterpret_self<assist::core::Context>(self);
-    if (root == NULL) return AssistPython::returnError("Error the root context is not initialized");
-
-    assist::core::BaseDataNode::WPtr obj = root->getData(*objectPath);
-    auto data = obj.lock();
-    if (! data)
-        return AssistPython::returnError(std::string("ERROR the object ") + *objectPath + std::string(" does not exists"));
-
-    return AssistPython::makePyPtr(data.get(),data->getDerivedTypeInfo());
 })
 .add<assist::core::Context>("create_data", "Get an object from the graph",
 [] (PyObject * self, PyObject * args,PyObject * kwds) -> PyObject * {
@@ -161,26 +145,12 @@ int bind_rootNode = AssistPython::RegisterCommand()
     return AssistPython::returnNone();
 })
 
-.add<assist::core::Context>("list_task", "List the objects in the context",
+.add<assist::core::Context>("list_nodes", "List the objects in the context",
 [] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
     assist::core::Context * root = AssistPython::reinterpret_self<assist::core::Context>(self);
     if (root == NULL) return AssistPython::returnError("Error the root context is not initialized");
 
-    const std::set<core::TaskNode::SPtr> & objects = root->getTasks();
-    std::cout << "Objects in the context are : " << std::endl;
-    for (auto it=objects.cbegin();it!=objects.cend();it++) {
-        std::cout << "  - " << (*it)->getName() << "(" << (*it)->getClassName() << ")" << std::endl;
-    }
-
-    return AssistPython::returnNone();
-})
-
-.add<assist::core::Context>("list_data", "List the objects in the context",
-[] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
-    assist::core::Context * root = AssistPython::reinterpret_self<assist::core::Context>(self);
-    if (root == NULL) return AssistPython::returnError("Error the root context is not initialized");
-
-    const std::set<core::BaseDataNode::SPtr> & objects = root->getDatas();
+    const std::set<core::BaseNode::SPtr> & objects = root->getNodes();
     std::cout << "Objects in the context are : " << std::endl;
     for (auto it=objects.cbegin();it!=objects.cend();it++) {
         std::cout << "  - " << (*it)->getName() << "(" << (*it)->getClassName() << ")" << std::endl;

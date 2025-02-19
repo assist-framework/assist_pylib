@@ -11,34 +11,34 @@
 
 namespace assist::pylib::binding {
 
-int bind_link = AssistPython::RegisterCommand()
+//int bind_link = AssistPython::RegisterCommand()
 
-.add<assist::core::BaseLink>("register", "Register the link to another container",
-[] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
-    auto pargs = AssistPython::parseArguments<core::TaskNode>(args);
-    if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
+//.add<assist::core::BaseLink>("register", "Register the link to another container",
+//[] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
+//    auto pargs = AssistPython::parseArguments<core::TaskNode>(args);
+//    if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
 
-    core::TaskNode * task = pargs->get<0>();
-    if (task == NULL) return AssistPython::returnError("Error the task doesn't exist");
-
-
-    assist::core::BaseLink * link = AssistPython::reinterpret_self<assist::core::BaseLink>(self);
-    if (assist::core::BaseDataLinkIn* in = dynamic_cast<assist::core::BaseDataLinkIn*>(link)) task->registerInputLink(in);
-    else if (assist::core::BaseDataLinkOut* out = dynamic_cast<assist::core::BaseDataLinkOut*>(link)) task->registerOutputLink(out);
-    else return AssistPython::returnError("Error the type of the link is unknown");
-
-//    assist::core::BaseParameter::SPtr obj = task->getParam(*objectPath).lock();
-
-//    if (obj == NULL)
-//        return AssistPython::returnError(std::string("ERROR the param ") + *objectPath + std::string(" does not exists"));
-
-//    return AssistPython::makePyPtr(obj.get());
-    return AssistPython::returnNone();
-})
+//    core::TaskNode * task = pargs->get<0>();
+//    if (task == NULL) return AssistPython::returnError("Error the task doesn't exist");
 
 
+//    assist::core::BaseLink * link = AssistPython::reinterpret_self<assist::core::BaseLink>(self);
+//    if (assist::core::BaseDataLinkIn* in = dynamic_cast<assist::core::BaseDataLinkIn*>(link)) task->registerInputLink(in);
+//    else if (assist::core::BaseDataLinkOut* out = dynamic_cast<assist::core::BaseDataLinkOut*>(link)) task->registerOutputLink(out);
+//    else return AssistPython::returnError("Error the type of the link is unknown");
 
-;
+////    assist::core::BaseParameter::SPtr obj = task->getParam(*objectPath).lock();
+
+////    if (obj == NULL)
+////        return AssistPython::returnError(std::string("ERROR the param ") + *objectPath + std::string(" does not exists"));
+
+////    return AssistPython::makePyPtr(obj.get());
+//    return AssistPython::returnNone();
+//})
+
+
+
+//;
 
 
 struct RegisterDataCommand {
