@@ -34,18 +34,12 @@ public:
         .addRequirements(m_required_trigger)
         .addInputs(core::TaskInput_OnSignal::create({&d_signal}));
 
-        installTask("update_input", std::bind(&PyExecuteFunction::update_input,this,std::placeholders::_1))
-        .addInputs(core::TaskInput_OnModification::create({&p_in_args}));
-
-        installTask("update_output", std::bind(&PyExecuteFunction::update_output,this,std::placeholders::_1))
-        .addInputs(core::TaskInput_OnModification::create({&p_out_args}));
-
-        installTask("update_command", std::bind(&PyExecuteFunction::update_command,this,std::placeholders::_1))
-        .addInputs(core::TaskInput_OnModification::create({&d_string}));
-
+        p_in_args.addCallback([this](){ update_input(); });
+        p_out_args.addCallback([this](){ update_output(); });
+        d_string.addCallback([this](){ update_command(); });
     }
 
-    void update_command(core::TaskEvent*) {
+    void update_command() {
         std::string script = getHeader() + "\n";
         std::stringstream ss(d_string.getValue());
         std::string to;
@@ -82,11 +76,11 @@ public:
 
     }
 
-    void execute (core::TaskEvent* ev) {
+    void execute (core::TaskEvent* ) {
         auto & func = m_command;
 
         if (!func.isValid())  {
-            update_command(ev);
+            update_command();
             if (!func.isValid())  return;
         }
         int nbArgs = func.getNbArguments();
@@ -199,7 +193,7 @@ public:
         }
     }
 
-    inline void update_input(core::TaskEvent *ev) {
+    inline void update_input() {
         if (m_in_args.size()==p_in_args.getValue()) {
             return;
         } else if (m_in_args.size()>p_in_args.getValue()) {
@@ -224,7 +218,7 @@ public:
             }
         }
 
-        update_command(ev);
+        update_command();
     }
 
 
@@ -239,7 +233,7 @@ public:
 //                                                          p_out_args.getValue().getTypes()[i],this);
 //    }
 
-    inline void update_output(core::TaskEvent *ev) {
+    inline void update_output() {
         if (m_out_args.size()==p_out_args.getValue()) {
             return;
         } else if (m_out_args.size()>p_out_args.getValue()) {
@@ -260,7 +254,7 @@ public:
             }
         }
 
-        update_command(ev);
+        update_command();
     }
 
 private:

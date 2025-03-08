@@ -75,7 +75,7 @@ int bind_task = AssistPython::RegisterCommand()
     assist::core::TaskNode * task = AssistPython::reinterpret_self<assist::core::TaskNode>(self);
     if (task == NULL) return AssistPython::returnError("Error the task doesn't exist");
 
-    assist::core::BaseParameter::SPtr obj = task->getParam(*objectPath).lock();
+    assist::core::BaseParams::SPtr obj = task->getParam(*objectPath).lock();
 
     if (obj == NULL)
         return AssistPython::returnError(std::string("ERROR the param ") + *objectPath + std::string(" does not exists"));

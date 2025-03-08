@@ -19,7 +19,7 @@ static void set_attribute_basenode(PyWrapper * wrapper) {
     assist::core::BaseNode * node = wrapper->doCast<assist::core::BaseNode>();
 
     for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
-        core::BaseParameter * param = (*it).get();
+        core::BaseParams * param = (*it).get();
         wrapper->addAttribute(param->getName(),param->getHelp(),
           [](PyObject * self,const char * name) -> PyObject* {
               assist::core::BaseNode * node = AssistPython::reinterpret_self<assist::core::BaseNode>(self);

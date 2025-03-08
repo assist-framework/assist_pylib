@@ -34,12 +34,8 @@ public:
         .addRequirements(m_required_trigger)
         .addInputs(core::TaskInput_OnSignal::create({&d_signal}));
 
-        installTask("update_input", std::bind(&PyRunFunction::update_input,this,std::placeholders::_1))
-        .addInputs(core::TaskInput_OnModification::create({&p_in_args}));
-
-        installTask("update_output", std::bind(&PyRunFunction::update_output,this,std::placeholders::_1))
-        .addInputs(core::TaskInput_OnModification::create({&p_out_args}));
-
+        p_in_args.addCallback([this](){ update_input(); });
+        p_out_args.addCallback([this](){ update_output(); });
     }
 
     void execute (core::TaskEvent* ) {
@@ -155,7 +151,7 @@ public:
         }
     }
 
-    inline void update_input(core::TaskEvent*) {
+    inline void update_input() {
         if (m_in_args.size()==p_in_args.getValue()) {
             return;
         } else if (m_in_args.size()>p_in_args.getValue()) {
@@ -193,7 +189,7 @@ public:
 //                                                          p_out_args.getValue().getTypes()[i],this);
 //    }
 
-    inline void update_output(core::TaskEvent*) {
+    inline void update_output() {
         if (m_out_args.size()==p_out_args.getValue()) {
             return;
         } else if (m_out_args.size()>p_out_args.getValue()) {

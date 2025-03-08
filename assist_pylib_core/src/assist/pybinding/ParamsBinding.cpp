@@ -17,7 +17,7 @@ struct RegisterParamCommand {
        AssistPython::RegisterCommand()
        .add<assist::core::Params<TDATA> >("get_value", "Get an object from the graph",
        [] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
-           assist::core::BaseParameter * data_base = AssistPython::reinterpret_self<core::BaseParameter>(self);
+           assist::core::BaseParams * data_base = AssistPython::reinterpret_self<core::BaseParams>(self);
 
 
            if (data_base == NULL) return AssistPython::returnError(std::string("Cannot cast the python object as BaseParameter"));
@@ -38,7 +38,7 @@ struct RegisterParamCommand {
                return AssistPython::returnError(pargs->error());
 
            TDATA * val = pargs->template get<0>();
-           assist::core::BaseParameter * data_base = AssistPython::reinterpret_self<core::BaseParameter>(self);
+           assist::core::BaseParams * data_base = AssistPython::reinterpret_self<core::BaseParams>(self);
 
            if (data_base == NULL) return AssistPython::returnError(std::string("Cannot cast the python object as BaseParameter"));
 
