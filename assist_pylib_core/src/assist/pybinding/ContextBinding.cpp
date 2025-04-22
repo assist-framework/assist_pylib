@@ -68,7 +68,7 @@ int bind_rootNode = AssistPython::RegisterCommand()
         }
     }
 
-    auto obj = root->createNode(&arg);
+    auto obj = core::ObjectFactory::create(&arg);
     auto data = std::dynamic_pointer_cast<core::BaseDataNode>(obj);
     if (! data) {
         return AssistPython::returnError(std::string("ERROR the object ") + arg.className + std::string(" is not in the factory"));
@@ -113,7 +113,7 @@ int bind_rootNode = AssistPython::RegisterCommand()
         }
     }
 
-    auto obj = root->createNode(&arg);
+    auto obj = core::ObjectFactory::create(&arg);
     if (! obj) {
         return AssistPython::returnError(std::string("ERROR the object ") + arg.className + std::string(" is not in the factory"));
     }
@@ -156,12 +156,6 @@ int bind_rootNode = AssistPython::RegisterCommand()
         std::cout << "  - " << (*it)->getName() << "(" << (*it)->getClassName() << ")" << std::endl;
     }
 
-    return AssistPython::returnNone();
-})
-
-.add_args<assist::core::Context, std::string>("load_scene", "Load a XML file",
-[] (assist::core::Context * root, std::string & filename) -> PyObject * {
-    root->loadXML(filename);
     return AssistPython::returnNone();
 })
 
