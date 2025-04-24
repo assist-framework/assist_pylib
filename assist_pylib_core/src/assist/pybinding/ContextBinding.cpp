@@ -2,7 +2,6 @@
 #include <assist/pylib/AssistPython.h>
 #include <assist/core/components/RTScheduler.h>
 #include <assist/core/ObjectFactory.h>
-#include <assist/core/helper/XmlLoader.h>
 
 namespace assist::pylib::binding {
 
