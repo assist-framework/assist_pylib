@@ -74,7 +74,8 @@ int bind_rootNode = AssistPython::RegisterCommand()
     }
 
     for (auto it=py_args.cbegin();it!=py_args.cend();it++) {
-        obj->setAttribute(it->first,it->second);
+        auto p = obj->getParam(it->first).lock();
+        if (p != NULL) p->setValueString(it->second.c_str());
     }
 
     root->addNode(obj);
@@ -118,7 +119,8 @@ int bind_rootNode = AssistPython::RegisterCommand()
     }
 
     for (auto it=py_args.cbegin();it!=py_args.cend();it++) {
-        obj->setAttribute(it->first,it->second);
+        auto p = obj->getParam(it->first).lock();
+        if (p != NULL) p->setValueString(it->second.c_str());
     }
 
     root->addNode(obj);

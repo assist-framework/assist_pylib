@@ -57,14 +57,14 @@ public:
     , m_link_in(NULL)
     , m_disconnectionState(false)
     , m_entry(NULL) {
-        init.m_owner->registerConnectable(this);
+        init.m_owner->registerInputLink(this);
     }
 
     virtual ~PyConvLinkIn() {
         if (m_owner)
-            m_owner->unregisterConnectable(this);
+            m_owner->unregisterInputLink(this);
 
-        delInput(NULL);
+        disconnect();
     }
 
     core::BaseDataContainer * getLinked() const override {
@@ -146,6 +146,10 @@ private:
     core::BaseDataContainer * m_link_in;
     bool m_disconnectionState;
     core::TypeConvFactory::TypeConvEntry::SPtr m_entry;
+
+    void disconnect() override {
+        delInput(NULL);
+    }
 };
 
 class PyConvLinkOut : public core::BaseDataLinkOut {
@@ -157,14 +161,14 @@ public:
     , m_disconnectionState(false)
     , m_entry(NULL)
     , nb_event(0) {
-        init.m_owner->registerConnectable(this);
+        init.m_owner->registerOutputLink(this);
     }
 
     virtual ~PyConvLinkOut() {
         if (m_owner)
-            m_owner->unregisterConnectable(this);
+            m_owner->unregisterOutputLink(this);
 
-        delOutput(NULL);
+        disconnect();
     }
 
     core::BaseDataContainer * getLinked() const override {
@@ -251,6 +255,10 @@ private:
     bool m_disconnectionState;
     core::TypeConvFactory::TypeConvEntry::SPtr m_entry;
     unsigned nb_event;
+
+    void disconnect() override {
+        delOutput(NULL);
+    }
 };
 
 }
