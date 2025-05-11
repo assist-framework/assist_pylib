@@ -55,16 +55,13 @@ public:
     : BaseDataLinkIn(init)
     , m_internalData(this)
     , m_link_in(NULL)
-    , m_disconnectionState(false)
     , m_entry(NULL) {
-        init.m_owner->registerInputLink(this);
+        init.m_owner->registerInputLink(createShared());
     }
 
     virtual ~PyConvLinkIn() {
         if (m_owner)
             m_owner->unregisterInputLink(this);
-
-        disconnect();
     }
 
     core::BaseDataContainer * getLinked() const override {
@@ -85,11 +82,9 @@ public:
 
     void delInput(core::BaseConnectable * = NULL) override {
         if (m_link_in) {
-            m_disconnectionState = true;
             m_link_in->delListner(this);
             if (m_owner) m_owner->notify_disconnection(this,m_link_in);
             m_link_in = NULL;
-            m_disconnectionState = false;
         }
         m_entry=NULL;
     }
@@ -97,7 +92,7 @@ public:
     void delOutput(core::BaseConnectable * = NULL) override {}
 
     bool isConnected() const {
-        return (!m_disconnectionState) && (getLinked() != NULL);
+        return getLinked() != NULL;
     }
 
     bool canAddInput(BaseConnectable * c) override {
@@ -141,15 +136,25 @@ public:
 
     core::InternalDataContainer & internalData() override { return m_internalData; }
 
+    std::shared_ptr<BaseDataLinkIn> createShared() {
+        return std::shared_ptr<BaseDataLinkIn>(this,[](PyConvLinkIn* l) {
+            //This function does nothing when the shared pointer is deleted (which may happen when the link is moved to another owner)
+            //The destruction of the pointer is supposed to be handeled by the component who created it
+            //The shared pointer is only here to gui inspector (for instance the GUI) to know if the pointer is valid
+            //until the link is registered to the component it is supoosed to be valid
+            //most of the time the pointer is a class member of this component
+            l->notify_delete_to_listeners();
+
+            l->delInput(NULL);
+
+            l->m_owner = NULL;
+        });
+    }
+
 private:
     core::InternalDataContainer m_internalData;
     core::BaseDataContainer * m_link_in;
-    bool m_disconnectionState;
     core::TypeConvFactory::TypeConvEntry::SPtr m_entry;
-
-    void disconnect() override {
-        delInput(NULL);
-    }
 };
 
 class PyConvLinkOut : public core::BaseDataLinkOut {
@@ -158,17 +163,14 @@ public:
     : BaseDataLinkOut(init)
     , m_internalData(this)
     , m_link_out(NULL)
-    , m_disconnectionState(false)
     , m_entry(NULL)
     , nb_event(0) {
-        init.m_owner->registerOutputLink(this);
+        init.m_owner->registerOutputLink(createShared());
     }
 
     virtual ~PyConvLinkOut() {
         if (m_owner)
             m_owner->unregisterOutputLink(this);
-
-        disconnect();
     }
 
     core::BaseDataContainer * getLinked() const override {
@@ -191,17 +193,15 @@ public:
 
     void delOutput(core::BaseConnectable * = NULL) override {
         if (m_link_out) {
-            m_disconnectionState = true;
             m_link_out->delListner(this);
             if (m_owner) m_owner->notify_disconnection(this,m_link_out);
             m_link_out = NULL;
-            m_disconnectionState = false;
         }
         m_entry=NULL;
     }
 
     bool isConnected() const {
-        return (!m_disconnectionState) && (getLinked() != NULL);
+        return getLinked() != NULL;
     }
 
     bool canAddInput(BaseConnectable * ) override { return false; }
@@ -249,16 +249,27 @@ public:
         return 0;
     }
 
+    std::shared_ptr<BaseDataLinkOut> createShared() {
+        return std::shared_ptr<BaseDataLinkOut>(this,[](PyConvLinkOut* l) {
+            //This function does nothing when the shared pointer is deleted (which may happen when the link is moved to another owner)
+            //The destruction of the pointer is supposed to be handeled by the component who created it
+            //The shared pointer is only here to gui inspector (for instance the GUI) to know if the pointer is valid
+            //until the link is registered to the component it is supoosed to be valid
+            //most of the time the pointer is a class member of this component
+            l->notify_delete_to_listeners();
+
+            l->delOutput(NULL);
+
+            l->m_owner = NULL;
+        });
+    }
+
 private:
     core::InternalDataContainer m_internalData;
     core::BaseDataContainer * m_link_out;
-    bool m_disconnectionState;
     core::TypeConvFactory::TypeConvEntry::SPtr m_entry;
     unsigned nb_event;
 
-    void disconnect() override {
-        delOutput(NULL);
-    }
 };
 
 }

@@ -199,8 +199,8 @@ public:
         } else if (m_in_args.size()>p_in_args.getValue()) {
             for (unsigned i=p_in_args.getValue();i<m_in_args.size();i++) {
                 if (m_in_args[i]) {
-                    m_inputs_trigger->clearLinkFromTasks(m_in_args[i]);
-                    m_required_trigger->clearLinkFromTasks(m_in_args[i]);
+                    m_inputs_trigger->notify_deleted(m_in_args[i]);
+                    m_required_trigger->notify_deleted(m_in_args[i]);
                     delete m_in_args[i];
                 }
             }
