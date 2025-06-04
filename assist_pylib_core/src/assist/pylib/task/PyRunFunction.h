@@ -34,8 +34,8 @@ public:
         .addRequirements(m_required_trigger)
         .addInputs(core::TaskInput_OnSignal::create({&d_signal}));
 
-        p_in_args.addCallback([this](){ update_input(); });
-        p_out_args.addCallback([this](){ update_output(); });
+        p_in_args.addCallback(this,[this](){ update_input(); });
+        p_out_args.addCallback(this,[this](){ update_output(); });
     }
 
     void execute (core::TaskEvent* ) {
