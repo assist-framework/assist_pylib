@@ -352,6 +352,16 @@ PyObject * assist_load_plugin(PyObject */*self*/, PyObject * args) {
     return AssistPython::returnNone();
 }
 
+PyObject * assist_load_library(PyObject */*self*/, PyObject * args) {
+    auto pargs = AssistPython::parseArguments<std::string>(args);
+    if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
+
+    std::string filename = *pargs->get<0>();
+
+    assist::core::helper::PluginRepository::load_library(filename);
+    return AssistPython::returnNone();
+}
+
 PyObject * assist_list_plugins(PyObject */*self*/, PyObject * args)  {
     bool show_plugin=true;
     bool show_autoload_plugin=true;
@@ -453,6 +463,7 @@ PyMODINIT_FUNC PyInit_libassist_pylib(void) {
 
     static PyMethodDef module_commands[] = {
         {"load_plugin",  assist_load_plugin, METH_VARARGS, "Load a plugin."},
+        {"load_library",  assist_load_library, METH_VARARGS, "Load a library."},
         {"list_plugins",  assist_list_plugins, METH_VARARGS, "List plugins."},
         {"step",  assist_step, METH_NOARGS, "Step scheduler."},
         {NULL, NULL, 0, NULL}        /* Sentinel */
@@ -498,6 +509,8 @@ void AssistPythonModule::initModule() {
 
     PyObject* module = PyInit_libassist_pylib();
     make_module_available(module);
+
+    AssistPythonModule::make_module_available(PyInit_libassist_pylib());
 }
 
 
