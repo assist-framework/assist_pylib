@@ -34,7 +34,7 @@ static void PyAssistObject_dealloc(PyAssistObject* self) {
 
 static PyTypeObject PyAssistObjectType = {
 //    PyVarObject_HEAD_INIT(NULL, 0)
-    .ob_base = 0,
+    .ob_base = {0},
 //    .ob_size = 0,
 //    .ob_type = 0,
     .tp_name = "AssistObject",             /* tp_name */
@@ -104,7 +104,7 @@ static PyTypeObject PyAssistObjectType = {
 // }
 
 PyMethodDef * AssistPythonModule::build_method_def(PyWrapper::SPtr wrapper) {
-    std::vector<PyMethodDef> & methods = getFactoryMethodDef()[&wrapper->getTypeInfo()];
+    std::vector<PyMethodDef> & methods = getBuiltMethodDef()[&wrapper->getTypeInfo()];
     methods.clear();
 
 
@@ -137,6 +137,34 @@ PyMethodDef * AssistPythonModule::build_method_def(PyWrapper::SPtr wrapper) {
     meth.ml_doc = NULL;
 
     return methods.data();
+}
+
+PyGetSetDef * AssistPythonModule::build_attribute_def(PyWrapper::SPtr wrapper) {
+    std::vector<PyGetSetDef> & attributes = getBuiltAttributeDef()[&wrapper->getTypeInfo()];
+    attributes.clear();
+    AttributeBuilder builder(wrapper,attributes);
+
+    auto & factory = AssistPythonModule::getFactoryAttributes();
+    for (auto it=factory.cbegin();it!=factory.cend();it++) {
+        //first is the cast function
+        if (wrapper->doCast(*it->first)) {
+            auto & init_attributes = it->second;
+            for (unsigned i=0;i<init_attributes.size();i++) {
+                init_attributes[i](builder);
+            }
+        }
+    }
+
+    //addSentinel
+    attributes.resize(attributes.size()+1);
+    PyGetSetDef & getset = attributes[attributes.size()-1];
+    getset.closure = NULL;
+    getset.doc = NULL;
+    getset.get = NULL;
+    getset.name = NULL;
+    getset.set = NULL;
+
+    return attributes.data();
 }
 
 // static PyObject* assist_getattro(PyObject* self, PyObject* name) {
@@ -189,23 +217,24 @@ PyMethodDef * AssistPythonModule::build_method_def(PyWrapper::SPtr wrapper) {
 //     {0},
 //     };
 
-static void initAttributes(PyWrapper::SPtr w) {
-    auto & factory = AssistPythonModule::getFactoryAttributes();
-    for (auto it=factory.cbegin();it!=factory.cend();it++) {
-        //first is the cast function
-        if (w->doCast(*it->first)) {
-            auto & init_attributes = it->second;
-            for (unsigned i=0;i<init_attributes.size();i++) {
-                init_attributes[i](w.get());
-            }
-        }
-    }
-}
+// static void initAttributes(PyWrapper::SPtr w) {
+//     auto & factory = AssistPythonModule::getFactoryAttributes();
+//     for (auto it=factory.cbegin();it!=factory.cend();it++) {
+//         //first is the cast function
+//         if (w->doCast(*it->first)) {
+//             auto & init_attributes = it->second;
+//             for (unsigned i=0;i<init_attributes.size();i++) {
+//                 init_attributes[i](w.get());
+//             }
+//         }
+//     }
+// }
 
 
 PyObject * getPyAssistObjectType(PyWrapper::SPtr wrapper) {
-    initAttributes(wrapper);
+    // initAttributes(wrapper);
 
+    PyGetSetDef * attributes = AssistPythonModule::getAttributeDef(wrapper);
     PyMethodDef * methods = AssistPythonModule::getMethodDef(wrapper);
 
     PyType_Slot my_slots[] = {
@@ -213,7 +242,7 @@ PyObject * getPyAssistObjectType(PyWrapper::SPtr wrapper) {
         { Py_tp_base, &PyAssistObjectType },
         { Py_tp_methods, methods },
         // { Py_tp_getattro, (void*)assist_getattro},
-        {Py_tp_getset, wrapper->dynamic_getset()},
+        {Py_tp_getset, attributes},
         { 0 },
     };
 
@@ -227,7 +256,7 @@ PyObject * getPyAssistObjectType(PyWrapper::SPtr wrapper) {
 
 
 PyObject* AssistPythonModule::createPyObject(PyWrapper::SPtr sptr) {
-    AssistPythonModule::init_getset(sptr.get()); //create list of attributew from the wrapper
+    // AssistPythonModule::init_getset(sptr.get()); //create list of attributew from the wrapper
     //this is done before the creation of ŷthon object since we need to know all attribute to initial the structure
 
 

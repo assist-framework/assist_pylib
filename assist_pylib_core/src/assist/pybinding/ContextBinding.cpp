@@ -6,9 +6,8 @@
 namespace assist::pylib::binding {
 
 int bind_rootNode_attr = AssistPython::RegisterAttribute()
-.add<assist::core::Context>(
-[](PyWrapper * wrapper) {
-    wrapper->addAttribute("internalData","Access to internal data",
+.add<assist::core::Context>([](AssistPythonModule::AttributeBuilder & builder) {
+    builder.addAttribute("internalData","Access to internal data",
     [](PyObject * self,const char*) -> PyObject* {
         assist::core::Context * root = AssistPython::reinterpret_self<assist::core::Context>(self);
         if (root == NULL) return AssistPython::returnError("Error the root context is not initialized");
@@ -80,7 +79,7 @@ int bind_rootNode = AssistPython::RegisterCommand()
 
     root->addNode(obj);
 
-    return AssistPython::makePyPtr(data.get(),data->getDerivedTypeInfo());
+    return AssistPython::makePyPtr(data.get());
 })
 
 .add<assist::core::Context>("create_task", "Get an object from the graph",

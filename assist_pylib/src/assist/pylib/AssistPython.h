@@ -4,8 +4,6 @@
 #include <assist/pylib/module/AssistPythonModule.h>
 #include <assist/pylib/module/ArgumentParser.h>
 #include <functional>
-#include <map>
-#include <memory>
 
 namespace assist::pylib {
 
@@ -143,8 +141,8 @@ public:
     }
 
     template<class T>
-    static inline PyObject * makePyPtr(const T * obj, const std::type_info & derived = typeid(T)) {
-        return AssistPythonModule::AssistPythonType::makePyPtr<T>(const_cast<T*>(obj),derived);
+    static inline PyObject * makePyPtr(const T * obj) {
+        return AssistPythonModule::AssistPythonType::makePyPtr<T>(obj);
     }
 
     template<class T>
@@ -165,7 +163,7 @@ public:
     class RegisterAttribute {
     public:
         template<class T>
-        RegisterAttribute & add(std::function<void(PyWrapper*)> f) {
+        RegisterAttribute & add(AssistPythonModule::AttributeMethod f) {
             AssistPythonModule::registerAttribute<T>(f);
             return *this;
         }
@@ -199,8 +197,7 @@ public:
         RegisterAttributes() {}
 
         template<class T>
-        RegisterAttributes & add(std::function<void(T *, PyObject * pyobj)> f) {
-
+        RegisterAttributes & add(std::function<void(T *, PyObject * pyobj)> /*f*/) {
             return *this;
         }
 

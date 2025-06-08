@@ -15,12 +15,12 @@
 
 namespace assist::pylib::binding {
 
-static void set_attribute_tasknode(PyWrapper * wrapper) {
-    assist::core::TaskNode * task = wrapper->doCast<assist::core::TaskNode>();
+static void set_attribute_tasknode(AssistPythonModule::AttributeBuilder & builder) {
+    assist::core::TaskNode * task = builder.getWrapper()->doCast<assist::core::TaskNode>();
 
     for (auto it=task->getInputLinks().cbegin();it!=task->getInputLinks().cend();it++) {
         auto * link = (*it).get();
-        wrapper->addAttribute(link->getName(),link->getHelp(),
+        builder.addAttribute(link->getName(),link->getHelp(),
         [](PyObject * self,const char * name) -> PyObject* {
             assist::core::TaskNode * node = AssistPython::reinterpret_self<assist::core::TaskNode>(self);
             if (node == NULL) return AssistPython::returnError("Self is no a TaskNode");
@@ -34,7 +34,7 @@ static void set_attribute_tasknode(PyWrapper * wrapper) {
 
     for (auto it=task->getOutputLinks().cbegin();it!=task->getOutputLinks().cend();it++) {
         auto * link = (*it).get();
-        wrapper->addAttribute(link->getName(),link->getHelp(),
+        builder.addAttribute(link->getName(),link->getHelp(),
         [](PyObject * self,const char * name) -> PyObject* {
             assist::core::TaskNode * node = AssistPython::reinterpret_self<assist::core::TaskNode>(self);
             if (node == NULL) return AssistPython::returnError("Self is no a TaskNode");
@@ -48,7 +48,7 @@ static void set_attribute_tasknode(PyWrapper * wrapper) {
 
     for (auto it=task->getOutputSignals().cbegin();it!=task->getOutputSignals().cend();it++) {
         auto * link = (*it).get();
-        wrapper->addAttribute(link->getName(),link->getHelp(),
+        builder.addAttribute(link->getName(),link->getHelp(),
         [](PyObject * self,const char * name) -> PyObject* {
           assist::core::TaskNode * node = AssistPython::reinterpret_self<assist::core::TaskNode>(self);
           if (node == NULL) return AssistPython::returnError("Self is no a TaskNode");

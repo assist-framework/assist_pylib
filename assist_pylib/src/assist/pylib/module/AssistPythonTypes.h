@@ -8,7 +8,6 @@
 #include <vector>
 #include <iostream>
 #include <sstream>
-#include <memory>
 
 #include <assist/core/type/RigidTypes.h>
 #include <assist/core/type/vector.h>

@@ -45,33 +45,30 @@ public:
 
         typedef std::shared_ptr<TPyWrapper<T> > SPtr;
 
-        TPyWrapper(const std::type_info & t)
-        : m_derived_type(t) {
-            m_type_name += "AssistObject." + assist::core::helper::NameDecoder::decodeFullName(t);
+        TPyWrapper() {
+            m_type_name += "AssistObject." + assist::core::helper::NameDecoder::decodeFullName(typeid(T));
         }
 
         void * getData() { return getTData(); }
 
         virtual T * getTData() = 0;
 
-        const std::type_info & getTypeInfo() override { return m_derived_type; }
-
-    private:
-        const std::type_info & m_derived_type;
     };
 
     template<class T>
     class TPyWrapperPtr : public TPyWrapper<T> {
     public:
 
-        TPyWrapperPtr(T * o, const std::type_info & d = typeid(T))
-        : TPyWrapper<T>(d)
+        TPyWrapperPtr(const T * o)
+        : TPyWrapper<T>()
         , m_object(o) {}
 
-        T * getTData() { return m_object; }
+        T * getTData() { return (T*) m_object; }
+
+        const std::type_info & getTypeInfo() override { return typeid(*m_object); }
 
     private:
-        T * m_object;
+        const T * m_object;
 
     };
 
@@ -84,6 +81,8 @@ public:
         , m_object(o) {}
 
         T * getTData() { return m_object; }
+
+        const std::type_info & getTypeInfo() override { return typeid(T); }
 
     private:
         T m_object;
@@ -102,6 +101,8 @@ public:
         }
 
         T * getTData() { return m_object; }
+
+        const std::type_info & getTypeInfo() override { return typeid(T); }
 
     private:
         T * m_object;
@@ -132,8 +133,8 @@ public:
 
         //ptr type
         template<class T>
-        static inline PyObject * makePyPtr(T * obj, const std::type_info & derived = typeid(T)) {
-            PyWrapper::SPtr wrapper(new TPyWrapperPtr<T>(obj,derived));
+        static inline PyObject * makePyPtr(const T * obj) {
+            PyWrapper::SPtr wrapper(new TPyWrapperPtr<T>(obj));
             return AssistPythonModule::createPyObject(wrapper);
         }
 
@@ -490,9 +491,39 @@ public:
         }
     };
 
+    class AttributeBuilder {
+    public:
+
+        AttributeBuilder(PyWrapper::SPtr w,std::vector<PyGetSetDef> & v)
+            : m_wrapper(w)
+            , m_getset(v) {}
+
+        void addAttribute(std::string n, std::string doc, PyWrapper::AttributeFunction f) {
+            m_getset.resize(m_getset.size()+1);
+            PyGetSetDef & getset = m_getset[m_getset.size()-1];
+
+            getset.closure = strdup(n.c_str());
+            getset.doc = strdup(doc.c_str());
+            getset.name = strdup(n.c_str());
+            getset.get = (getter) f;
+            getset.set = NULL;
+        }
+
+        PyWrapper::SPtr getWrapper() { return m_wrapper; }
+
+    private:
+        PyWrapper::SPtr m_wrapper;
+        std::vector<PyGetSetDef> & m_getset;
+
+    };
+
+    typedef std::function<void(AttributeBuilder&)> AttributeMethod;
     typedef std::unordered_map<const std::type_info *, PyWrapper::MapCommand> FactoryMethods; // bind cast function with list of commands
-    typedef std::unordered_map<const std::type_info *, std::vector<std::function<void(PyWrapper*)> > > FactoryAttributes; // bind cast function with list of commands
-    typedef std::map<const std::type_info *,std::vector<PyMethodDef> > FactoryMethodDef;
+    typedef std::unordered_map<const std::type_info *, std::vector<AttributeMethod > > FactoryAttributes; // bind cast function with list of commands
+    typedef std::map<const std::type_info *,std::vector<PyMethodDef> > FactoryMethodDef;//built map of types -> gather all the bindings
+    typedef std::map<const std::type_info *,std::vector<PyGetSetDef> > FactoryAttribDef;
+
+
 
     static PyObject* createPyObject(PyWrapper::SPtr sptr);
 
@@ -513,8 +544,15 @@ public:
     }
 
     template<class T>
-    static inline void registerAttribute(std::function<void(PyWrapper*)> f) {
+    static inline void registerAttribute(AttributeMethod f) {
         getFactoryAttributes()[&typeid(T)].push_back(f);
+
+        // update factory method def
+        // this is necessary if for instance a binding on an object was created -> creation of the methoddef map
+        // then a plugin is added with new binding of the object.
+        // in this case we need to completely recompute all the methods
+        // auto it = getFactoryMethodDef().find(&typeid(T));
+        getBuiltAttributeDef().clear();
     }
 
     template<class T>
@@ -534,7 +572,7 @@ public:
         // then a plugin is added with new binding of the object.
         // in this case we need to completely recompute all the methods
         // auto it = getFactoryMethodDef().find(&typeid(T));
-        getFactoryMethodDef().erase(&typeid(T));
+        getBuiltMethodDef().clear();
     }
 
     template<class T,class... Vargs>
@@ -554,7 +592,7 @@ public:
         // then a plugin is added with new binding of the object.
         // in this case we need to completely recompute all the methods
         // auto it = getFactoryMethodDef().find(&typeid(T));
-        getFactoryMethodDef().erase(&typeid(T));
+        getBuiltMethodDef().clear();
     }
 
     // static void getCommands(PyWrapper * wrapper, PyWrapper::MapCommand & res);
@@ -562,9 +600,16 @@ public:
     static std::vector<ModuleCommand> listPyCommands(const char * module);
 
     static PyMethodDef * getMethodDef(PyWrapper::SPtr wrapper) {
-        auto it = getFactoryMethodDef().find(&wrapper->getTypeInfo());
+        auto it = getBuiltMethodDef().find(&wrapper->getTypeInfo());
 
-        if (it == getFactoryMethodDef().cend()) return build_method_def(wrapper);
+        if (it == getBuiltMethodDef().cend()) return build_method_def(wrapper);
+        return it->second.data();
+    }
+
+    static PyGetSetDef * getAttributeDef(PyWrapper::SPtr wrapper) {
+        auto it = getBuiltAttributeDef().find(&wrapper->getTypeInfo());
+
+        if (it == getBuiltAttributeDef().cend()) return build_attribute_def(wrapper);
         return it->second.data();
     }
 
@@ -580,36 +625,31 @@ public:
         return *s_factory_attributes;
     }
 
-    static void init_getset(PyWrapper * w) {
-        auto & factory = AssistPythonModule::getFactoryAttributes();
-        for (auto it=factory.cbegin();it!=factory.cend();it++) {
-            //first is the cast function
-            if (w->doCast(*it->first)) {
-
-                auto & init_attributes = it->second;
-                for (unsigned i=0;i<init_attributes.size();i++) {
-                    init_attributes[i](w);
-                }
-            }
-        }
-    }
-
     static void make_module_available(PyObject * module);
-
-private:
-
 
     //in this map we maintain the method def for the exact type of each component that will be created
     //This avoid to cast all the binding factory every time we whant to create a new object.
     //however we must recompute the factory map each time a binding is added
-    static FactoryMethodDef & getFactoryMethodDef() {
+    static FactoryMethodDef & getBuiltMethodDef() {
         static FactoryMethodDef * s_fast_method = NULL;
         if (s_fast_method == NULL) s_fast_method = new FactoryMethodDef();
         return *s_fast_method;
     }
 
+    //in this map we maintain the method def for the exact type of each component that will be created
+    //This avoid to cast all the binding factory every time we whant to create a new object.
+    //however we must recompute the factory map each time a binding is added
+    static FactoryAttribDef & getBuiltAttributeDef() {
+        static FactoryAttribDef * s_fast_attribute = NULL;
+        if (s_fast_attribute == NULL) s_fast_attribute = new FactoryAttribDef();
+        return *s_fast_attribute;
+    }
+
+private:
 
     static PyMethodDef * build_method_def(PyWrapper::SPtr wrapper);
+
+    static PyGetSetDef * build_attribute_def(PyWrapper::SPtr wrapper);
 
 
 };

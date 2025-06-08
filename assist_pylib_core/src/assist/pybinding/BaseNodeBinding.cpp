@@ -15,12 +15,12 @@
 
 namespace assist::pylib::binding {
 
-static void set_attribute_basenode(PyWrapper * wrapper) {
-    assist::core::BaseNode * node = wrapper->doCast<assist::core::BaseNode>();
+static void set_attribute_basenode(AssistPythonModule::AttributeBuilder & builder) {
+    assist::core::BaseNode * node = builder.getWrapper()->doCast<assist::core::BaseNode>();
 
     for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
         core::BaseParams * param = (*it).get();
-        wrapper->addAttribute(param->getName(),param->getHelp(),
+        builder.addAttribute(param->getName(),param->getHelp(),
           [](PyObject * self,const char * name) -> PyObject* {
               assist::core::BaseNode * node = AssistPython::reinterpret_self<assist::core::BaseNode>(self);
               if (node == NULL) return AssistPython::returnError("Self is no a Node");
