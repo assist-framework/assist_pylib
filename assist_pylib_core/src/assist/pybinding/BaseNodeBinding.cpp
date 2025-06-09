@@ -15,6 +15,14 @@
 
 namespace assist::pylib::binding {
 
+
+inline PyObject * get_attr(assist::core::BaseNode * node,const char * name) {
+    auto param = node->getParam(name).lock();
+    if (param) return AssistPythonType::makePyPtr(param.get());
+    else return AssistPython::returnError(std::string("Parameter ") + std::string(name) + " does not exists");
+
+}
+
 static void set_attribute_basenode(AssistPythonModule::AttributeBuilder & builder) {
     assist::core::BaseNode * node = builder.getWrapper()->doCast<assist::core::BaseNode>();
 
@@ -25,10 +33,7 @@ static void set_attribute_basenode(AssistPythonModule::AttributeBuilder & builde
               assist::core::BaseNode * node = AssistPython::reinterpret_self<assist::core::BaseNode>(self);
               if (node == NULL) return AssistPython::returnError("Self is no a Node");
 
-              auto param = node->getParam(name).lock();
-
-              if (param) return AssistPythonType::makePyPtr(param.get());
-              else return AssistPython::returnError(std::string("Parameter ") + std::string(name) + " does not exists");
+              return get_attr(node,name);
           });
     }
 }

@@ -161,7 +161,6 @@ public:
         }
     };
 
-
     template<class T>
     class WrapperArgument : public PyArgument {
     public:
@@ -235,8 +234,6 @@ public:
     private:
         PyArrayObject * m_data;
     };
-
-
 
     template<class T>
     class ArgumentCreator {
