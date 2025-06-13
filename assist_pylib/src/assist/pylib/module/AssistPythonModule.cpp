@@ -487,31 +487,35 @@ void AssistPythonModule::make_module_available(PyObject * module) {
     Py_DECREF(nameObj);
 }
 
+
+static PyMethodDef module_commands[] = {
+    {"load_plugin",  assist_load_plugin, METH_VARARGS, "Load a plugin."},
+    {"load_library",  assist_load_library, METH_VARARGS, "Load a library."},
+    {"list_plugins",  assist_list_plugins, METH_VARARGS, "List plugins."},
+    {"step",  assist_step, METH_NOARGS, "Step scheduler."},
+    {NULL, NULL, 0, NULL}        /* Sentinel */
+};
+
+static struct PyModuleDef libassist_pylibModule = {
+    PyModuleDef_HEAD_INIT,
+    "pylib",   /* name of module */
+    NULL, /* module documentation, may be NULL */
+    -1,       /* size of per-interpreter state of the module,
+                 or -1 if the module keeps state in global variables. */
+    module_commands,
+    NULL,
+    NULL,
+    NULL,
+    NULL
+};
+
 PyMODINIT_FUNC PyInit_libassist_pylib(void) {
+    static PyObject* s_assistModule = NULL;
+    if (s_assistModule != NULL) return s_assistModule; //already initialized
+
     if (PyType_Ready(&PyAssistObjectType) < 0) return NULL;
 
-    static PyMethodDef module_commands[] = {
-        {"load_plugin",  assist_load_plugin, METH_VARARGS, "Load a plugin."},
-        {"load_library",  assist_load_library, METH_VARARGS, "Load a library."},
-        {"list_plugins",  assist_list_plugins, METH_VARARGS, "List plugins."},
-        {"step",  assist_step, METH_NOARGS, "Step scheduler."},
-        {NULL, NULL, 0, NULL}        /* Sentinel */
-    };
-
-    static struct PyModuleDef libassist_pylibModule = {
-        PyModuleDef_HEAD_INIT,
-        "pylib",   /* name of module */
-        NULL, /* module documentation, may be NULL */
-        -1,       /* size of per-interpreter state of the module,
-                     or -1 if the module keeps state in global variables. */
-        module_commands,
-        NULL,
-        NULL,
-        NULL,
-        NULL
-    };
-
-    static PyObject* s_assistModule = PyModule_Create(&libassist_pylibModule);
+    s_assistModule = PyModule_Create(&libassist_pylibModule);
     if (s_assistModule == NULL) {
         std::cerr << "Cannot create python module" << std::endl;
         return NULL;

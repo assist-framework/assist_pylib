@@ -21,7 +21,7 @@ public:
     class BaseFunctionBinding {
     public :
         typedef std::shared_ptr<BaseFunctionBinding> SPtr;
-        virtual PyCFunction getFunction() = 0;
+        virtual PyCFunction getFunction() const = 0;
         const std::string & getHelp() { return help; }
     protected:
         std::string help;
@@ -29,7 +29,7 @@ public:
 
     class AttributeBinding {
     public:
-        PyCFunction getFunction() { return fct; }
+        PyCFunction getFunction() const  { return fct; }
         const std::string & getHelp() { return help; }
 
         std::string help;

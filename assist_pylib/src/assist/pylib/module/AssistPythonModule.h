@@ -372,7 +372,7 @@ public:
             this->command = c;
         }
 
-        PyCFunction getFunction() override { return (PyCFunction) (void*) command;}
+        PyCFunction getFunction() const override { return (PyCFunction) (void*) command;}
 
     private:
         PyWrapper::MethodFunction command;
@@ -392,7 +392,7 @@ public:
             this->m_ptr_wrapper = (PyCFunction) fct;
         }
 
-        PyCFunction getFunction() override { return m_ptr_wrapper; }
+        PyCFunction getFunction() const override { return m_ptr_wrapper; }
 
         // Génération d'une fonction dynamique
         void* create_dynamic_function() {
