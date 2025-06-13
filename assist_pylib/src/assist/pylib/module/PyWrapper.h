@@ -63,7 +63,22 @@ public:
 
 protected:
     std::string m_type_name;
+};
 
+class PyWrapperPtr : public PyWrapper {
+public:
+
+    PyWrapperPtr(const void * o, const std::type_info& t)
+    : m_object(o)
+    , m_type(t) {}
+
+    const std::type_info & getTypeInfo() override { return m_type; }
+
+    void * getData() override { return (void*) m_object; }
+
+private:
+    const void * m_object;
+    const std::type_info & m_type;
 
 };
 

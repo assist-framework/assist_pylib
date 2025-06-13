@@ -20,7 +20,11 @@
 
 namespace assist::pylib {
 
-
+//Python object containing a Assistbase sptr and the map of binding functions avalaible
+typedef struct {
+    PyObject_HEAD
+    PyWrapper::SPtr sptr = NULL;
+} PyAssistObject;
 
 static void PyAssistObject_dealloc(PyAssistObject* self) {
     DEBUG_PRINT("DEALOC OBJECT : " << (long) self << " type = " << self->sptr->getTypeName());

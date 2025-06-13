@@ -55,22 +55,7 @@ public:
 
     };
 
-    template<class T>
-    class TPyWrapperPtr : public TPyWrapper<T> {
-    public:
 
-        TPyWrapperPtr(const T * o)
-        : TPyWrapper<T>()
-        , m_object(o) {}
-
-        T * getTData() { return (T*) m_object; }
-
-        const std::type_info & getTypeInfo() override { return typeid(*m_object); }
-
-    private:
-        const T * m_object;
-
-    };
 
     template<class T>
     class TPyWrapperCpy : public TPyWrapper<T> {
@@ -134,7 +119,7 @@ public:
         //ptr type
         template<class T>
         static inline PyObject * makePyPtr(const T * obj) {
-            PyWrapper::SPtr wrapper(new TPyWrapperPtr<T>(obj));
+            PyWrapper::SPtr wrapper(new PyWrapperPtr(obj,typeid(*obj)));
             return AssistPythonModule::createPyObject(wrapper);
         }
 
@@ -652,11 +637,5 @@ private:
 };
 
 using AssistPythonType=AssistPythonModule::AssistPythonType;
-
-//Python object containing a Assistbase sptr and the map of binding functions avalaible
-typedef struct {
-    PyObject_HEAD
-    PyWrapper::SPtr sptr = NULL;
-} PyAssistObject;
 
 }
