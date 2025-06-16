@@ -51,12 +51,13 @@ private:
 
 class PyConvLinkIn : public core::BaseDataLinkIn {
 public:
-    PyConvLinkIn(const core::BaseInitLink & init)
-    : BaseDataLinkIn(init)
+    PyConvLinkIn(std::string name,const char * desc,core::BaseLinkContainer * owner)
+    : BaseDataLinkIn(core::BaseInitLink(name.c_str(),desc,owner))
+    , m_name(std::move(name))
     , m_internalData(this)
     , m_link_in(NULL)
     , m_entry(NULL) {
-        init.m_owner->registerInputLink(createShared());
+        m_owner->registerInputLink(createShared());
     }
 
     virtual ~PyConvLinkIn() {
@@ -136,7 +137,7 @@ public:
 
     core::InternalDataContainer & internalData() override { return m_internalData; }
 
-    std::shared_ptr<BaseDataLinkIn> createShared() {
+    std::shared_ptr<BaseDataLinkIn> createShared() override {
         return std::shared_ptr<BaseDataLinkIn>(this,[](PyConvLinkIn* l) {
             //This function does nothing when the shared pointer is deleted (which may happen when the link is moved to another owner)
             //The destruction of the pointer is supposed to be handeled by the component who created it
@@ -152,6 +153,7 @@ public:
     }
 
 private:
+    std::string m_name;
     core::InternalDataContainer m_internalData;
     core::BaseDataContainer * m_link_in;
     core::TypeConvFactory::TypeConvEntry::SPtr m_entry;
@@ -159,13 +161,14 @@ private:
 
 class PyConvLinkOut : public core::BaseDataLinkOut {
 public:
-    PyConvLinkOut(const core::BaseInitLink & init)
-    : BaseDataLinkOut(init)
+    PyConvLinkOut(std::string name,const char * desc,core::BaseLinkContainer * owner)
+    : BaseDataLinkOut(core::BaseInitLink(name.c_str(),desc,owner))
+    , m_name(std::move(name))
     , m_internalData(this)
     , m_link_out(NULL)
     , m_entry(NULL)
     , nb_event(0) {
-        init.m_owner->registerOutputLink(createShared());
+        m_owner->registerOutputLink(createShared());
     }
 
     virtual ~PyConvLinkOut() {
@@ -249,7 +252,7 @@ public:
         return 0;
     }
 
-    std::shared_ptr<BaseDataLinkOut> createShared() {
+    std::shared_ptr<BaseDataLinkOut> createShared() override {
         return std::shared_ptr<BaseDataLinkOut>(this,[](PyConvLinkOut* l) {
             //This function does nothing when the shared pointer is deleted (which may happen when the link is moved to another owner)
             //The destruction of the pointer is supposed to be handeled by the component who created it
@@ -265,6 +268,7 @@ public:
     }
 
 private:
+    std::string m_name;
     core::InternalDataContainer m_internalData;
     core::BaseDataContainer * m_link_out;
     core::TypeConvFactory::TypeConvEntry::SPtr m_entry;
