@@ -70,7 +70,9 @@ public:
 
     PyWrapperPtr(const void * o, const std::type_info& t)
     : m_object(o)
-    , m_type(t) {}
+    , m_type(t) {
+        m_type_name += "AssistObjectPtr." + assist::core::helper::NameDecoder::decodeFullName(t);
+    }
 
     const std::type_info & getTypeInfo() override { return m_type; }
 
