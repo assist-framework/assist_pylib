@@ -61,62 +61,59 @@ int bind_data = AssistPython::RegisterCommand()
 
 ;
 
-//struct RegisterDataCommand {
-
-//    template<typename TDATA>
-//    RegisterDataCommand & add() {
-//        AssistPython::RegisterCommand()
-//        .add<assist::core::BaseTDataContainer<TDATA> >("get_value", "Get an object from the graph",
-//        [] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
-//            assist::core::BaseDataContainer * data_base = AssistPython::reinterpret_self<core::BaseDataContainer>(self);
-
-//            //Passing directly to a reinterpret_cast doesn't work properly, the resulting point is misplaced.
-//            assist::core::BaseTDataContainer<TDATA> * data = dynamic_cast<assist::core::BaseTDataContainer<TDATA>*>(data_base);
-
-//            if (data == NULL) return AssistPython::returnError(std::string("Cannot cast the data as ") +
-//                                                       core::helper::NameDecoder::decodeFullName(typeid(TDATA)));
-
-//            return AssistPython::makePy(data->getValue());
-//        });
-
-//        AssistPython::RegisterCommand()
-//        .add<assist::core::DataNode<TDATA> >("set_value", "Get an object from the graph",
-//        [] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
-
-//            auto pargs = AssistPython::parseArguments<TDATA>(args);
-//            if (! pargs->isValid())
-//                return AssistPython::returnError(pargs->error());
+struct RegisterDataCommand {
 
 
-//            TDATA * val = pargs->template get<0>();
-//            assist::core::BaseDataContainer * data_base = AssistPython::reinterpret_self<core::BaseDataContainer>(self);
+    template<class CONTAINER,class T>
+    static PyObject * get_value(PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) {
+        CONTAINER * data_base = AssistPython::reinterpret_self<CONTAINER>(self);
+        return AssistPython::makePy(data_base->getValue());
+    }
 
-//            //Passing directly to a reinterpret_cast doesn't work properly, the resulting point is misplaced.
-//            assist::core::BaseTDataContainer<TDATA> * data = dynamic_cast<assist::core::BaseTDataContainer<TDATA>*>(data_base);
-//            if (data == NULL) return AssistPython::returnError(std::string("Cannot cast the data as ") +
-//															 core::helper::NameDecoder::decodeFullName(typeid(TDATA)));
+    template<class CONTAINER,class T>
+    static PyObject * set_value(PyObject * self, PyObject * args,PyObject * /*kwds*/) {
+        CONTAINER * data_base = AssistPython::reinterpret_self<CONTAINER>(self);
+        auto pargs = AssistPython::parseArguments<T>(args);
+        if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
+
+        T * val = pargs->template get<0>();
+
+        data_base->setValue(*val);
+        return AssistPython::returnNone();
+    }
 
 
-//			data->setValue(*val);
+    template<typename TDATA>
+    RegisterDataCommand & add() {
+        //Params
+        AssistPython::RegisterCommand()
+        .add<core::Params<TDATA> >("get_value", "Get value of an object ",get_value<core::Params<TDATA>,TDATA>);
 
-//            return AssistPython::returnNone();
-//        });
+        AssistPython::RegisterCommand()
+        .add<core::Params<TDATA> >("set_value", "Set value of an object ",set_value<core::Params<TDATA>,TDATA>);
 
-//        return *this;
-//    }
+        //DataNode
+        AssistPython::RegisterCommand()
+        .add<core::DataNode<TDATA> >("get_value", "Get value of an object ",get_value<core::DataNode<TDATA>,TDATA>);
 
-//    operator int() { return 0; }
-//};
+        AssistPython::RegisterCommand()
+        .add<core::DataNode<TDATA> >("set_value", "Set value of an object ",set_value<core::DataNode<TDATA>,TDATA>);
 
-//int bind_dataTyped = RegisterDataCommand()
-//.add<bool>()
-//.add<int>()
-//.add<long>()
-//.add<float>()
-//.add<double>()
-//.add<unsigned>()
-////.add<core::DataRTScheduler>()
-//.add<std::string>();
+        return *this;
+    }
+
+    operator int() { return 0; }
+};
+
+int bind_dataTyped = RegisterDataCommand()
+.add<bool>()
+.add<int>()
+.add<long>()
+.add<float>()
+.add<double>()
+.add<unsigned>()
+//.add<core::DataRTScheduler>()
+.add<std::string>();
 
 
 //struct RegisterDataVecCommand {
