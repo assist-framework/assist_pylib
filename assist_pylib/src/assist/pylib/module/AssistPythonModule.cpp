@@ -140,9 +140,10 @@ PyMethodDef * AssistPythonModule::build_method_def(PyWrapper::SPtr wrapper) {
 }
 
 PyGetSetDef * AssistPythonModule::build_attribute_def(PyWrapper::SPtr wrapper) {
-    std::vector<PyGetSetDef> & attributes = getBuiltAttributeDef()[&wrapper->getTypeInfo()];
-    attributes.clear();
-    AttributeBuilder builder(wrapper,attributes);
+//    std::vector<PyGetSetDef> & attributes = ;
+    AttributeBuilder & builder = getBuiltAttributeDef()[&wrapper->getTypeInfo()];
+    builder.clear();
+//    (wrapper,attributes);
 
     auto & factory = AssistPythonModule::getFactoryAttributes();
     for (auto it=factory.cbegin();it!=factory.cend();it++) {
@@ -150,21 +151,13 @@ PyGetSetDef * AssistPythonModule::build_attribute_def(PyWrapper::SPtr wrapper) {
         if (wrapper->doCast(*it->first)) {
             auto & init_attributes = it->second;
             for (unsigned i=0;i<init_attributes.size();i++) {
-                init_attributes[i](builder);
+                init_attributes[i](wrapper, builder);
             }
         }
     }
 
-    //addSentinel
-    attributes.resize(attributes.size()+1);
-    PyGetSetDef & getset = attributes[attributes.size()-1];
-    getset.closure = NULL;
-    getset.doc = NULL;
-    getset.get = NULL;
-    getset.name = NULL;
-    getset.set = NULL;
-
-    return attributes.data();
+    builder.addSentinel();
+    return builder.data();
 }
 
 // static PyObject* assist_getattro(PyObject* self, PyObject* name) {
@@ -527,23 +520,21 @@ PyMODINIT_FUNC PyInit_libassist_pylib(void) {
 }
 
 void AssistPythonModule::initModule() {
-    if (Py_IsInitialized()) return;
+    if (! Py_IsInitialized()) {
+        //solve the unlinked to dynamic lib of python
+        dlopen("libpython3.12.so.1.0", RTLD_GLOBAL | RTLD_NOW );
 
-    //solve the unlinked to dynamic lib of python
-    dlopen("libpython3.12.so.1.0", RTLD_GLOBAL | RTLD_NOW );
+        PyImport_AppendInittab("pylib", &PyInit_libassist_pylib);
 
-    PyImport_AppendInittab("pylib", &PyInit_libassist_pylib);
+        Py_Initialize();
 
-    Py_Initialize();
+        PyRun_SimpleString("import sys");
 
-    PyRun_SimpleString("import sys");
-
-    initNumpy();
+        initNumpy();
+    }
 
     PyObject* module = PyInit_libassist_pylib();
     make_module_available(module);
-
-    AssistPythonModule::make_module_available(PyInit_libassist_pylib());
 }
 
 

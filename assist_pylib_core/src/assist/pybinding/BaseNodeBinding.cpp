@@ -23,8 +23,8 @@ inline PyObject * get_attr(assist::core::BaseNode * node,const char * name) {
 
 }
 
-static void set_attribute_basenode(AssistPythonModule::AttributeBuilder & builder) {
-    assist::core::BaseNode * node = builder.getWrapper()->doCast<assist::core::BaseNode>();
+static void set_attribute_basenode(PyWrapper::SPtr wrapper, AssistPythonModule::AttributeBuilder & builder) {
+    assist::core::BaseNode * node = wrapper->doCast<assist::core::BaseNode>();
 
     for (auto it=node->getParams().cbegin();it!=node->getParams().cend();it++) {
         core::BaseParams * param = (*it).get();

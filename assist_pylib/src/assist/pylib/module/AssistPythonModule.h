@@ -476,34 +476,44 @@ public:
     class AttributeBuilder {
     public:
 
-        AttributeBuilder(PyWrapper::SPtr w,std::vector<PyGetSetDef> & v)
-            : m_wrapper(w)
-            , m_getset(v) {}
-
-        void addAttribute(std::string n, std::string doc, PyWrapper::AttributeFunction f) {
+        void addAttribute(const char * n, const char * doc, PyWrapper::AttributeFunction f) {
             m_getset.resize(m_getset.size()+1);
             PyGetSetDef & getset = m_getset[m_getset.size()-1];
 
-            getset.closure = strdup(n.c_str());
-            getset.doc = strdup(doc.c_str());
-            getset.name = strdup(n.c_str());
+            getset.closure = strdup(n);
+            getset.doc = strdup(doc);
+            getset.name = strdup(n);
             getset.get = (getter) f;
             getset.set = NULL;
         }
 
-        PyWrapper::SPtr getWrapper() { return m_wrapper; }
+        void addSentinel() {
+            //addSentinel
+            m_getset.resize(m_getset.size()+1);
+            PyGetSetDef & getset = m_getset[m_getset.size()-1];
+            getset.closure = NULL;
+            getset.doc = NULL;
+            getset.get = NULL;
+            getset.name = NULL;
+            getset.set = NULL;
+        }
+
+        void clear() { m_getset.clear(); }
+
+        unsigned size() const { return m_getset.size(); }
+
+        PyGetSetDef * data() const { return (PyGetSetDef *) m_getset.data(); }
 
     private:
-        PyWrapper::SPtr m_wrapper;
-        std::vector<PyGetSetDef> & m_getset;
+        std::vector<PyGetSetDef> m_getset;
 
     };
 
-    typedef std::function<void(AttributeBuilder&)> AttributeMethod;
+    typedef std::function<void(PyWrapper::SPtr, AttributeBuilder&)> AttributeMethod;
     typedef std::unordered_map<const std::type_info *, PyWrapper::MapCommand> FactoryMethods; // bind cast function with list of commands
     typedef std::unordered_map<const std::type_info *, std::vector<AttributeMethod > > FactoryAttributes; // bind cast function with list of commands
     typedef std::map<const std::type_info *,std::vector<PyMethodDef> > FactoryMethodDef;//built map of types -> gather all the bindings
-    typedef std::map<const std::type_info *,std::vector<PyGetSetDef> > FactoryAttribDef;
+    typedef std::map<const std::type_info *, AttributeBuilder > FactoryAttribDef;
 
 
 

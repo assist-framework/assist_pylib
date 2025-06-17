@@ -15,8 +15,8 @@
 
 namespace assist::pylib::binding {
 
-static void set_attribute_tasknode(AssistPythonModule::AttributeBuilder & builder) {
-    assist::core::TaskNode * task = builder.getWrapper()->doCast<assist::core::TaskNode>();
+static void set_attribute_tasknode(PyWrapper::SPtr wrapper, AssistPythonModule::AttributeBuilder & builder) {
+    assist::core::TaskNode * task = wrapper->doCast<assist::core::TaskNode>();
 
     for (auto it=task->getInputLinks().cbegin();it!=task->getInputLinks().cend();it++) {
         auto * link = (*it).get();
