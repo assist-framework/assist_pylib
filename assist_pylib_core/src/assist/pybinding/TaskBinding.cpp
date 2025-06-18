@@ -15,50 +15,39 @@
 
 namespace assist::pylib::binding {
 
+//The function is given as template !
+template <auto MethodPtr>
+static PyObject * getTaskAttribute(PyObject * self,const char * name) {
+    assist::core::TaskNode * node = AssistPython::reinterpret_self<assist::core::TaskNode>(self);
+    if (node == NULL) return AssistPython::returnError("Self is no a TaskNode");
+
+    auto link = (node->*MethodPtr)(name).lock();
+
+    if (link) return AssistPythonType::makePyPtr(link.get());
+    else return AssistPython::returnError(std::string("Attribute ") + std::string(name) + " does not exists");
+}
+
+//The function is given as template !
+template <auto MethodListPtr,auto MethodPtr>
+static void registerAttribute(AssistPythonModule::AttributeBuilder & builder,assist::core::TaskNode * task) {
+    auto& links = (task->*MethodListPtr)();
+
+    for (auto it=links.cbegin();it!=links.cend();it++) {
+        auto * link = (*it).get();
+        builder.addAttribute(link->getName(),link->getHelp(),&getTaskAttribute<MethodPtr>);
+    }
+}
+
 static void set_attribute_tasknode(PyWrapper::SPtr wrapper, AssistPythonModule::AttributeBuilder & builder) {
     assist::core::TaskNode * task = wrapper->doCast<assist::core::TaskNode>();
 
-    for (auto it=task->getInputLinks().cbegin();it!=task->getInputLinks().cend();it++) {
-        auto * link = (*it).get();
-        builder.addAttribute(link->getName(),link->getHelp(),
-        [](PyObject * self,const char * name) -> PyObject* {
-            assist::core::TaskNode * node = AssistPython::reinterpret_self<assist::core::TaskNode>(self);
-            if (node == NULL) return AssistPython::returnError("Self is no a TaskNode");
-
-            auto link = node->getInputLink(name).lock();
-
-            if (link) return AssistPythonType::makePyPtr(link.get());
-            else return AssistPython::returnError(std::string("InputLink ") + std::string(name) + " does not exists");
-        });
-    }
-
-    for (auto it=task->getOutputLinks().cbegin();it!=task->getOutputLinks().cend();it++) {
-        auto * link = (*it).get();
-        builder.addAttribute(link->getName(),link->getHelp(),
-        [](PyObject * self,const char * name) -> PyObject* {
-            assist::core::TaskNode * node = AssistPython::reinterpret_self<assist::core::TaskNode>(self);
-            if (node == NULL) return AssistPython::returnError("Self is no a TaskNode");
-
-            auto link = node->getOutputLink(name).lock();
-
-            if (link) return AssistPythonType::makePyPtr(link.get());
-            else return AssistPython::returnError(std::string("OutputLink ") + std::string(name) + " does not exists");
-        });
-    }
-
-    for (auto it=task->getOutputSignals().cbegin();it!=task->getOutputSignals().cend();it++) {
-        auto * link = (*it).get();
-        builder.addAttribute(link->getName(),link->getHelp(),
-        [](PyObject * self,const char * name) -> PyObject* {
-          assist::core::TaskNode * node = AssistPython::reinterpret_self<assist::core::TaskNode>(self);
-          if (node == NULL) return AssistPython::returnError("Self is no a TaskNode");
-
-          auto link = node->getOutputSignal(name).lock();
-
-          if (link) return AssistPythonType::makePyPtr(link.get());
-          else return AssistPython::returnError(std::string("SignalOut ") + std::string(name) + " does not exists");
-        });
-    }
+    registerAttribute<&assist::core::TaskNode::getInputLinks,&assist::core::TaskNode::getInputLink>(builder,task);
+    registerAttribute<&assist::core::TaskNode::getOutputLinks,&assist::core::TaskNode::getOutputLink>(builder,task);
+    registerAttribute<&assist::core::TaskNode::getInOutputLinks,&assist::core::TaskNode::getInOutputLink>(builder,task);
+    registerAttribute<&assist::core::TaskNode::getInputSignals,&assist::core::TaskNode::getInputSignal>(builder,task);
+    registerAttribute<&assist::core::TaskNode::getOutputSignals,&assist::core::TaskNode::getOutputSignal>(builder,task);
+    registerAttribute<&assist::core::TaskNode::getDataOuts,&assist::core::TaskNode::getDataOut>(builder,task);
+    registerAttribute<&assist::core::TaskNode::getDataListInputs,&assist::core::TaskNode::getDataListInput>(builder,task);
 }
 
 int bind_task_attribute = AssistPython::RegisterAttribute()
