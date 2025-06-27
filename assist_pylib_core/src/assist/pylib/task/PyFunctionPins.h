@@ -75,16 +75,14 @@ public:
 
     bool hasOutput() const override { return false; }
 
-    void getInputs(std::vector<BaseConnectable *> & c) const override {
-        if (getLinked()) c.push_back(getLinked());
-    }
-
-    void getOutputs(std::vector<BaseConnectable *> & ) const override {}
-
     void delInput(core::BaseConnectable * = NULL) override {
         if (m_link_in) {
             m_link_in->delListner(this);
             if (m_owner) m_owner->notify_disconnection(this,m_link_in);
+
+            doDelInput(m_link_in);
+            m_link_in->doDelOutput(this);
+
             m_link_in = NULL;
         }
         m_entry=NULL;
@@ -116,6 +114,9 @@ public:
             m_link_in->addListner(this);
             if (m_owner) m_owner->notify_connection(this,m_link_in);
             m_entry = core::TypeConvFactory::getEntry(m_link_in->getTypeInfo(),typeid(PyObject*));
+
+            doAddInput(m_link_in);
+            m_link_in->doAddOutput(this);
         }
     }
 
@@ -180,12 +181,6 @@ public:
         return m_link_out;
     }
 
-    void getInputs(std::vector<BaseConnectable *> & ) const override {}
-
-    void getOutputs(std::vector<BaseConnectable *> & c) const override {
-        if (getLinked()) c.push_back(getLinked());
-    }
-
     bool isValid() const { return hasOutput(); }
 
     bool hasInput() const override { return false; }
@@ -198,6 +193,10 @@ public:
         if (m_link_out) {
             m_link_out->delListner(this);
             if (m_owner) m_owner->notify_disconnection(this,m_link_out);
+
+            doDelOutput(m_link_out);
+            m_link_out->doDelInput(this);
+
             m_link_out = NULL;
         }
         m_entry=NULL;
@@ -229,6 +228,9 @@ public:
             m_link_out->addListner(this);
             if (m_owner) m_owner->notify_connection(this,m_link_out);
             m_entry = core::TypeConvFactory::getEntry(typeid(PyObject*),m_link_out->getTypeInfo());
+
+            doAddOutput(m_link_out);
+            m_link_out->doAddInput(this);
         }
     }
 
