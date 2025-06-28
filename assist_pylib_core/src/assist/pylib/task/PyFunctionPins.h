@@ -77,7 +77,6 @@ public:
 
     void delInput(core::BaseConnectable * = NULL) override {
         if (m_link_in) {
-            m_link_in->delListner(this);
             if (m_owner) m_owner->notify_disconnection(this,m_link_in);
 
             doDelInput(m_link_in);
@@ -111,7 +110,6 @@ public:
         m_link_in = l;
 
         if (m_link_in) {
-            m_link_in->addListner(this);
             if (m_owner) m_owner->notify_connection(this,m_link_in);
             m_entry = core::TypeConvFactory::getEntry(m_link_in->getTypeInfo(),typeid(PyObject*));
 
@@ -191,7 +189,6 @@ public:
 
     void delOutput(core::BaseConnectable * = NULL) override {
         if (m_link_out) {
-            m_link_out->delListner(this);
             if (m_owner) m_owner->notify_disconnection(this,m_link_out);
 
             doDelOutput(m_link_out);
@@ -225,7 +222,6 @@ public:
         m_link_out = l;
 
         if (m_link_out) {
-            m_link_out->addListner(this);
             if (m_owner) m_owner->notify_connection(this,m_link_out);
             m_entry = core::TypeConvFactory::getEntry(typeid(PyObject*),m_link_out->getTypeInfo());
 
