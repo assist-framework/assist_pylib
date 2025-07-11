@@ -70,7 +70,7 @@ int bind_rootNode = AssistPython::RegisterCommand()
     return AssistPython::makePyPtr(data.get());
 })
 
-.add<assist::core::Context>("create_task", "Get an object from the graph",
+.add<assist::core::Context>("create_node", "Get an object from the graph",
 [] (PyObject * self, PyObject * args,PyObject * kwds) -> PyObject * {
     assist::core::Context * root = AssistPython::reinterpret_self<assist::core::Context>(self);
     if (root == NULL) return AssistPython::returnError("Error the root context is not initialized");
@@ -115,7 +115,7 @@ int bind_rootNode = AssistPython::RegisterCommand()
     return AssistPython::makePyPtr(obj.get());
 })
 
-.add<assist::core::Context>("del_object", "Get an object from the graph",
+.add<assist::core::Context>("del_ndoe", "Get an object from the graph",
 [] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
     assist::core::Context * root = AssistPython::reinterpret_self<assist::core::Context>(self);
     if (root == NULL) return AssistPython::returnError("Error the root context is not initialized");

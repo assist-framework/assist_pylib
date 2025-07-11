@@ -432,6 +432,24 @@ PyObject * assist_step(PyObject */*self*/, PyObject */*args*/)  {
     return AssistPython::returnNone();
 }
 
+PyObject * assist_start_scheduler(PyObject */*self*/, PyObject */*args*/)  {
+    assist::core::helper::Scheduler::start();
+    return AssistPython::returnNone();
+}
+
+PyObject * assist_start_async_scheduler(PyObject */*self*/, PyObject */*args*/)  {
+    static std::thread * s_async_thread = NULL;
+
+    if (s_async_thread!=NULL)
+        return AssistPython::returnError("The thread scheduler is already started");
+
+    s_async_thread = new std::thread([=]() {
+        assist::core::helper::Scheduler::start();
+    });
+
+    return AssistPython::returnNone();
+}
+
 static void initNumpy() {
 #if PY_MAJOR_VERSION >= 3
 //    import_array();
@@ -475,7 +493,7 @@ void AssistPythonModule::make_module_available(PyObject * module) {
         }
     }
 
-    std::cout << "[Python] " << module_name << " is imported and available as module " << std::endl;
+    std::cout << "[PYTHON] " << module_name << " is imported and available as module " << std::endl;
 
     Py_DECREF(nameObj);
 }
@@ -486,6 +504,8 @@ static PyMethodDef module_commands[] = {
     {"load_library",  assist_load_library, METH_VARARGS, "Load a library."},
     {"list_plugins",  assist_list_plugins, METH_VARARGS, "List plugins."},
     {"step",  assist_step, METH_NOARGS, "Step scheduler."},
+    {"start_scheduler",  assist_start_scheduler, METH_NOARGS, "Start the assist scheduler in current thread (blocking function)."},
+    {"start_scheduler_async",  assist_start_async_scheduler, METH_NOARGS, "Start the assist scheduler asynchronously in a dedicated thread (non blocking function)."},
     {NULL, NULL, 0, NULL}        /* Sentinel */
 };
 

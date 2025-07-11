@@ -20,28 +20,14 @@ find_package(assist_xml REQUIRED)
 find_package(assist_xml_core REQUIRED)
 find_package(assist_pylib REQUIRED)
 
-find_package(assist_core REQUIRED)
-find_package(assist_glfw REQUIRED)
-find_package(imgui REQUIRED)
-find_package(assist_xml REQUIRED)
-
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES} )
 
 target_link_libraries(${PROJECT_NAME} assist_core
                                       assist_xml
                                       assist_xml_core
-                                      assist_pylib
-                                      assist_core
-                                      assist_glfw
-                                      assist_xml
-                                      imgui
-                                  )
+                                      assist_pylib)
 
 assist_create_autoload(${PROJECT_NAME} assist_core
                                        assist_xml
                                        assist_xml_core
-                                       assist_pylib
-                                       assist_core
-                                       assist_glfw
-                                       assist_xml
-                                       imgui)
+                                       assist_pylib)
