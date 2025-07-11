@@ -20,7 +20,7 @@ public:
 
     std::string & error() { return m_error; }
 
-    virtual void doCast(const std::type_info & info,void ** buffer) = 0;
+    virtual void doCast(void ** buffer) = 0;
 
 protected:
     std::string m_error;

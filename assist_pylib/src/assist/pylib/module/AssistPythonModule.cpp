@@ -12,6 +12,8 @@
 #include <assist/core/helper/PluginRepository.h>
 #include <assist/pylib/module/AssistPythonTypes.h>
 #include <dlfcn.h>
+#include <link.h>
+#include <stdio.h>
 
 #define QUOTE(x) Q(x)
 #define Q(x) #x
@@ -229,6 +231,16 @@ PyObject * getPyAssistObjectType(PyWrapper::SPtr wrapper) {
 
     PyGetSetDef * attributes = AssistPythonModule::getAttributeDef(wrapper);
     PyMethodDef * methods = AssistPythonModule::getMethodDef(wrapper);
+
+//    if (!methods) {
+//        PyErr_SetString(PyExc_RuntimeError, "getMethodDef() returned NULL");
+//        return NULL;
+//    }
+
+//    if (!attributes) {
+//        PyErr_SetString(PyExc_RuntimeError, "getAttributeDef() returned NULL");
+//        return NULL;
+//    }
 
     PyType_Slot my_slots[] = {
         // { Py_tp_doc, (void*) wrapper->getTypeName() },
@@ -464,6 +476,22 @@ static void initNumpy() {
 #endif
 }
 
+
+int force_global_load(struct dl_phdr_info *info, size_t /*size*/, void */*data*/) {
+    const char* name = info->dlpi_name;
+    if (!name || name[0] == '\0') return 0;
+
+    std::string libPath(name);
+
+    if (libPath.rfind(core::helper::PluginRepository::getLibDirPath(), 0) == 0) { // starts_with
+        std::cout << "[FORCE LOAD]" <<  libPath << std::endl;
+        void* handle = dlopen(libPath.c_str(), RTLD_NOW | RTLD_GLOBAL);
+        if (handle) dlclose(handle); // optionnel : pour ne pas augmenter refcount
+    }
+
+    return 0;
+}
+
 void AssistPythonModule::make_module_available(PyObject * module) {
     // Charger le module
     if (module == nullptr) return;
@@ -496,6 +524,9 @@ void AssistPythonModule::make_module_available(PyObject * module) {
     std::cout << "[PYTHON] " << module_name << " is imported and available as module " << std::endl;
 
     Py_DECREF(nameObj);
+
+//    dl_iterate_phdr(force_global_load, NULL);
+    assist::core::helper::PluginRepository::auto_load();
 }
 
 

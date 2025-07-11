@@ -115,20 +115,33 @@ int bind_rootNode = AssistPython::RegisterCommand()
     return AssistPython::makePyPtr(obj.get());
 })
 
-.add<assist::core::Context>("del_ndoe", "Get an object from the graph",
+.add<assist::core::Context>("delete_node", "Get an object from the graph",
 [] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
     assist::core::Context * root = AssistPython::reinterpret_self<assist::core::Context>(self);
     if (root == NULL) return AssistPython::returnError("Error the root context is not initialized");
 
-    auto pargs = AssistPython::parseArguments<core::BaseNode>(args);
-    if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
+    core::BaseNode::SPtr node = NULL;
 
-    core::BaseNode * object = pargs->get<0>();
-    if (! object) {
+    auto pargs_name = AssistPython::parseArguments<std::string>(args);
+    if (pargs_name->isValid()) {
+        std::string name = *pargs_name->get<0>();
+        node = core::Context::getRootContext()->getNode(name);
+    } else {
+        PyErr_Clear();  // ← Très important ici pour effacer l’erreur de parseArguments<std::string>
+
+        auto pargs_ptr = AssistPython::parseArguments<core::BaseNode>(args);
+        if (!pargs_ptr->isValid()) return AssistPython::returnError(pargs_ptr->error());
+
+        core::BaseNode * node_ptr = pargs_ptr->get<0>();
+
+        node = core::Context::getRootContext()->getNode(node_ptr);
+    }
+
+    if (! node) {
         return AssistPython::returnError(std::string("The parameter is not an object of the graph"));
     }
 
-    root->delNode(object);
+    root->delNode(node);
 
     return AssistPython::returnNone();
 })

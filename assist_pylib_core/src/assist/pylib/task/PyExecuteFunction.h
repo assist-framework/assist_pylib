@@ -40,6 +40,11 @@ public:
     }
 
     void update_command() {
+        if (d_string.getValue().empty()) {
+            m_command.invalidate();
+            return;
+        }
+
         std::string script = getHeader() + "\n";
         std::stringstream ss(d_string.getValue());
         std::string to;

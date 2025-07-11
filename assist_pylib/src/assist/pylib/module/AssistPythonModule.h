@@ -29,7 +29,7 @@ public:
     PyObject* execute(PyObject * args = NULL) const;
     inline bool operator==(const ModuleCommand & m) { return m_function == m.m_function; }
     int getNbArguments();
-
+    void invalidate() { m_function = NULL; }
 private:
     std::string m_name;
     PyObject * m_function;
@@ -173,8 +173,8 @@ public:
             //        m_pointer = (TPyWrapper<T> *) m_wrapper.get();
         }
 
-        void doCast(const std::type_info & info,void ** buffer) override {
-            *buffer = m_wrapper->doCast(info);
+        void doCast(void ** buffer) override {
+            *buffer = m_wrapper->doCast(typeid(T));
         }
 
     private:
@@ -193,7 +193,7 @@ public:
             }
         }
 
-        virtual void doCast(const std::type_info & /*info*/,void ** buffer) {
+        virtual void doCast(void ** buffer) {
             *buffer = &m_data;
         }
 
@@ -212,7 +212,7 @@ public:
             }
         }
 
-        void doCast(const std::type_info & /*info*/,void ** buffer) override {
+        void doCast(void ** buffer) override {
             *buffer = *buffer;
         }
 
@@ -250,7 +250,7 @@ public:
         template<int S>
         inline typename N_type_impl<S,VArgs...>::type * get() {
             typename N_type_impl<S,VArgs...>::type * ptr = NULL;
-            m_arguments[S]->doCast(typeid(typename N_type_impl<S,VArgs...>::type),(void**) &ptr);
+            m_arguments[S]->doCast((void**) &ptr);
             return ptr;
         }
 
