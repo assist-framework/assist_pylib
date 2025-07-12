@@ -53,21 +53,13 @@ class PyConvLinkIn : public core::BaseDataLinkIn {
 public:
     PyConvLinkIn(std::string name,const char * desc,core::BaseLinkContainer * owner)
     : BaseDataLinkIn(core::BaseInitLink(name.c_str(),desc,owner))
+    , m_allocator(core::BaseAllocator::create_InputLink(owner,this))
     , m_name(std::move(name))
     , m_internalData(this)
     , m_link_in(NULL)
-    , m_entry(NULL) {
-        m_owner->registerInputLink(createShared());
-    }
+    , m_entry(NULL) {}
 
-    virtual ~PyConvLinkIn() {
-        if (m_owner)
-            m_owner->unregisterInputLink(this);
-    }
-
-    core::BaseDataContainer * getLinked() const override {
-        return m_link_in;
-    }
+    core::BaseDataContainer * getLinked() const override { return m_link_in; }
 
     bool isValid() const { return hasInput(); }
 
@@ -136,48 +128,28 @@ public:
 
     core::InternalDataContainer & internalData() override { return m_internalData; }
 
-    std::shared_ptr<BaseDataLinkIn> createShared() override {
-        return std::shared_ptr<BaseDataLinkIn>(this,[](PyConvLinkIn* l) {
-            //This function does nothing when the shared pointer is deleted (which may happen when the link is moved to another owner)
-            //The destruction of the pointer is supposed to be handeled by the component who created it
-            //The shared pointer is only here to gui inspector (for instance the GUI) to know if the pointer is valid
-            //until the link is registered to the component it is supoosed to be valid
-            //most of the time the pointer is a class member of this component
-            l->notify_delete_to_listeners();
-
-            l->delInput(NULL);
-
-            l->m_owner = NULL;
-        });
-    }
-
 private:
+    core::BaseAllocator::UPtr m_allocator;
     std::string m_name;
     core::InternalDataContainer m_internalData;
     core::BaseDataContainer * m_link_in;
     core::TypeConvFactory::TypeConvEntry::SPtr m_entry;
+
+    const core::BaseAllocator::UPtr & getAllocator() const override { return m_allocator; }
 };
 
 class PyConvLinkOut : public core::BaseDataLinkOut {
 public:
     PyConvLinkOut(std::string name,const char * desc,core::BaseLinkContainer * owner)
     : BaseDataLinkOut(core::BaseInitLink(name.c_str(),desc,owner))
+    , m_allocator(core::BaseAllocator::create_OutputLink(owner,this))
     , m_name(std::move(name))
     , m_internalData(this)
     , m_link_out(NULL)
     , m_entry(NULL)
-    , nb_event(0) {
-        m_owner->registerOutputLink(createShared());
-    }
+    , nb_event(0) {}
 
-    virtual ~PyConvLinkOut() {
-        if (m_owner)
-            m_owner->unregisterOutputLink(this);
-    }
-
-    core::BaseDataContainer * getLinked() const override {
-        return m_link_out;
-    }
+    core::BaseDataContainer * getLinked() const override { return m_link_out; }
 
     bool isValid() const { return hasOutput(); }
 
@@ -250,27 +222,15 @@ public:
         return 0;
     }
 
-    std::shared_ptr<BaseDataLinkOut> createShared() override {
-        return std::shared_ptr<BaseDataLinkOut>(this,[](PyConvLinkOut* l) {
-            //This function does nothing when the shared pointer is deleted (which may happen when the link is moved to another owner)
-            //The destruction of the pointer is supposed to be handeled by the component who created it
-            //The shared pointer is only here to gui inspector (for instance the GUI) to know if the pointer is valid
-            //until the link is registered to the component it is supoosed to be valid
-            //most of the time the pointer is a class member of this component
-            l->notify_delete_to_listeners();
-
-            l->delOutput(NULL);
-
-            l->m_owner = NULL;
-        });
-    }
-
 private:
+    core::BaseAllocator::UPtr m_allocator;
     std::string m_name;
     core::InternalDataContainer m_internalData;
     core::BaseDataContainer * m_link_out;
     core::TypeConvFactory::TypeConvEntry::SPtr m_entry;
     unsigned nb_event;
+
+    const core::BaseAllocator::UPtr & getAllocator() const override { return m_allocator; }
 
 };
 
