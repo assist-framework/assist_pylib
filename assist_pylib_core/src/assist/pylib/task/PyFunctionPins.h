@@ -67,19 +67,19 @@ public:
 
     bool hasOutput() const override { return false; }
 
-    void delInput(core::BaseConnectable * = NULL) override {
-        if (m_link_in) {
+    void delInput(core::BaseConnectable * c) override {
+        if (c==NULL) return;
+        if (m_link_in == c) {
             if (m_owner) m_owner->notify_disconnection(this,m_link_in);
 
-            doDelInput(m_link_in);
-            m_link_in->doDelOutput(this);
-
             m_link_in = NULL;
+            c->delOutput(this);
+            doDelInput(c);
         }
         m_entry=NULL;
     }
 
-    void delOutput(core::BaseConnectable * = NULL) override {}
+    void delOutput(core::BaseConnectable * ) override {}
 
     bool isConnected() const {
         return getLinked() != NULL;
@@ -105,8 +105,8 @@ public:
             if (m_owner) m_owner->notify_connection(this,m_link_in);
             m_entry = core::TypeConvFactory::getEntry(m_link_in->getTypeInfo(),typeid(PyObject*));
 
+            m_link_in->addOutput(this);
             doAddInput(m_link_in);
-            m_link_in->doAddOutput(this);
         }
     }
 
@@ -157,16 +157,15 @@ public:
 
     bool hasOutput() const override { return getLinked() != NULL; }
 
-    void delInput(core::BaseConnectable * = NULL) override {}
+    void delInput(core::BaseConnectable * ) override {}
 
-    void delOutput(core::BaseConnectable * = NULL) override {
-        if (m_link_out) {
+    void delOutput(core::BaseConnectable * c) override {
+        if (m_link_out == c) {
             if (m_owner) m_owner->notify_disconnection(this,m_link_out);
 
-            doDelOutput(m_link_out);
-            m_link_out->doDelInput(this);
-
             m_link_out = NULL;
+            c->delInput(this);
+            doDelOutput(c);
         }
         m_entry=NULL;
     }
@@ -197,8 +196,8 @@ public:
             if (m_owner) m_owner->notify_connection(this,m_link_out);
             m_entry = core::TypeConvFactory::getEntry(typeid(PyObject*),m_link_out->getTypeInfo());
 
+            m_link_out->addInput(this);
             doAddOutput(m_link_out);
-            m_link_out->doAddInput(this);
         }
     }
 
