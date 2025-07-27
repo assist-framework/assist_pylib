@@ -70,11 +70,12 @@ public:
     void delInput(core::BaseConnectable * c) override {
         if (c==NULL) return;
         if (m_link_in == c) {
-            if (m_owner) m_owner->notify_disconnection(this,m_link_in);
 
             m_link_in = NULL;
             c->delOutput(this);
             doDelInput(c);
+
+            if (m_owner) m_owner->notify_disconnection(this,c);
         }
         m_entry=NULL;
     }
@@ -102,11 +103,12 @@ public:
         m_link_in = l;
 
         if (m_link_in) {
-            if (m_owner) m_owner->notify_connection(this,m_link_in);
             m_entry = core::TypeConvFactory::getEntry(m_link_in->getTypeInfo(),typeid(PyObject*));
 
             m_link_in->addOutput(this);
             doAddInput(m_link_in);
+
+            if (m_owner) m_owner->notify_connection(this,m_link_in);
         }
     }
 
@@ -161,11 +163,12 @@ public:
 
     void delOutput(core::BaseConnectable * c) override {
         if (m_link_out == c) {
-            if (m_owner) m_owner->notify_disconnection(this,m_link_out);
 
             m_link_out = NULL;
             c->delInput(this);
             doDelOutput(c);
+
+            if (m_owner) m_owner->notify_disconnection(this,c);
         }
         m_entry=NULL;
     }
@@ -193,11 +196,12 @@ public:
         m_link_out = l;
 
         if (m_link_out) {
-            if (m_owner) m_owner->notify_connection(this,m_link_out);
             m_entry = core::TypeConvFactory::getEntry(typeid(PyObject*),m_link_out->getTypeInfo());
 
             m_link_out->addInput(this);
             doAddOutput(m_link_out);
+
+            if (m_owner) m_owner->notify_connection(this,m_link_out);
         }
     }
 
