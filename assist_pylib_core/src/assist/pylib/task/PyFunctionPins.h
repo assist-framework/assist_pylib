@@ -75,7 +75,7 @@ public:
             c->delOutput(this);
             doDelInput(c);
 
-            if (m_owner) m_owner->notify_disconnection(this,c);
+            signal_disconnection.notify(this,c);
         }
         m_entry=NULL;
     }
@@ -108,7 +108,7 @@ public:
             m_link_in->addOutput(this);
             doAddInput(m_link_in);
 
-            if (m_owner) m_owner->notify_connection(this,m_link_in);
+            signal_connection.notify(this,m_link_in);
         }
     }
 
@@ -168,7 +168,7 @@ public:
             c->delInput(this);
             doDelOutput(c);
 
-            if (m_owner) m_owner->notify_disconnection(this,c);
+            signal_disconnection.notify(this,c);
         }
         m_entry=NULL;
     }
@@ -201,7 +201,7 @@ public:
             m_link_out->addInput(this);
             doAddOutput(m_link_out);
 
-            if (m_owner) m_owner->notify_connection(this,m_link_out);
+            signal_connection.notify(this,m_link_out);
         }
     }
 
@@ -220,9 +220,8 @@ public:
         }
     }
 
-    unsigned getNbEvent(BaseConnectable * c) const override {
-        if (c == getLinked()) return nb_event;
-        return 0;
+    unsigned getNbEvent() const override {
+        return nb_event;
     }
 
 private:
