@@ -18,40 +18,40 @@
 namespace assist::pylib::binding {
 
 int bind_data = AssistPython::RegisterCommand()
-.add<assist::core::BaseDataContainer>("print", "Get an object from the graph",
+.add<assist::core::BaseDataSignal>("print", "Get an object from the graph",
 [] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
-    assist::core::BaseDataContainer * data = AssistPython::reinterpret_self<assist::core::BaseDataContainer>(self);
+    assist::core::BaseDataSignal * data = AssistPython::reinterpret_self<assist::core::BaseDataSignal>(self);
 
     std::cout << data->getValueString() << std::endl;
 
     return AssistPython::returnNone();
 })
 
-.add<assist::core::BaseDataContainer>("get_value_str", "Get an object from the graph",
+.add<assist::core::BaseDataSignal>("get_value_str", "Get an object from the graph",
 [] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
-    assist::core::BaseDataContainer * data = AssistPython::reinterpret_self<assist::core::BaseDataContainer>(self);
+    assist::core::BaseDataSignal * data = AssistPython::reinterpret_self<assist::core::BaseDataSignal>(self);
 
     return AssistPython::makePy<std::string>(data->getValueString());
 })
 
-.add<assist::core::BaseDataContainer>("set_value_str", "Get an object from the graph",
+.add<assist::core::BaseDataSignal>("set_value_str", "Get an object from the graph",
 [] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
     auto pargs = AssistPython::parseArguments<std::string>(args);
     if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
 
-    assist::core::BaseDataContainer * data = AssistPython::reinterpret_self<assist::core::BaseDataContainer>(self);
+    assist::core::BaseDataSignal * data = AssistPython::reinterpret_self<assist::core::BaseDataSignal>(self);
     std::string * val = pargs->template get<0>();
     data->setValueString(val->c_str());
 
     return AssistPython::returnNone();
 })
 
-// .add<assist::core::BaseDataContainer>("print_listeners", "Get an object from the graph",
+// .add<assist::core::BaseDataSignal>("print_listeners", "Get an object from the graph",
 // [] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
 // //    auto pargs = AssistPython::parseArguments<>(args);
 // //    if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
 
-//     assist::core::BaseDataContainer * data = AssistPython::reinterpret_self<assist::core::BaseDataContainer>(self);
+//     assist::core::BaseDataSignal * data = AssistPython::reinterpret_self<assist::core::BaseDataSignal>(self);
 //     for (auto it=data->m_listeners.cbegin();it!=data->m_listeners.cend();it++) {
 //         std::cout << (*it) << std::endl;
 //     }

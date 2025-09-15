@@ -17,7 +17,7 @@ namespace assist::pylib::binding {
 //       AssistPython::RegisterCommand()
 //       .add<assist::core::Params<TDATA> >("get_value", "Get an object from the graph",
 //       [] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
-//           assist::core::BaseParams * data_base = AssistPython::reinterpret_self<core::BaseParams>(self);
+//           assist::core::BaseData * data_base = AssistPython::reinterpret_self<core::BaseData>(self);
 
 
 //           if (data_base == NULL) return AssistPython::returnError(std::string("Cannot cast the python object as BaseParameter"));
@@ -38,7 +38,7 @@ namespace assist::pylib::binding {
 //               return AssistPython::returnError(pargs->error());
 
 //           TDATA * val = pargs->template get<0>();
-//           assist::core::BaseParams * data_base = AssistPython::reinterpret_self<core::BaseParams>(self);
+//           assist::core::BaseData * data_base = AssistPython::reinterpret_self<core::BaseData>(self);
 
 //           if (data_base == NULL) return AssistPython::returnError(std::string("Cannot cast the python object as BaseParameter"));
 

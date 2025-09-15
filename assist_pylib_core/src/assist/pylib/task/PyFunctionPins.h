@@ -59,7 +59,7 @@ public:
     , m_link_in(NULL)
     , m_entry(NULL) {}
 
-    core::BaseDataContainer * getLinked() const override { return m_link_in; }
+    core::BaseDataSignal * getLinked() const override { return m_link_in; }
 
     bool isValid() const { return hasInput(); }
 
@@ -87,7 +87,7 @@ public:
     }
 
     bool canAddInput(BaseConnectable * c) override {
-        auto l = dynamic_cast<core::BaseDataContainer*>(c);
+        auto l = dynamic_cast<core::BaseDataSignal*>(c);
         if (l==NULL) return false;
         return core::TypeConvFactory::hasInputOutput(c->getTypeInfo(),typeid(PyObject*));
     }
@@ -95,7 +95,7 @@ public:
     bool canAddOutput(BaseConnectable * ) override { return false; }
 
     void addInput(core::BaseConnectable * c) override {
-        auto l = dynamic_cast<core::BaseDataContainer*>(c);
+        auto l = dynamic_cast<core::BaseDataSignal*>(c);
         if (l==NULL) return;
         if (!canAddInput(l)) return;
         delInput(l);
@@ -134,7 +134,7 @@ private:
     core::BaseAllocator::UPtr m_allocator;
     std::string m_name;
     core::InternalDataContainer m_internalData;
-    core::BaseDataContainer * m_link_in;
+    core::BaseDataSignal * m_link_in;
     core::TypeConvFactory::TypeConvEntry::SPtr m_entry;
 
     const core::BaseAllocator::UPtr & getAllocator() const override { return m_allocator; }
@@ -151,7 +151,7 @@ public:
     , m_entry(NULL)
     , nb_event(0) {}
 
-    core::BaseDataContainer * getLinked() const override { return m_link_out; }
+    core::BaseDataSignal * getLinked() const override { return m_link_out; }
 
     bool isValid() const { return hasOutput(); }
 
@@ -180,7 +180,7 @@ public:
     bool canAddInput(BaseConnectable * ) override { return false; }
 
     bool canAddOutput(BaseConnectable * c) override {
-        auto l = dynamic_cast<core::BaseDataContainer*>(c);
+        auto l = dynamic_cast<core::BaseDataSignal*>(c);
         if (l==NULL) return false;
         return core::TypeConvFactory::hasInputOutput(typeid(PyObject*),l->getTypeInfo());
     }
@@ -188,7 +188,7 @@ public:
     void addInput(core::BaseConnectable * ) override {}
 
     void addOutput(core::BaseConnectable * c) override {
-        auto l = dynamic_cast<core::BaseDataContainer*>(c);
+        auto l = dynamic_cast<core::BaseDataSignal*>(c);
         if (l==NULL) return;
         if (!canAddOutput(l)) return;
         delOutput(l);
@@ -228,7 +228,7 @@ private:
     core::BaseAllocator::UPtr m_allocator;
     std::string m_name;
     core::InternalDataContainer m_internalData;
-    core::BaseDataContainer * m_link_out;
+    core::BaseDataSignal * m_link_out;
     core::TypeConvFactory::TypeConvEntry::SPtr m_entry;
     unsigned nb_event;
 
