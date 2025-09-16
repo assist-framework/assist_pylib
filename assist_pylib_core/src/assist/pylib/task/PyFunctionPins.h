@@ -74,8 +74,6 @@ public:
             m_link_in = NULL;
             c->delOutput(this);
             doDelInput(c);
-
-            signal_disconnection.notify(this,c);
         }
         m_entry=NULL;
     }
@@ -107,8 +105,6 @@ public:
 
             m_link_in->addOutput(this);
             doAddInput(m_link_in);
-
-            signal_connection.notify(this,m_link_in);
         }
     }
 
@@ -167,8 +163,6 @@ public:
             m_link_out = NULL;
             c->delInput(this);
             doDelOutput(c);
-
-            signal_disconnection.notify(this,c);
         }
         m_entry=NULL;
     }
@@ -200,8 +194,6 @@ public:
 
             m_link_out->addInput(this);
             doAddOutput(m_link_out);
-
-            signal_connection.notify(this,m_link_out);
         }
     }
 
