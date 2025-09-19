@@ -21,9 +21,9 @@ static PyObject * getTaskAttribute(PyObject * self,const char * name) {
     assist::core::TaskNode * node = AssistPython::reinterpret_self<assist::core::TaskNode>(self);
     if (node == NULL) return AssistPython::returnError("Self is no a TaskNode");
 
-    auto link = (node->*MethodPtr)(name).lock();
+    auto link = (node->*MethodPtr)(name);
 
-    if (link) return AssistPythonType::makePyPtr(link.get());
+    if (link) return AssistPythonType::makePyPtr(link);
     else return AssistPython::returnError(std::string("Attribute ") + std::string(name) + " does not exists");
 }
 
@@ -33,7 +33,7 @@ static void registerAttribute(AssistPythonModule::AttributeBuilder & builder,ass
     auto& links = (task->*MethodListPtr)();
 
     for (auto it=links.cbegin();it!=links.cend();it++) {
-        auto * link = (*it).get();
+        auto * link = (*it);
         builder.addAttribute(link->getName(),link->getHelp(),&getTaskAttribute<MethodPtr>);
     }
 }
@@ -64,12 +64,12 @@ int bind_task = AssistPython::RegisterCommand()
     assist::core::TaskNode * task = AssistPython::reinterpret_self<assist::core::TaskNode>(self);
     if (task == NULL) return AssistPython::returnError("Error the task doesn't exist");
 
-    assist::core::BaseData::SPtr obj = task->getParam(*objectPath).lock();
+    assist::core::BaseData * obj = task->getParam(*objectPath);
 
     if (obj == NULL)
         return AssistPython::returnError(std::string("ERROR the param ") + *objectPath + std::string(" does not exists"));
 
-    return AssistPython::makePyPtr(obj.get());
+    return AssistPython::makePyPtr(obj);
 })
 
 
@@ -83,12 +83,12 @@ int bind_task = AssistPython::RegisterCommand()
     assist::core::TaskNode * task = AssistPython::reinterpret_self<assist::core::TaskNode>(self);
     if (task == NULL) return AssistPython::returnError("Error the task doesn't exist");
 
-    assist::core::BaseDataLinkIn::SPtr obj = task->getInputLink(*objectPath).lock();
+    assist::core::BaseDataLinkIn * obj = task->getInputLink(*objectPath);
 
     if (obj == NULL)
         return AssistPython::returnError(std::string("ERROR the param ") + *objectPath + std::string(" does not exists"));
 
-    return AssistPython::makePyPtr(obj.get());
+    return AssistPython::makePyPtr(obj);
 })
 
 .add<assist::core::TaskNode>("get_output", "Get a pointer to an output link",
@@ -101,12 +101,12 @@ int bind_task = AssistPython::RegisterCommand()
     assist::core::TaskNode * task = AssistPython::reinterpret_self<assist::core::TaskNode>(self);
     if (task == NULL) return AssistPython::returnError("Error the task doesn't exist");
 
-    assist::core::BaseDataLinkOut::SPtr obj = task->getOutputLink(*objectPath).lock();
+    assist::core::BaseDataLinkOut * obj = task->getOutputLink(*objectPath);
 
     if (obj == NULL)
         return AssistPython::returnError(std::string("ERROR the param ") + *objectPath + std::string(" does not exists"));
 
-    return AssistPython::makePyPtr(obj.get());
+    return AssistPython::makePyPtr(obj);
 })
 
 .add<assist::core::TaskNode>("get_signal", "Get a pointer to an output link",
@@ -119,12 +119,12 @@ int bind_task = AssistPython::RegisterCommand()
     assist::core::TaskNode * task = AssistPython::reinterpret_self<assist::core::TaskNode>(self);
     if (task == NULL) return AssistPython::returnError("Error the task doesn't exist");
 
-    assist::core::BaseSignalIn::SPtr obj = task->getInputSignal(*objectPath).lock();
+    assist::core::BaseSignalIn * obj = task->getInputSignal(*objectPath);
 
     if (obj == NULL)
         return AssistPython::returnError(std::string("ERROR the param ") + *objectPath + std::string(" does not exists"));
 
-    return AssistPython::makePyPtr(obj.get());
+    return AssistPython::makePyPtr(obj);
 })
 
 
@@ -150,7 +150,8 @@ int bind_task = AssistPython::RegisterCommand()
 
     for (auto it=task->getOutputSignals().cbegin();it!=task->getOutputSignals().cend();it++) {
         std::cout << "*" << (*it)->getName() << std::endl;
-        for (auto it2=(*it)->getSignal()->getRequirements().cbegin();it2!=(*it)->getSignal()->getRequirements().cend();it2++) {
+        const auto & req = (*it)->getSignal()->getRequirements();
+        for (auto it2=req.cbegin();it2!=req.cend();it2++) {
             std::cout << "-" << (*it2)->getClassName() << std::endl;
         }
     }

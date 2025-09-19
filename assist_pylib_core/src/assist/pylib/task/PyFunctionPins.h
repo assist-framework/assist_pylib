@@ -53,11 +53,14 @@ class PyConvLinkIn : public core::BaseDataLinkIn {
 public:
     PyConvLinkIn(std::string name,const char * desc,core::BaseLinkContainer * owner)
     : BaseDataLinkIn(core::BaseInitLink(name.c_str(),desc,owner))
-    , m_allocator(core::BaseAllocator::create_InputLink(owner,this))
     , m_name(std::move(name))
     , m_internalData(this)
     , m_link_in(NULL)
-    , m_entry(NULL) {}
+    , m_entry(NULL) {
+        m_deallocator.add_delete_callback(this,[this](){
+            clear_input_output();
+        });
+    }
 
     core::BaseDataSignal * getLinked() const override { return m_link_in; }
 
@@ -126,26 +129,30 @@ public:
 
     core::InternalDataContainer & internalData() override { return m_internalData; }
 
+    core::Allocator * allocator() override { return &m_deallocator; }
+
 private:
-    core::BaseAllocator::UPtr m_allocator;
     std::string m_name;
     core::InternalDataContainer m_internalData;
     core::BaseDataSignal * m_link_in;
     core::TypeConvFactory::TypeConvEntry::SPtr m_entry;
 
-    const core::BaseAllocator::UPtr & getAllocator() const override { return m_allocator; }
+    core::Allocator m_deallocator;
 };
 
 class PyConvLinkOut : public core::BaseDataLinkOut {
 public:
     PyConvLinkOut(std::string name,const char * desc,core::BaseLinkContainer * owner)
     : BaseDataLinkOut(core::BaseInitLink(name.c_str(),desc,owner))
-    , m_allocator(core::BaseAllocator::create_OutputLink(owner,this))
     , m_name(std::move(name))
     , m_internalData(this)
     , m_link_out(NULL)
     , m_entry(NULL)
-    , nb_event(0) {}
+    , nb_event(0) {
+        m_deallocator.add_delete_callback(this,[this](){
+                  clear_input_output();
+        });
+    }
 
     core::BaseDataSignal * getLinked() const override { return m_link_out; }
 
@@ -216,16 +223,16 @@ public:
         return nb_event;
     }
 
+    core::Allocator * allocator() override { return &m_deallocator; }
+
 private:
-    core::BaseAllocator::UPtr m_allocator;
     std::string m_name;
     core::InternalDataContainer m_internalData;
     core::BaseDataSignal * m_link_out;
     core::TypeConvFactory::TypeConvEntry::SPtr m_entry;
     unsigned nb_event;
 
-    const core::BaseAllocator::UPtr & getAllocator() const override { return m_allocator; }
-
+    core::Allocator m_deallocator;
 };
 
 }
