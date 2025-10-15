@@ -30,7 +30,7 @@ find_package(assist_core REQUIRED )
 include_directories(${Python3_INCLUDE_DIRS})
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES} ${SCENE_FILES})
-target_link_libraries(${PROJECT_NAME} assist_core ${Python3_LIBRARIES} Python3::NumPy)
+target_link_libraries(${PROJECT_NAME} assist_core Python3::Python)
 #target_link_options(${PROJECT_NAME} PUBLIC "LINKER:-export-dynamic")
 
 assist_create_plugin(${PROJECT_NAME})
