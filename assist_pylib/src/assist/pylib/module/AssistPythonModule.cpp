@@ -392,7 +392,7 @@ PyObject * assist_load_library(PyObject */*self*/, PyObject * args) {
 
     std::string filename = *pargs->get<0>();
 
-    assist::core::helper::PluginRepository::load_library(filename);
+    assist::core::helper::PluginRepository::load_plugin(filename);
     return AssistPython::returnNone();
 }
 
@@ -524,9 +524,6 @@ void AssistPythonModule::make_module_available(PyObject * module) {
     std::cout << "[PYTHON] " << module_name << " is imported and available as module " << std::endl;
 
     Py_DECREF(nameObj);
-
-//    dl_iterate_phdr(force_global_load, NULL);
-    assist::core::helper::PluginRepository::auto_load();
 }
 
 
