@@ -399,14 +399,16 @@ PyObject * assist_load_library(PyObject */*self*/, PyObject * args) {
 PyObject * assist_list_plugins(PyObject */*self*/, PyObject * args)  {
     bool show_plugin=true;
     bool show_autoload_plugin=true;
-    bool show_other_plugin=true;
+    bool show_internal_plugin=true;
+    bool show_system_plugin=true;
 
     if (Py_SIZE(args)==3) {
-        auto pargs = AssistPython::parseArguments<bool,bool,bool>(args);
+        auto pargs = AssistPython::parseArguments<bool,bool,bool,bool>(args);
         if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
         show_plugin = *pargs->get<0>();
         show_autoload_plugin = *pargs->get<1>();
-        show_other_plugin = *pargs->get<2>();
+        show_internal_plugin = *pargs->get<2>();
+        show_system_plugin = *pargs->get<3>();
     }
 
     if (show_plugin) {
@@ -427,10 +429,20 @@ PyObject * assist_list_plugins(PyObject */*self*/, PyObject * args)  {
         }
     }
 
-    if (show_other_plugin) {
+    if (show_internal_plugin) {
+        std::set<std::string> internal_plugins;
+        assist::core::helper::PluginRepository::getSystemLibs(internal_plugins);
+        std::cout << "Internal Loaded plugins are :" << std::endl;
+        for (auto it=internal_plugins.cbegin();it!=internal_plugins.cend();it++) {
+            std::cout << "  - " << (*it) << std::endl;
+        }
+    }
+
+
+    if (show_system_plugin) {
         std::set<std::string> other_plugins;
-        assist::core::helper::PluginRepository::getAllOtherPlugins(other_plugins);
-        std::cout << "Other Loaded plugins are :" << std::endl;
+        assist::core::helper::PluginRepository::getSystemLibs(other_plugins);
+        std::cout << "System Loaded plugins are :" << std::endl;
         for (auto it=other_plugins.cbegin();it!=other_plugins.cend();it++) {
             std::cout << "  - " << (*it) << std::endl;
         }
