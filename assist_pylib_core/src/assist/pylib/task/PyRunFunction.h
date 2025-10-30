@@ -36,6 +36,9 @@ public:
 
         p_in_args.add_callback([this](){ update_input(); });
         p_out_args.add_callback([this](){ update_output(); });
+
+        m_input_names.reserve(512);
+        m_output_names.reserve(512);
     }
 
     void execute (core::TaskEvent* ) {
@@ -167,8 +170,10 @@ public:
             unsigned i=m_in_args.size();
             m_in_args.resize(p_in_args.getValue());
 
+            m_input_names.resize(m_in_args.size());
             for (;i<m_in_args.size();i++) {
-                m_in_args[i] = new PyConvLinkIn(std::string("in_") + std::to_string(i),
+                m_input_names[i] = std::string(1, 'a' + i);
+                m_in_args[i] = new PyConvLinkIn(m_input_names[i].c_str(),
                                                 "TPython Type converter",
                                                 this);
                 m_inputs_trigger->addInput(m_in_args[i]);
@@ -203,8 +208,11 @@ public:
             unsigned i=m_out_args.size();
             m_out_args.resize(p_out_args.getValue());
 
+            m_output_names.resize(m_out_args.size());
             for (;i<m_out_args.size();i++) {
-                m_out_args[i] = new PyConvLinkOut(std::string("out_") + std::to_string(i),
+                m_output_names[i] = std::string("out_") + std::to_string(i);
+
+                m_out_args[i] = new PyConvLinkOut(m_output_names[i].c_str(),
                                                   "TPython Type converter",
                                                   this);
             }
@@ -212,6 +220,8 @@ public:
     }
 
 private:
+    std::vector<std::string> m_input_names;
+    std::vector<std::string> m_output_names;
     std::vector<PyConvLinkIn*> m_in_args;
     std::vector<PyConvLinkOut*> m_out_args;
     core::TaskInput_OnModification::SPtr m_inputs_trigger;

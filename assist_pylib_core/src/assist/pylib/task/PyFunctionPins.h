@@ -51,9 +51,8 @@ private:
 
 class PyConvLinkIn : public core::BaseDataLinkIn {
 public:
-    PyConvLinkIn(std::string name,const char * desc,core::BaseLinkContainer * owner)
-    : BaseDataLinkIn(core::BaseInitLink(name.c_str(),desc,owner))
-    , m_name(std::move(name))
+    PyConvLinkIn(const char * name,const char * desc,core::BaseLinkContainer * owner)
+    : BaseDataLinkIn(core::BaseInitLink(name,desc,owner))
     , m_internalData(this)
     , m_link_in(NULL)
     , m_entry(NULL) {
@@ -132,7 +131,6 @@ public:
     core::Allocator * allocator() override { return &m_deallocator; }
 
 private:
-    std::string m_name;
     core::InternalDataContainer m_internalData;
     core::BaseDataSignal * m_link_in;
     core::TypeConvFactory::TypeConvEntry::SPtr m_entry;
@@ -142,9 +140,8 @@ private:
 
 class PyConvLinkOut : public core::BaseDataLinkOut {
 public:
-    PyConvLinkOut(std::string name,const char * desc,core::BaseLinkContainer * owner)
-    : BaseDataLinkOut(core::BaseInitLink(name.c_str(),desc,owner))
-    , m_name(std::move(name))
+    PyConvLinkOut(const char * name,const char * desc,core::BaseLinkContainer * owner)
+    : BaseDataLinkOut(core::BaseInitLink(name,desc,owner))
     , m_internalData(this)
     , m_link_out(NULL)
     , m_entry(NULL)
@@ -226,7 +223,6 @@ public:
     core::Allocator * allocator() override { return &m_deallocator; }
 
 private:
-    std::string m_name;
     core::InternalDataContainer m_internalData;
     core::BaseDataSignal * m_link_out;
     core::TypeConvFactory::TypeConvEntry::SPtr m_entry;

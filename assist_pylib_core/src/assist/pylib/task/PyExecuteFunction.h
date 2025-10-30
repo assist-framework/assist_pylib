@@ -28,7 +28,7 @@ public:
     , p_out_args(initParams(&p_out_args,(unsigned) 0, "ouput","types of output params")) {
 
         m_required_trigger = core::TaskRequirement_Connected::SPtr(new core::TaskRequirement_Connected({}));
-        m_inputs_trigger = core::TaskInput_OnModification::SPtr(new core::TaskInput_OnModification({}));
+//        m_inputs_trigger = core::TaskInput_OnModification::SPtr(new core::TaskInput_OnModification({}));
 
         installTask("PyExecuteFunction", std::bind(&PyExecuteFunction::execute,this,std::placeholders::_1))
         .addRequirements(m_required_trigger)
@@ -37,6 +37,9 @@ public:
         p_in_args.add_callback([this](){ update_input(); });
         p_out_args.add_callback([this](){ update_output(); });
         d_string.add_callback([this](){ update_command(); });
+
+        m_input_names.reserve(512);
+        m_output_names.reserve(512);
     }
 
     void update_command() {
@@ -62,22 +65,22 @@ public:
 
     }
 
-    const std::string getHeader() {
-        std::string res = std::string("def ") + this->getName() + "(";
+    std::string getHeader() const {
+        std::ostringstream oss;
+        oss << "def " << this->getName() << "(";
 
-        if (p_in_args.getValue()) {
-            int nargs = p_in_args.getValue();
-
-            for (int i=0;i<nargs-1;i++) {
-                res = res + std::string(1, 'a' + i) + ",";
-            }
-
-            res = res + std::string(1, 'a' + nargs-1);
+        int nargs = p_in_args.getValue();
+        for (int i = 0; i < nargs; ++i) {
+            if (i > 0) oss << ",";
+            // Sécuriser au-delà de 26 arguments : a..z, puis a1, b1, etc.
+            if (i < 26)
+                oss << static_cast<char>('a' + i);
+            else
+                oss << static_cast<char>('a' + (i % 26)) << (i / 26);
         }
-        res += "):";
 
-        return res;
-
+        oss << "):";
+        return oss.str();
     }
 
     void execute (core::TaskEvent* ) {
@@ -212,13 +215,13 @@ public:
         } else {
             unsigned i=m_in_args.size();
             m_in_args.resize(p_in_args.getValue());
+            m_input_names.resize(m_in_args.size());
 
             for (;i<m_in_args.size();i++) {
-                m_in_args[i] = new PyConvLinkIn(std::string(1, 'a'+i),
-                                                "TPython Type converter",
-                                                this);
+                m_input_names[i] = std::string(1, 'a' + i);
+                m_in_args[i] = new PyConvLinkIn(m_input_names[i].c_str(),"TPython Type converter",this);
 
-                m_inputs_trigger->addInput(m_in_args[i]);
+//                m_inputs_trigger->addInput(m_in_args[i]);
                 m_required_trigger->addLink(m_in_args[i]);
             }
         }
@@ -252,10 +255,11 @@ public:
             unsigned i=m_out_args.size();
             m_out_args.resize(p_out_args.getValue());
 
+            m_output_names.resize(m_out_args.size());
             for (;i<m_out_args.size();i++) {
-                m_out_args[i] = new PyConvLinkOut(std::string("out_") + std::to_string(i),
-                                                  "TPython Type converter",
-                                                  this);
+                m_output_names[i] = std::string("out_") + std::to_string(i);
+                m_out_args[i] = new PyConvLinkOut(m_output_names[i].c_str(),"TPython Type converter",this);
+
             }
         }
 
@@ -263,9 +267,11 @@ public:
     }
 
 private:
+    std::vector<std::string> m_input_names;
+    std::vector<std::string> m_output_names;
     std::vector<PyConvLinkIn*> m_in_args;
     std::vector<PyConvLinkOut*> m_out_args;
-    core::TaskInput_OnModification::SPtr m_inputs_trigger;
+//    core::TaskInput_OnModification::SPtr m_inputs_trigger;
     core::TaskRequirement_Connected::SPtr m_required_trigger;
 
     pylib::ModuleCommand m_command;
