@@ -17,18 +17,18 @@ public:
 
 //    Signal d_signal;
     SignalIn<TaskEvent_Any> d_signal;
-    Params<std::string> d_string;
+    Params<DataPyFunction> d_function;
     Params<unsigned> p_in_args;
     Params<unsigned> p_out_args;
 
     PyExecuteFunction()
     : d_signal(initSignal(&d_signal,"signal","Execute on mofification of signal"))
-    , d_string(initParams(&d_string,"function","Link to funciton"))
+    , d_function(initParams(&d_function,"function","Link to funciton"))
     , p_in_args(initParams(&p_in_args, (unsigned) 0, "input","number of input params"))
     , p_out_args(initParams(&p_out_args,(unsigned) 0, "ouput","types of output params")) {
 
         m_required_trigger = core::TaskRequirement_Connected::SPtr(new core::TaskRequirement_Connected({}));
-//        m_inputs_trigger = core::TaskInput_OnModification::SPtr(new core::TaskInput_OnModification({}));
+        m_inputs_trigger = core::TaskInput_OnModification::SPtr(new core::TaskInput_OnModification({}));
 
         installTask("PyExecuteFunction", std::bind(&PyExecuteFunction::execute,this,std::placeholders::_1))
         .addRequirements(m_required_trigger)
@@ -36,59 +36,18 @@ public:
 
         p_in_args.add_callback([this](){ update_input(); });
         p_out_args.add_callback([this](){ update_output(); });
-        d_string.add_callback([this](){ update_command(); });
 
         m_input_names.reserve(512);
         m_output_names.reserve(512);
     }
 
-    void update_command() {
-        if (d_string.getValue().empty()) {
-            m_command.invalidate();
-            return;
-        }
-
-        std::string script = getHeader() + "\n";
-        std::stringstream ss(d_string.getValue());
-        std::string to;
-
-        while(std::getline(ss,to,'\n')){
-            script += '\t' + to + "\n";
-        }
-
-        std::cout << script << std::endl;
-        assist::pylib::AssistPython::executeCommand(script);
-
-        m_command = AssistPython::getPyFunction(this->getName(),"__main__");
-
-        if (!m_command.isValid()) std::cerr << "Function is not valid or does not exists" << std::endl;
-
-    }
-
-    std::string getHeader() const {
-        std::ostringstream oss;
-        oss << "def " << this->getName() << "(";
-
-        int nargs = p_in_args.getValue();
-        for (int i = 0; i < nargs; ++i) {
-            if (i > 0) oss << ",";
-            // Sécuriser au-delà de 26 arguments : a..z, puis a1, b1, etc.
-            if (i < 26)
-                oss << static_cast<char>('a' + i);
-            else
-                oss << static_cast<char>('a' + (i % 26)) << (i / 26);
-        }
-
-        oss << "):";
-        return oss.str();
-    }
-
     void execute (core::TaskEvent* ) {
-        auto & func = m_command;
+        auto func = AssistPython::getPyFunction(d_function.getValue().getFunctionName().c_str(),
+                                                d_function.getValue().getModule().c_str());
 
         if (!func.isValid())  {
-            update_command();
-            if (!func.isValid())  return;
+            std::cerr << "Function is not valid or does not exists" << std::endl;
+            return;
         }
         int nbArgs = func.getNbArguments();
         if (nbArgs!=-1 && nbArgs != (int) p_in_args.getValue()) {
@@ -103,11 +62,6 @@ public:
 
             PyObject * tuple_args = PyTuple_New(nargs);
             for (unsigned i=0;i<nargs;i++) {
-                if (!m_in_args[i]->isConnected()) {
-                    std::cerr << "Cannot execute function, argument " << i << " is not connected " << std::endl;
-                    return;
-                }
-
                 PyTuple_SetItem(tuple_args,i,m_in_args[i]->getPy());
             }
 
@@ -215,18 +169,17 @@ public:
         } else {
             unsigned i=m_in_args.size();
             m_in_args.resize(p_in_args.getValue());
-            m_input_names.resize(m_in_args.size());
 
+            m_input_names.resize(m_in_args.size());
             for (;i<m_in_args.size();i++) {
                 m_input_names[i] = std::string(1, 'a' + i);
-                m_in_args[i] = new PyConvLinkIn(m_input_names[i].c_str(),"TPython Type converter",this);
-
-//                m_inputs_trigger->addInput(m_in_args[i]);
+                m_in_args[i] = new PyConvLinkIn(m_input_names[i].c_str(),
+                                                "TPython Type converter",
+                                                this);
+                m_inputs_trigger->addInput(m_in_args[i]);
                 m_required_trigger->addLink(m_in_args[i]);
             }
         }
-
-        update_command();
     }
 
 
@@ -258,12 +211,12 @@ public:
             m_output_names.resize(m_out_args.size());
             for (;i<m_out_args.size();i++) {
                 m_output_names[i] = std::string("out_") + std::to_string(i);
-                m_out_args[i] = new PyConvLinkOut(m_output_names[i].c_str(),"TPython Type converter",this);
 
+                m_out_args[i] = new PyConvLinkOut(m_output_names[i].c_str(),
+                                                  "TPython Type converter",
+                                                  this);
             }
         }
-
-        update_command();
     }
 
 private:
@@ -271,10 +224,8 @@ private:
     std::vector<std::string> m_output_names;
     std::vector<PyConvLinkIn*> m_in_args;
     std::vector<PyConvLinkOut*> m_out_args;
-//    core::TaskInput_OnModification::SPtr m_inputs_trigger;
+    core::TaskInput_OnModification::SPtr m_inputs_trigger;
     core::TaskRequirement_Connected::SPtr m_required_trigger;
-
-    pylib::ModuleCommand m_command;
 };
 
 }
