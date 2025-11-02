@@ -44,7 +44,6 @@ static void set_attribute_tasknode(PyWrapper::SPtr wrapper, AssistPythonModule::
     registerAttribute<&assist::core::TaskNode::getInputLinks,&assist::core::TaskNode::getInputLink>(builder,task);
     registerAttribute<&assist::core::TaskNode::getOutputLinks,&assist::core::TaskNode::getOutputLink>(builder,task);
     registerAttribute<&assist::core::TaskNode::getInOutputLinks,&assist::core::TaskNode::getInOutputLink>(builder,task);
-    registerAttribute<&assist::core::TaskNode::getInputSignals,&assist::core::TaskNode::getInputSignal>(builder,task);
     registerAttribute<&assist::core::TaskNode::getOutputSignals,&assist::core::TaskNode::getOutputSignal>(builder,task);
     registerAttribute<&assist::core::TaskNode::getDataOuts,&assist::core::TaskNode::getDataOut>(builder,task);
     registerAttribute<&assist::core::TaskNode::getDataListInputs,&assist::core::TaskNode::getDataListInput>(builder,task);
@@ -108,25 +107,6 @@ int bind_task = AssistPython::RegisterCommand()
 
     return AssistPython::makePyPtr(obj);
 })
-
-.add<assist::core::TaskNode>("get_signal", "Get a pointer to an output link",
-[] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
-    auto pargs = AssistPython::parseArguments<std::string>(args);
-    if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
-
-    std::string * objectPath = pargs->get<0>();
-
-    assist::core::TaskNode * task = AssistPython::reinterpret_self<assist::core::TaskNode>(self);
-    if (task == NULL) return AssistPython::returnError("Error the task doesn't exist");
-
-    assist::core::BaseSignalIn * obj = task->getInputSignal(*objectPath);
-
-    if (obj == NULL)
-        return AssistPython::returnError(std::string("ERROR the param ") + *objectPath + std::string(" does not exists"));
-
-    return AssistPython::makePyPtr(obj);
-})
-
 
 .add<assist::core::TaskNode>("print_tasks", "Get a pointer to an output link",
 [] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
