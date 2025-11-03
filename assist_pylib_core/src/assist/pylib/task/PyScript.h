@@ -13,13 +13,12 @@ public:
     Params<unsigned> p_in_args;
     Params<unsigned> p_out_args;
 
-    class Task_PyScript : public core::LocalTask<TaskInput_OnAnySignal> {
+    class Task_PyScript : public core::LocalTask<PyScript>
+                        , public core::TaskInput<TaskInput_OnAnySignal> {
     public:
         Task_PyScript(const core::BaseInitTask &init)
-            : LocalTaskType(init)
-        {
-            m_owner = dynamic_cast<PyScript*>(init.m_owner);
-        }
+        : LocalTaskType(init)
+        {}
 
         void on_signal() override {
             execute();
@@ -100,7 +99,6 @@ public:
         }
 
     private:
-        PyScript* m_owner;
         std::vector<PyConvLinkIn*> m_in_args;
         std::vector<PyConvLinkOut*> m_out_args;
 

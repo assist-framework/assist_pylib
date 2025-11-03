@@ -34,12 +34,11 @@ public:
     core::TaskRequirement_Connected::SPtr m_required_trigger;
 
     // --- TASK DEFINITION ---
-    class Task_PyExecuteFunction : public core::LocalTask<core::TaskInput_OnAnySignal> {
+    class Task_PyExecuteFunction : public core::LocalTask<PyExecuteFunction>
+                                 , public core::TaskInput<core::TaskInput_OnAnySignal> {
     public:
         Task_PyExecuteFunction(const core::BaseInitTask& init)
-            : LocalTaskType(init) {
-            m_owner = dynamic_cast<PyExecuteFunction*>(init.m_owner);
-        }
+        : LocalTaskType(init) {}
 
         void on_signal() override {
             auto* self = m_owner;
@@ -135,9 +134,6 @@ public:
 
             Py_DECREF(res);
         }
-
-    private:
-        PyExecuteFunction* m_owner;
     };
 
     Task_PyExecuteFunction m_task;
