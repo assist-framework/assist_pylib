@@ -536,6 +536,8 @@ void AssistPythonModule::make_module_available(PyObject * module) {
     std::cout << "[PYTHON] " << module_name << " is imported and available as module " << std::endl;
 
     Py_DECREF(nameObj);
+
+    core::helper::PluginRepository::update_libraries();
 }
 
 
@@ -594,8 +596,7 @@ void AssistPythonModule::initModule() {
     }
 
     PyObject* module = PyInit_libassist_pylib();
-    make_module_available(module);
-    core::helper::PluginRepository::update_libraries();
+    make_module_available(module);    
 }
 
 
