@@ -595,6 +595,7 @@ void AssistPythonModule::initModule() {
 
     PyObject* module = PyInit_libassist_pylib();
     make_module_available(module);
+    core::helper::PluginRepository::update_libraries();
 }
 
 

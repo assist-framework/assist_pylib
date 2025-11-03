@@ -147,6 +147,19 @@ public:
         m_diry_command = true;
     }
 
+    std::string getHeader() const {
+        std::ostringstream oss;
+        oss << "def " << getName() << "(";
+        int nargs = p_in_args.getValue();
+        for (int i=0;i<nargs;i++) {
+            if (i>0) oss << ",";
+            if (i<26) oss << static_cast<char>('a'+i);
+            else oss << static_cast<char>('a'+(i%26)) << (i/26);
+        }
+        oss << "):";
+        return oss.str();
+    }
+
     static const char* description() {
         return R"md(
 ### PyScript
@@ -184,18 +197,7 @@ private:
         return true;
     }
 
-    std::string getHeader() const {
-        std::ostringstream oss;
-        oss << "def " << getName() << "(";
-        int nargs = p_in_args.getValue();
-        for (int i=0;i<nargs;i++) {
-            if (i>0) oss << ",";
-            if (i<26) oss << static_cast<char>('a'+i);
-            else oss << static_cast<char>('a'+(i%26)) << (i/26);
-        }
-        oss << "):";
-        return oss.str();
-    }
+
 };
 
 } // namespace assist::pylib
