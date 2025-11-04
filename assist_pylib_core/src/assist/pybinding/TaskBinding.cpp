@@ -148,7 +148,9 @@ int bind_task = AssistPython::RegisterCommand()
 
     for (auto it=task->getOutputSignals().cbegin();it!=task->getOutputSignals().cend();it++) {
         std::cout << "*" << (*it)->getName() << std::endl;
-        for (auto it2=(*it)->getSignal()->getExecMap().cbegin();it2!=(*it)->getSignal()->getExecMap().cend();it2++) {
+        std::vector<core::BaseLocalTask*> tasks;
+        (*it)->getSignal()->getExecMap(tasks);
+        for (auto it2=tasks.cbegin();it2!=tasks.cend();it2++) {
             std::cout << "==" << core::helper::NameDecoder::decodeClassName(typeid(*it2)) << std::endl;
 
             std::cout << "-----" << (*it2)->getName() << std::endl;
