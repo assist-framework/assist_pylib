@@ -1,4 +1,5 @@
 
+#include "assist/core/model/Base.h"
 #include <assist/pylib/AssistPython.h>
 
 //////////////////////////////////////////////////////
@@ -42,6 +43,23 @@ int bind_data = AssistPython::RegisterCommand()
     assist::core::BaseDataSignal * data = AssistPython::reinterpret_self<assist::core::BaseDataSignal>(self);
     std::string * val = pargs->template get<0>();
     data->setValueString(val->c_str());
+
+    return AssistPython::returnNone();
+})
+
+.add<assist::core::BaseDataSignal>("connect", "Connect to a node",
+[](PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
+    auto pargs = AssistPython::parseArguments<core::BaseConnectable>(args);
+    if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
+
+    core::BaseConnectable * data = pargs->get<0>();
+    if (data == NULL) return AssistPython::returnError("Error the task doesn't exist");
+
+    assist::core::BaseDataSignal * link = AssistPython::reinterpret_self<assist::core::BaseDataSignal>(self);
+    if (link==NULL) return AssistPython::returnError("Cannot cast self pointer to BaseDataLink");
+
+    link->addOutput(data);
+    data->addInput(link);
 
     return AssistPython::returnNone();
 })
