@@ -31,10 +31,9 @@ public:
     std::vector<PyConvLinkIn*> m_in_args;
     std::vector<PyConvLinkOut*> m_out_args;
 
-    core::TaskRequirement_Connected::SPtr m_required_trigger;
-
     // --- TASK DEFINITION ---
     class Task_PyExecuteFunction : public core::LocalTask<PyExecuteFunction>
+                                 , public core::TaskRequirement<core::TaskRequirement_Connected>
                                  , public core::TaskInput<core::TaskInput_OnAnySignal> {
     public:
         Task_PyExecuteFunction(const core::BaseInitTask& init)
@@ -145,10 +144,6 @@ public:
         , p_out_args(initParams(&p_out_args, (unsigned)0, "output", "Number of output parameters"))
         , m_task(_init("PyExecuteFunction", "Execute a Python function through AssistPython"))
     {
-        m_required_trigger = std::make_shared<core::TaskRequirement_Connected>(core::TaskRequirement_Connected({}));
-
-        m_task.addRequirements(m_required_trigger);
-
         p_in_args.add_callback([this]() { update_input(); });
         p_out_args.add_callback([this]() { update_output(); });
 
@@ -179,6 +174,7 @@ private:
 
         if (m_in_args.size() > p_in_args.getValue()) {
             for (unsigned i = p_in_args.getValue(); i < m_in_args.size(); ++i) {
+                m_task.delLink(m_in_args[i]);
                 delete m_in_args[i];
             }
             m_in_args.resize(p_in_args.getValue());
@@ -193,7 +189,7 @@ private:
                     "Python input type converter",
                     this
                 );
-                m_required_trigger->addLink(m_in_args[i]);
+                m_task.addLink(m_in_args[i]);
             }
         }
     }
@@ -204,6 +200,7 @@ private:
 
         if (m_out_args.size() > p_out_args.getValue()) {
             for (unsigned i = p_out_args.getValue(); i < m_out_args.size(); ++i) {
+                m_task.delLink(m_out_args[i]);
                 delete m_out_args[i];
             }
             m_out_args.resize(p_out_args.getValue());
@@ -218,6 +215,7 @@ private:
                     "Python output type converter",
                     this
                 );
+                m_task.addLink(m_out_args[i]);
             }
         }
     }

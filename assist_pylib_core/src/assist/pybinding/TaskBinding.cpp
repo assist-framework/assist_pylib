@@ -130,9 +130,11 @@ int bind_task = AssistPython::RegisterCommand()
 
     for (auto it=task->getOutputSignals().cbegin();it!=task->getOutputSignals().cend();it++) {
         std::cout << "*" << (*it)->getName() << std::endl;
-        const auto & req = (*it)->getSignal()->getRequirements();
+        std::vector<core::BaseLocalTask*> req;
+        (*it)->getSignal()->getInstalledRequirementsTasks(req);
         for (auto it2=req.cbegin();it2!=req.cend();it2++) {
-            std::cout << "-" << (*it2)->getClassName() << std::endl;
+            std::cout << "==" << core::helper::NameDecoder::decodeClassName(typeid(*it2)) << std::endl;
+            std::cout << "-----" << (*it2)->getName() << std::endl;
         }
     }
 
@@ -149,7 +151,7 @@ int bind_task = AssistPython::RegisterCommand()
     for (auto it=task->getOutputSignals().cbegin();it!=task->getOutputSignals().cend();it++) {
         std::cout << "*" << (*it)->getName() << std::endl;
         std::vector<core::BaseLocalTask*> tasks;
-        (*it)->getSignal()->getExecMap(tasks);
+        (*it)->getSignal()->getInstalledInputsTasks(tasks);
         for (auto it2=tasks.cbegin();it2!=tasks.cend();it2++) {
             std::cout << "==" << core::helper::NameDecoder::decodeClassName(typeid(*it2)) << std::endl;
 

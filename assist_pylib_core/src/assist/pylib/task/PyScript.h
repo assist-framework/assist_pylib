@@ -14,6 +14,7 @@ public:
     Params<unsigned> p_out_args;
 
     class Task_PyScript : public core::LocalTask<PyScript>
+                        , public core::TaskRequirement<core::TaskRequirement_Connected>
                         , public core::TaskInput<TaskInput_OnAnySignal> {
     public:
         Task_PyScript(const core::BaseInitTask &init)
@@ -28,7 +29,10 @@ public:
             if (m_in_args.size() == n) return;
 
             if (m_in_args.size() > n) {
-                for (unsigned i = n; i < m_in_args.size(); ++i) delete m_in_args[i];
+                for (unsigned i = n; i < m_in_args.size(); ++i) {
+                    delLink(m_out_args[i]);
+                    delete m_in_args[i];
+                }
                 m_in_args.resize(n);
             } else {
                 unsigned start = m_in_args.size();
@@ -39,7 +43,7 @@ public:
                     m_in_args[i] = new PyConvLinkIn(m_owner->m_input_names[i].c_str(),
                                                     "Python input pin",
                                                     m_owner);
-                    m_owner->m_required_trigger->addLink(m_in_args[i]);
+                    addLink(m_in_args[i]);
                 }
             }
         }
@@ -48,7 +52,10 @@ public:
             if (m_out_args.size() == n) return;
 
             if (m_out_args.size() > n) {
-                for (unsigned i = n; i < m_out_args.size(); ++i) delete m_out_args[i];
+                for (unsigned i = n; i < m_out_args.size(); ++i) {
+                    delLink(m_out_args[i]);
+                    delete m_out_args[i];
+                }
                 m_out_args.resize(n);
             } else {
                 unsigned start = m_out_args.size();
@@ -59,7 +66,7 @@ public:
                     m_out_args[i] = new PyConvLinkOut(m_owner->m_output_names[i].c_str(),
                                                       "Python output pin",
                                                       m_owner);
-                    m_owner->m_required_trigger->addLink(m_out_args[i]);
+                    addLink(m_out_args[i]);
                 }
             }
         }
@@ -134,8 +141,8 @@ public:
         , p_out_args(initParams(&p_out_args,0u,"output","Number of output arguments"))
         , m_task(_init("Execute","Execute Python script on any input change"))
     {
-        m_required_trigger = core::TaskRequirement_Connected::SPtr(new core::TaskRequirement_Connected({}));
-        m_task.addRequirements(m_required_trigger);
+//        m_required_trigger = core::TaskRequirement_Connected::SPtr(new core::TaskRequirement_Connected({}));
+//        m_task.addRequirementsConnected(m_required_trigger);
 
         // callbacks dynamiques
         p_in_args.add_callback([this](){ m_task.update_inputs(p_in_args.getValue()); });
@@ -172,7 +179,7 @@ No signals or HAL inputs are required.
 private:
     std::vector<std::string> m_input_names;
     std::vector<std::string> m_output_names;
-    core::TaskRequirement_Connected::SPtr m_required_trigger;
+//    core::TaskRequirement_Connected::SPtr m_required_trigger;
 
     pylib::ModuleCommand m_command;
     bool m_diry_command;
