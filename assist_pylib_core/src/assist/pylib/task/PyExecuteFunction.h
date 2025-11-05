@@ -6,7 +6,7 @@
 #include <assist/core/components/RTScheduler.h>
 #include <sys/stat.h>
 #include <assist/core/type/FileName.h>
-#include <assist/core/model/tasks/TaskPolicy.h>
+#include <assist/core/model/tasks/TaskRequirements.h>
 #include <assist/pylib/task/PyFunctionPins.h>
 
 namespace assist::pylib {

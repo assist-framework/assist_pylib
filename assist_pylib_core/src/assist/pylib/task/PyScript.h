@@ -2,7 +2,7 @@
 
 #include <assist/pylib/AssistPython.h>
 #include <assist/core/model/nodes/TaskNode.h>
-#include <assist/core/model/tasks/TaskPolicy.h>
+#include <assist/core/model/tasks/TaskRequirements.h>
 #include <assist/pylib/task/PyFunctionPins.h>
 
 namespace assist::pylib {

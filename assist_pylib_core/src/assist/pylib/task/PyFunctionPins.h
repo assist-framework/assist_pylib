@@ -7,7 +7,7 @@
 #include <sys/stat.h>
 #include <assist/pylib/AssistPython.h>
 #include <assist/core/type/FileName.h>
-#include <assist/core/model/tasks/TaskPolicy.h>
+#include <assist/core/model/tasks/TaskRequirements.h>
 
 namespace assist::pylib {
 
