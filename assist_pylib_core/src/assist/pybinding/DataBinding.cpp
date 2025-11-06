@@ -46,7 +46,7 @@ int bind_data = AssistPython::RegisterCommand()
 
     return AssistPython::returnNone();
 })
-
+#ifdef NOINPUT
 .add<assist::core::BaseDataSignal>("connect", "Connect to a node",
 [](PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
     auto pargs = AssistPython::parseArguments<core::BaseConnectable>(args);
@@ -63,7 +63,7 @@ int bind_data = AssistPython::RegisterCommand()
 
     return AssistPython::returnNone();
 })
-
+#endif
 // .add<assist::core::BaseDataSignal>("print_listeners", "Get an object from the graph",
 // [] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
 // //    auto pargs = AssistPython::parseArguments<>(args);

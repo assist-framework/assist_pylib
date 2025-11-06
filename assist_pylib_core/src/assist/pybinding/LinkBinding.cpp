@@ -46,7 +46,7 @@ struct RegisterDataCommand {
 template<typename LINK>
 RegisterDataCommand & add() {
 AssistPython::RegisterCommand()
-
+#ifdef NOINPUT
 .add<LINK>("connect", "Register the link to another container",
 [] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
     auto pargs = AssistPython::parseArguments<core::BaseConnectable>(args);
@@ -63,7 +63,7 @@ AssistPython::RegisterCommand()
 
     return AssistPython::returnNone();
 })
-
+#endif
 ;
 
 return *this;
