@@ -57,38 +57,38 @@ public:
     , m_link_in(NULL)
     , m_entry(NULL) {
         m_deallocator.add_delete_callback(this,[this](){
-            clear_input_output();
+            // clear_input_output();
         });
     }
 
     core::BaseDataSignal * getLinked() const override { return m_link_in; }
 
-    void delInput(core::BaseConnectable * c) override {
+    void delInput(core::BaseConnectable * c) {
         if (c==NULL) return;
         if (m_link_in == c) {
 
             m_link_in = NULL;
-            c->delOutput(this);
-            doDelInput(c);
+            // c->delOutput(this);
+            // doDelInput(c);
         }
         m_entry=NULL;
     }
 
-    void delOutput(core::BaseConnectable * ) override {}
+    void delOutput(core::BaseConnectable * ) {}
 
     bool isConnected() const {
         return getLinked() != NULL;
     }
 
-    bool canAddInput(BaseConnectable * c) override {
+    bool canAddInput(BaseConnectable * c) {
         auto l = dynamic_cast<core::BaseDataSignal*>(c);
         if (l==NULL) return false;
         return core::TypeConvFactory::hasInputOutput(c->getTypeInfo(),typeid(PyObject*));
     }
 
-    bool canAddOutput(BaseConnectable * ) override { return false; }
+    bool canAddOutput(BaseConnectable * ) { return false; }
 
-    void addInput(core::BaseConnectable * c) override {
+    void addInput(core::BaseConnectable * c) {
         auto l = dynamic_cast<core::BaseDataSignal*>(c);
         if (l==NULL) return;
         if (!canAddInput(l)) return;
@@ -99,12 +99,12 @@ public:
         if (m_link_in) {
             m_entry = core::TypeConvFactory::getEntry(m_link_in->getTypeInfo(),typeid(PyObject*));
 
-            m_link_in->addOutput(this);
-            doAddInput(m_link_in);
+            // m_link_in->addOutput(this);
+            // doAddInput(m_link_in);
         }
     }
 
-    void addOutput(core::BaseConnectable * ) override {}
+    void addOutput(core::BaseConnectable * ) {}
 
     PyObject * getPy() {
         PyObject * res = NULL;
@@ -141,20 +141,20 @@ public:
     , m_entry(NULL)
     , nb_event(0) {
         m_deallocator.add_delete_callback(this,[this](){
-                  clear_input_output();
+                //   clear_input_output();
         });
     }
 
     core::BaseDataSignal * getLinked() const override { return m_link_out; }
 
-    void delInput(core::BaseConnectable * ) override {}
+    void delInput(core::BaseConnectable * ) {}
 
-    void delOutput(core::BaseConnectable * c) override {
+    void delOutput(core::BaseConnectable * c) {
         if (m_link_out == c) {
 
             m_link_out = NULL;
-            c->delInput(this);
-            doDelOutput(c);
+            // c->delInput(this);
+            // doDelOutput(c);
         }
         m_entry=NULL;
     }
@@ -163,17 +163,17 @@ public:
         return getLinked() != NULL;
     }
 
-    bool canAddInput(BaseConnectable * ) override { return false; }
+    bool canAddInput(BaseConnectable * ) { return false; }
 
-    bool canAddOutput(BaseConnectable * c) override {
+    bool canAddOutput(BaseConnectable * c) {
         auto l = dynamic_cast<core::BaseDataSignal*>(c);
         if (l==NULL) return false;
         return core::TypeConvFactory::hasInputOutput(typeid(PyObject*),l->getTypeInfo());
     }
 
-    void addInput(core::BaseConnectable * ) override {}
+    void addInput(core::BaseConnectable * ) {}
 
-    void addOutput(core::BaseConnectable * c) override {
+    void addOutput(core::BaseConnectable * c) {
         auto l = dynamic_cast<core::BaseDataSignal*>(c);
         if (l==NULL) return;
         if (!canAddOutput(l)) return;
@@ -184,8 +184,8 @@ public:
         if (m_link_out) {
             m_entry = core::TypeConvFactory::getEntry(typeid(PyObject*),m_link_out->getTypeInfo());
 
-            m_link_out->addInput(this);
-            doAddOutput(m_link_out);
+            // m_link_out->addInput(this);
+            // doAddOutput(m_link_out);
         }
     }
 

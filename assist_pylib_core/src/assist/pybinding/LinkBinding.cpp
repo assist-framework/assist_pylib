@@ -58,8 +58,8 @@ AssistPython::RegisterCommand()
     LINK * link = AssistPython::reinterpret_self<LINK>(self);
     if (link==NULL) return AssistPython::returnError("Cannot cast self pointer to BaseDataLink");
 
-    link->addOutput(data);
-    data->addInput(link);
+    // link->addOutput(data);
+    // data->addInput(link);
 
     return AssistPython::returnNone();
 })

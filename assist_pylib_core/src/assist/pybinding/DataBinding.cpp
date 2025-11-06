@@ -58,8 +58,8 @@ int bind_data = AssistPython::RegisterCommand()
     assist::core::BaseDataSignal * link = AssistPython::reinterpret_self<assist::core::BaseDataSignal>(self);
     if (link==NULL) return AssistPython::returnError("Cannot cast self pointer to BaseDataLink");
 
-    link->addOutput(data);
-    data->addInput(link);
+    // link->addOutput(data);
+    // data->addInput(link);
 
     return AssistPython::returnNone();
 })
