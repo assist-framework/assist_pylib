@@ -63,12 +63,6 @@ public:
 
     core::BaseDataSignal * getLinked() const override { return m_link_in; }
 
-    bool isValid() const { return hasInput(); }
-
-    bool hasInput() const override { return getLinked() != NULL; }
-
-    bool hasOutput() const override { return false; }
-
     void delInput(core::BaseConnectable * c) override {
         if (c==NULL) return;
         if (m_link_in == c) {
@@ -152,12 +146,6 @@ public:
     }
 
     core::BaseDataSignal * getLinked() const override { return m_link_out; }
-
-    bool isValid() const { return hasOutput(); }
-
-    bool hasInput() const override { return false; }
-
-    bool hasOutput() const override { return getLinked() != NULL; }
 
     void delInput(core::BaseConnectable * ) override {}
 
