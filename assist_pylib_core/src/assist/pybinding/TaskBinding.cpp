@@ -108,6 +108,24 @@ int bind_task = AssistPython::RegisterCommand()
     return AssistPython::makePyPtr(obj);
 })
 
+.add<assist::core::TaskNode>("get_inoutput", "Get a pointer to an inoutput link",
+[] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
+    auto pargs = AssistPython::parseArguments<std::string>(args);
+    if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
+
+    std::string * objectPath = pargs->get<0>();
+
+    assist::core::TaskNode * task = AssistPython::reinterpret_self<assist::core::TaskNode>(self);
+    if (task == NULL) return AssistPython::returnError("Error the task doesn't exist");
+
+    assist::core::BaseDataLinkInOut * obj = task->getInOutputLink(*objectPath);
+
+    if (obj == NULL)
+        return AssistPython::returnError(std::string("ERROR the param ") + *objectPath + std::string(" does not exists"));
+
+    return AssistPython::makePyPtr(obj);
+})
+
 .add<assist::core::TaskNode>("print_tasks", "Get a pointer to an output link",
 [] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
 

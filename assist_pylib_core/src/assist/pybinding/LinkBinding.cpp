@@ -1,3 +1,4 @@
+#include "assist/core/model/BaseData.h"
 #include <assist/core/model/Base.h>
 #include <assist/core/model/nodes/DataNode.h>
 #include <assist/core/model/nodes/TaskNode.h>
@@ -46,24 +47,23 @@ struct RegisterDataCommand {
 template<typename LINK>
 RegisterDataCommand & add() {
 AssistPython::RegisterCommand()
-#ifdef NOINPUT
+
 .add<LINK>("connect", "Register the link to another container",
 [] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
     auto pargs = AssistPython::parseArguments<core::BaseConnectable>(args);
     if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
 
-    core::BaseConnectable * data = pargs->get<0>();
-    if (data == NULL) return AssistPython::returnError("Error the task doesn't exist");
-
     LINK * link = AssistPython::reinterpret_self<LINK>(self);
     if (link==NULL) return AssistPython::returnError("Cannot cast self pointer to BaseDataLink");
 
-    // link->addOutput(data);
-    // data->addInput(link);
+    if(core::BaseDataSignal* data = dynamic_cast<core::BaseDataSignal*>(pargs->get<0>()))
+        link->connect(data);
+    else 
+        return AssistPython::returnError("Error the task doesn't exist");
 
     return AssistPython::returnNone();
 })
-#endif
+
 ;
 
 return *this;
@@ -74,8 +74,26 @@ operator int() { return 0; }
 };
 
 int bind_links = RegisterDataCommand()
-.add<assist::core::BaseLink>()
-.add<assist::core::BaseSignalOut>()
+.add<assist::core::BaseDataLinkIn>()
+.add<assist::core::BaseDataLinkOut>()
 ;
+
+int bind_links_inout = AssistPython::RegisterCommand()
+.add<assist::core::BaseDataLinkInOut>("connect", "Register the link to another container",
+[] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
+    std::cout << "hey\n";
+    auto pargs = AssistPython::parseArguments<core::BaseConnectable>(args);
+    if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
+
+    core::BaseDataLinkInOut * link = AssistPython::reinterpret_self<core::BaseDataLinkInOut>(self);
+    if (link==NULL) return AssistPython::returnError("Cannot cast self pointer to BaseDataLink");
+
+    if(core::BaseDataSignal* data = dynamic_cast<core::BaseDataSignal*>(pargs->get<0>()))
+        data->addInput(link);
+    else 
+        return AssistPython::returnError("Error the task doesn't exist");
+
+    return AssistPython::returnNone();
+});
 
 }

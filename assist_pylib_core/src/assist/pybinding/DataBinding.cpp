@@ -1,5 +1,6 @@
 
 #include "assist/core/model/Base.h"
+#include "assist/core/model/BaseData.h"
 #include <assist/pylib/AssistPython.h>
 
 //////////////////////////////////////////////////////
@@ -46,24 +47,25 @@ int bind_data = AssistPython::RegisterCommand()
 
     return AssistPython::returnNone();
 })
-#ifdef NOINPUT
+
 .add<assist::core::BaseDataSignal>("connect", "Connect to a node",
 [](PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
     auto pargs = AssistPython::parseArguments<core::BaseConnectable>(args);
     if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
 
-    core::BaseConnectable * data = pargs->get<0>();
-    if (data == NULL) return AssistPython::returnError("Error the task doesn't exist");
-
     assist::core::BaseDataSignal * link = AssistPython::reinterpret_self<assist::core::BaseDataSignal>(self);
     if (link==NULL) return AssistPython::returnError("Cannot cast self pointer to BaseDataLink");
 
-    // link->addOutput(data);
-    // data->addInput(link);
+    if(core::BaseLink * data = dynamic_cast<core::BaseLink*>(pargs->get<0>())) // first to handle correctly LinkInOut
+        data->connect(link);
+    else if(core::BaseData * data = dynamic_cast<core::BaseData*>(pargs->get<0>()))
+        data->addInput(link);
+    else 
+        return AssistPython::returnError("Error the task doesn't exist");
 
     return AssistPython::returnNone();
 })
-#endif
+
 // .add<assist::core::BaseDataSignal>("print_listeners", "Get an object from the graph",
 // [] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
 // //    auto pargs = AssistPython::parseArguments<>(args);
