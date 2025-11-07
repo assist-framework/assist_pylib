@@ -65,6 +65,25 @@ int bind_data = AssistPython::RegisterCommand()
 
     return AssistPython::returnNone();
 })
+.add<assist::core::BaseDataSignal>("disconnect", "Connect to a node",
+[](PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
+    auto pargs = AssistPython::parseArguments<core::BaseConnectable>(args);
+    if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
+
+    assist::core::BaseDataSignal * link = AssistPython::reinterpret_self<assist::core::BaseDataSignal>(self);
+    if (link==NULL) return AssistPython::returnError("Cannot cast self pointer to BaseDataLink");
+
+    if(core::BaseLink * data = dynamic_cast<core::BaseLink*>(pargs->get<0>()))// first to handle correctly LinkInOut
+        data->disconnect(link);
+    else if(core::BaseDataSignal * data = dynamic_cast<core::BaseDataSignal*>(pargs->get<0>())) {
+        data->delInput(link);
+        link->delInput(data);
+    }
+    else 
+        return AssistPython::returnError("Error the task doesn't exist");
+
+    return AssistPython::returnNone();
+})
 
 // .add<assist::core::BaseDataSignal>("print_listeners", "Get an object from the graph",
 // [] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
