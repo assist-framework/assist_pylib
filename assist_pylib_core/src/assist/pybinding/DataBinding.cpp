@@ -58,7 +58,7 @@ int bind_data = AssistPython::RegisterCommand()
 
     if(core::BaseLink * data = dynamic_cast<core::BaseLink*>(pargs->get<0>())) // first to handle correctly LinkInOut
         data->connect(link);
-    else if(core::BaseData * data = dynamic_cast<core::BaseData*>(pargs->get<0>()))
+    else if(core::BaseDataSignal * data = dynamic_cast<core::BaseDataSignal*>(pargs->get<0>()))
         data->addInput(link);
     else 
         return AssistPython::returnError("Error the task doesn't exist");
