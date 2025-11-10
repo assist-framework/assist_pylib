@@ -71,6 +71,22 @@ public:
             assist::pylib::AssistPython::executeCommand(script);
         });
     }
+
+
+    const char * getHelp() const override {
+        return R"md(
+    # PyExecuteFile
+
+    Executes a Python script from a specified file whenever the **filename** parameter changes.
+    Reads the file content and runs it using the embedded `AssistPython` interpreter.
+
+    **Parameter:**
+    - `filename` (`core::Filename`) - Path to the Python script to execute.
+
+    Ideal for integrating simple Python logic directly into Assist workflows.
+    )md";
+    }
+
 };
 
 } // namespace assist::pylib

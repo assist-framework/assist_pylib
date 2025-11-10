@@ -167,7 +167,7 @@ public:
         return oss.str();
     }
 
-    static const char* description() {
+    const char * getHelp() const override {
         return R"md(
 ### PyScript
 Executes a Python function using dynamically created input/output pins.

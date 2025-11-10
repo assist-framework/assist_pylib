@@ -152,7 +152,7 @@ public:
     }
 
     // --- DESCRIPTION ---
-    static const char* description() {
+    const char * getHelp() const override {
         return R"md(
 ### PyExecuteFunction
 This node executes a Python function (from a specified module) using the AssistPython binding.

@@ -66,9 +66,10 @@ public:
     void delInput(core::BaseConnectable * c) {
         if (c==NULL) return;
         if (m_link_in == c) {
-
             m_link_in->allocator()->del_delete_callback(this);
+            auto prev = m_link_in;
             m_link_in = NULL;
+            signal_disconnection.notify_event(this,prev);
         }
         m_entry=NULL;
     }
@@ -95,11 +96,9 @@ public:
 
         m_link_in = l;
 
-        if (m_link_in) {
-            m_entry = core::TypeConvFactory::getEntry(m_link_in->getTypeInfo(),typeid(PyObject*));
-
-            m_link_in->allocator()->add_delete_callback(this,[this]() { delInput(m_link_in); });
-        }
+        m_entry = core::TypeConvFactory::getEntry(m_link_in->getTypeInfo(),typeid(PyObject*));
+        m_link_in->allocator()->add_delete_callback(this,[this]() { delInput(m_link_in); });
+        signal_connection.notify_event(this,m_link_in);
     }
 
     PyObject * getPy() {
@@ -146,7 +145,9 @@ public:
     void delOutput(core::BaseConnectable * c) {
         if (m_link_out == c) {
             m_link_out->allocator()->del_delete_callback(this);
+            auto prev = m_link_out;
             m_link_out = NULL;
+            signal_disconnection.notify_event(this,prev);
         }
         m_entry=NULL;
     }
@@ -175,8 +176,8 @@ public:
 
         if (m_link_out) {
             m_entry = core::TypeConvFactory::getEntry(typeid(PyObject*),m_link_out->getTypeInfo());
-
             m_link_out->allocator()->add_delete_callback(this,[this] { delOutput(m_link_out); });
+            signal_connection.notify_event(this,m_link_out);
         }
     }
 
