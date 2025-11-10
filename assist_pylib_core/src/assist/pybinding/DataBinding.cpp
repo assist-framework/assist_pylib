@@ -57,7 +57,7 @@ int bind_data = AssistPython::RegisterCommand()
     if (link==NULL) return AssistPython::returnError("Cannot cast self pointer to BaseDataLink");
 
     if(core::BaseLink * data = dynamic_cast<core::BaseLink*>(pargs->get<0>())) // first to handle correctly LinkInOut
-        data->connect(link);
+        void();// data->connect(link);
     else if(core::BaseDataSignal * data = dynamic_cast<core::BaseDataSignal*>(pargs->get<0>()))
         data->addInput(link);
     else 
@@ -74,7 +74,7 @@ int bind_data = AssistPython::RegisterCommand()
     if (link==NULL) return AssistPython::returnError("Cannot cast self pointer to BaseDataLink");
 
     if(core::BaseLink * data = dynamic_cast<core::BaseLink*>(pargs->get<0>()))// first to handle correctly LinkInOut
-        data->disconnect(link);
+        void();//data->disconnect(link);
     else if(core::BaseDataSignal * data = dynamic_cast<core::BaseDataSignal*>(pargs->get<0>())) {
         data->delInput(link);
         link->delInput(data);
