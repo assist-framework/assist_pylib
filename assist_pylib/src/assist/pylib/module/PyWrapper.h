@@ -65,21 +65,31 @@ protected:
     std::string m_type_name;
 };
 
+template<class T>
 class PyWrapperPtr : public PyWrapper {
 public:
 
-    PyWrapperPtr(const void * o, const std::type_info& t)
+    PyWrapperPtr(T * o)
     : m_object(o)
-    , m_type(t) {
-        m_type_name += "AssistObjectPtr." + assist::core::helper::NameDecoder::decodeFullName(t);
+    , m_type(typeid(*o)) {
+        m_type_name += "AssistObjectPtr." + assist::core::helper::NameDecoder::decodeFullName(m_type);
     }
+
+    PyWrapperPtr(const T * o)
+    : PyWrapperPtr((T*) o) {}
 
     const std::type_info & getTypeInfo() override { return m_type; }
 
-    void * getData() override { return (void*) m_object; }
+    void * getData() override {
+        if constexpr (std::is_polymorphic_v<T>) {
+            return dynamic_cast<void*>(m_object); // complete object pour polymorphic
+        } else {
+            return static_cast<void*>(m_object);  // simple cast pour non-polymorphic
+        }
+    }
 
 private:
-    const void * m_object;
+    T * m_object;
     const std::type_info & m_type;
 
 };

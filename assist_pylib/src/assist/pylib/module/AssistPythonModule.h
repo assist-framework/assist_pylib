@@ -119,7 +119,7 @@ public:
         //ptr type
         template<class T>
         static inline PyObject * makePyPtr(const T * obj) {
-            PyWrapper::SPtr wrapper(new PyWrapperPtr(obj,typeid(*obj)));
+            PyWrapper::SPtr wrapper(new PyWrapperPtr(obj));
             return AssistPythonModule::createPyObject(wrapper);
         }
 
