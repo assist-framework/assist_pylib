@@ -4,7 +4,7 @@
 
 namespace assist::pylib {
 
-int PyExecuteFunctionClass = core::RegisterObject("Component to load a python file in the python interpretor")
-.add_task<PyExecuteFunction>();
+int PyExecuteFunctionClass = core::RegisterObject()
+.add_task<PyExecuteFunction>("Component to load a python file in the python interpretor");
 
 }

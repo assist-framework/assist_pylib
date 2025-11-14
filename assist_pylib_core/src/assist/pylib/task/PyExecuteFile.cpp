@@ -3,7 +3,10 @@
 
 namespace assist::pylib {
 
-int PyExecuteFileClass = assist::core::RegisterObject("Simple component embedding a DataTerminal. All commands are redirected to python interpretor")
-.add_task<PyExecuteFile>();
+int PyExecuteFileClass = assist::core::RegisterObject()
+.add_task<PyExecuteFile>("PyExecuteFile executes a Python script whenever the filename parameter is updated. "
+                         "The node reads the specified file and runs its content using the embedded "
+                         "AssistPython interpreter. This allows integrating external Python scripts directly "
+                         "into an Assist workflow.");
 
 }

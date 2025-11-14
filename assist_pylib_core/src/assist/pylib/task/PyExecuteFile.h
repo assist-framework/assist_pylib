@@ -72,14 +72,6 @@ public:
         });
     }
 
-
-    const char* getHelp() const override {
-        return "PyExecuteFile executes a Python script whenever the filename parameter is updated. "
-               "The node reads the specified file and runs its content using the embedded "
-               "AssistPython interpreter. This allows integrating external Python scripts directly "
-               "into an Assist workflow.";
-    }
-
 };
 
 } // namespace assist::pylib
