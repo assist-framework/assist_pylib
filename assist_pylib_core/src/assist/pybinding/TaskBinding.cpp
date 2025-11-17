@@ -1,4 +1,5 @@
 
+#include "assist/core/model/Base.h"
 #include <assist/pylib/AssistPython.h>
 
 //////////////////////////////////////////////////////
@@ -132,9 +133,8 @@ int bind_task = AssistPython::RegisterCommand()
     assist::core::TaskNode * task = AssistPython::reinterpret_self<assist::core::TaskNode>(self);
     if (task == NULL) return AssistPython::returnError("Error the task doesn't exist");
 
-
-    for (unsigned i=0;i<task->m_tasks.size();i++) {
-        std::cout << "-" << task->m_tasks[i]->getName() << std::endl;
+    for (core::BaseLocalTask* t : task->getTasks()) {
+        std::cout << "-" << t->getName() << std::endl;
     }
 
     return AssistPython::returnNone();
@@ -148,11 +148,11 @@ int bind_task = AssistPython::RegisterCommand()
 
     for (auto it=task->getOutputSignals().cbegin();it!=task->getOutputSignals().cend();it++) {
         std::cout << "*" << (*it)->getName() << std::endl;
-        std::vector<core::BaseLocalTask*> req;
+        std::vector<void*> req;
         (*it)->getSignal()->getInstalledRequirementsTasks(req);
         for (auto it2=req.cbegin();it2!=req.cend();it2++) {
             std::cout << "==" << core::helper::NameDecoder::decodeClassName(typeid(*it2)) << std::endl;
-            std::cout << "-----" << (*it2)->getName() << std::endl;
+            std::cout << "-----" << static_cast<core::BaseLocalTask*>(*it2)->getName() << std::endl;
         }
     }
 
@@ -168,12 +168,12 @@ int bind_task = AssistPython::RegisterCommand()
 
     for (auto it=task->getOutputSignals().cbegin();it!=task->getOutputSignals().cend();it++) {
         std::cout << "*" << (*it)->getName() << std::endl;
-        std::vector<core::BaseLocalTask*> tasks;
+        std::vector<void*> tasks;
         (*it)->getSignal()->getInstalledInputsTasks(tasks);
         for (auto it2=tasks.cbegin();it2!=tasks.cend();it2++) {
             std::cout << "==" << core::helper::NameDecoder::decodeClassName(typeid(*it2)) << std::endl;
 
-            std::cout << "-----" << (*it2)->getName() << std::endl;
+            std::cout << "-----" << static_cast<core::BaseLocalTask*>(*it2)->getName() << std::endl;
         }
     }
 

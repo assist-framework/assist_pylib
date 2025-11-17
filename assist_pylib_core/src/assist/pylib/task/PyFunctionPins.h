@@ -196,9 +196,9 @@ public:
         }
     }
 
-    unsigned getNbEvent() const override {
-        return nb_event;
-    }
+    // unsigned getNbEvent() const override {
+    //     return nb_event;
+    // }
 
     core::Allocator * allocator() override { return &m_deallocator; }
 

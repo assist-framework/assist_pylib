@@ -17,7 +17,8 @@ public:
 
 
     PyScript()
-        : d_string(initParams(&d_string,"function","Python function string"))
+        : TaskInput_OnAnySignal("signal")
+        , d_string(initParams(&d_string,"function","Python function string"))
         , p_in_args(initParams(&p_in_args,0u,"input","Number of input arguments"))
         , p_out_args(initParams(&p_out_args,0u,"output","Number of output arguments"))
     {
