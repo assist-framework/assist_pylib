@@ -58,7 +58,7 @@ int bind_data = AssistPython::RegisterCommand()
 
     if(core::BaseLink * data = dynamic_cast<core::BaseLink*>(pargs->get<0>())) // first to handle correctly LinkInOut
         void();// data->connect(link);
-    else if(core::BaseDataSignal * data = dynamic_cast<core::BaseDataSignal*>(pargs->get<0>()))
+    else if(core::BaseDataNode * data = dynamic_cast<core::BaseDataNode*>(pargs->get<0>()))
         data->connect(link);
     else 
         return AssistPython::returnError("Error the task doesn't exist");
@@ -75,9 +75,9 @@ int bind_data = AssistPython::RegisterCommand()
 
     if(core::BaseLink * data = dynamic_cast<core::BaseLink*>(pargs->get<0>()))// first to handle correctly LinkInOut
         void();//data->disconnect(link);
-    else if(core::BaseDataSignal * data = dynamic_cast<core::BaseDataSignal*>(pargs->get<0>())) {
+    else if(core::BaseDataNode * data = dynamic_cast<core::BaseDataNode*>(pargs->get<0>())) {
         data->disconnect(link);
-        link->disconnect(data);
+        // link->disconnect(data);
     }
     else 
         return AssistPython::returnError("Error the task doesn't exist");

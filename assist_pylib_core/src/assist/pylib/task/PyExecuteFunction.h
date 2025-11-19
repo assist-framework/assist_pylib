@@ -19,8 +19,8 @@ namespace assist::pylib {
  * counts can be configured dynamically, and values are passed through PyConvLinkIn/Out.
  */
 class PyExecuteFunction : public assist::core::SimpleTaskNode
-                        , public core::TaskRequirement<core::TaskRequirement_Connected>
-                        , public core::TaskInput<core::TaskInput_OnAnySignal> {
+                        , public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnAnySignal>
+{
 public:
     // Parameters
     Params<DataPyFunction> d_function;
@@ -40,8 +40,10 @@ public:
     , p_in_args(initParams(&p_in_args, (unsigned)0, "input", "Number of input parameters"))
     , p_out_args(initParams(&p_out_args, (unsigned)0, "output", "Number of output parameters"))
     {
+        #ifdef NOINPUT
         p_in_args.add_callback([this]() { update_input(); });
         p_out_args.add_callback([this]() { update_output(); });
+        #endif
 
         m_input_names.reserve(512);
         m_output_names.reserve(512);
@@ -154,7 +156,8 @@ private:
 
         if (m_in_args.size() > p_in_args.getValue()) {
             for (unsigned i = p_in_args.getValue(); i < m_in_args.size(); ++i) {
-                delLink(m_in_args[i]);
+                unregisterLinkIn(m_in_args[i]);
+                // delLink(m_in_args[i]);
                 delete m_in_args[i];
             }
             m_in_args.resize(p_in_args.getValue());
@@ -169,7 +172,8 @@ private:
                     "Python input type converter",
                     this
                 );
-                addLink(m_in_args[i]);
+                registerLinkIn(m_in_args[i]);
+                // addLink(m_in_args[i]);
             }
         }
     }
@@ -180,7 +184,8 @@ private:
 
         if (m_out_args.size() > p_out_args.getValue()) {
             for (unsigned i = p_out_args.getValue(); i < m_out_args.size(); ++i) {
-                delLink(m_out_args[i]);
+                unregisterLinkOut(m_out_args[i]);
+                // delLink(m_out_args[i]);
                 delete m_out_args[i];
             }
             m_out_args.resize(p_out_args.getValue());
@@ -195,7 +200,8 @@ private:
                     "Python output type converter",
                     this
                 );
-                addLink(m_out_args[i]);
+                registerLinkOut(m_out_args[i]);
+                // addLink(m_out_args[i]);
             }
         }
     }

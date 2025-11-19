@@ -8,8 +8,8 @@
 namespace assist::pylib {
 
 class PyScript : public assist::core::SimpleTaskNode
-        , public core::TaskRequirement<core::TaskRequirement_Connected>
-        , public core::TaskInput<TaskInput_OnAnySignal> {
+        , public core::TaskPolicy<core::TaskRequirement_Connected, TaskInput_OnAnySignal>
+{
 public:
     Params<std::string> d_string;
     Params<unsigned> p_in_args;
@@ -26,10 +26,11 @@ public:
         //        m_task.addRequirementsConnected(m_required_trigger);
 
         // callbacks dynamiques
+        #ifdef NOINPUT
         p_in_args.add_callback([this](){ update_inputs(p_in_args.getValue()); });
         p_out_args.add_callback([this](){ update_outputs(p_out_args.getValue()); });
         d_string.add_callback([this](){ m_diry_command = true; });
-
+        #endif
         m_input_names.reserve(512);
         m_output_names.reserve(512);
         m_diry_command = true;
@@ -148,7 +149,8 @@ private:
 
         if (m_in_args.size() > n) {
             for (unsigned i = n; i < m_in_args.size(); ++i) {
-                delLink(m_out_args[i]);
+                unregisterLinkIn(m_in_args[i]);
+                // delLink(m_out_args[i]);
                 delete m_in_args[i];
             }
             m_in_args.resize(n);
@@ -161,7 +163,8 @@ private:
                 m_in_args[i] = new PyConvLinkIn(m_input_names[i].c_str(),
                                                 "Python input pin",
                                                 this);
-                addLink(m_in_args[i]);
+                // addLink(m_in_args[i]);
+                registerLinkIn(m_in_args[i]);
             }
         }
     }
@@ -171,7 +174,8 @@ private:
 
         if (m_out_args.size() > n) {
             for (unsigned i = n; i < m_out_args.size(); ++i) {
-                delLink(m_out_args[i]);
+                // delLink(m_out_args[i]);
+                unregisterLinkOut(m_out_args[i]);
                 delete m_out_args[i];
             }
             m_out_args.resize(n);
@@ -184,7 +188,8 @@ private:
                 m_out_args[i] = new PyConvLinkOut(m_output_names[i].c_str(),
                                                   "Python output pin",
                                                   this);
-                addLink(m_out_args[i]);
+                // addLink(m_out_args[i]);
+                registerLinkOut(m_out_args[i]);
             }
         }
     }
