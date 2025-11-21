@@ -56,11 +56,9 @@ int bind_data = AssistPython::RegisterCommand()
     assist::core::BaseDataSignal * link = AssistPython::reinterpret_self<assist::core::BaseDataSignal>(self);
     if (link==NULL) return AssistPython::returnError("Cannot cast self pointer to BaseDataLink");
 
-    if(core::BaseLink * data = dynamic_cast<core::BaseLink*>(pargs->get<0>())) // first to handle correctly LinkInOut
-        void();// data->connect(link);
-    else if(core::BaseDataNode * data = dynamic_cast<core::BaseDataNode*>(pargs->get<0>()))
+    if(core::BaseDataSignal * data = dynamic_cast<core::BaseDataSignal*>(pargs->get<0>()))
         data->connect(link);
-    else 
+    else
         return AssistPython::returnError("Error the task doesn't exist");
 
     return AssistPython::returnNone();
