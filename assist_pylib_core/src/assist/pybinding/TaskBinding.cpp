@@ -148,11 +148,14 @@ int bind_task = AssistPython::RegisterCommand()
 
     for (auto it=task->getOutputSignals().cbegin();it!=task->getOutputSignals().cend();it++) {
         std::cout << "*" << (*it)->getName() << std::endl;
-        std::vector<core::BaseLocalTask*> req;
-        (*it)->getSignal()->getInstalledRequirementsTasks(req);
+        const auto & req = (*it)->getSignal()->getInstalledRequirementsTasks();
         for (auto it2=req.cbegin();it2!=req.cend();it2++) {
-            std::cout << "==" << core::helper::NameDecoder::decodeClassName(typeid(*it2)) << std::endl;
-            std::cout << "-----" << static_cast<core::BaseLocalTask*>(*it2)->getName() << std::endl;
+            if (it2->requirement==NULL) {
+                std::cout << "== ???"<< std::endl;
+            } else {
+                std::cout << "==" << core::helper::NameDecoder::decodeClassName(it2->requirement->typeInfo()) << std::endl;
+                std::cout << "-----" << it2->requirement->getTask()->getName() << std::endl;
+            }
         }
     }
 
@@ -168,12 +171,20 @@ int bind_task = AssistPython::RegisterCommand()
 
     for (auto it=task->getOutputSignals().cbegin();it!=task->getOutputSignals().cend();it++) {
         std::cout << "*" << (*it)->getName() << std::endl;
-        std::vector<core::BaseLocalTask*> tasks;
-        (*it)->getSignal()->getInstalledInputsTasks(tasks);
+        const auto & tasks = (*it)->getSignal()->getInstalledRequirementsTasks();
         for (auto it2=tasks.cbegin();it2!=tasks.cend();it2++) {
-            std::cout << "==" << core::helper::NameDecoder::decodeClassName(typeid(*it2)) << std::endl;
+            if (it2->requirement==NULL) {
+                std::cout << "== ???"<< std::endl;
+            } else {
+                std::cout << "==" << core::helper::NameDecoder::decodeClassName(it2->requirement->typeInfo()) << std::endl;
+                std::cout << "-----" << it2->requirement->getTask()->getName() << std::endl;
+            }
+        }
 
-            std::cout << "-----" << static_cast<core::BaseLocalTask*>(*it2)->getName() << std::endl;
+        const auto & tasks_input = (*it)->getSignal()->getInstalledInputsTasks();
+        for (auto it2=tasks_input.cbegin();it2!=tasks_input.cend();it2++) {
+            std::cout << "==" << core::helper::NameDecoder::decodeClassName(it2->input->typeInfo()) << std::endl;
+            std::cout << "-----" << it2->input->getTask()->getName() << std::endl;
         }
     }
 
