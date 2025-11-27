@@ -40,10 +40,8 @@ public:
     , p_in_args(initParams(&p_in_args, (unsigned)0, "input", "Number of input parameters"))
     , p_out_args(initParams(&p_out_args, (unsigned)0, "output", "Number of output parameters"))
     {
-        #ifdef NOINPUT
         p_in_args.add_callback([this]() { update_input(); });
         p_out_args.add_callback([this]() { update_output(); });
-        #endif
 
         m_input_names.reserve(512);
         m_output_names.reserve(512);

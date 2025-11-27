@@ -42,7 +42,6 @@ public:
         : d_filename(_init("filename", "Python File"))
     {
         // Callback executed whenever the filename parameter is updated
-        #ifdef NOINPUT
         d_filename.add_callback([this]() {
             const std::string & path = d_filename.getValue().getFullPath();
 
@@ -71,7 +70,6 @@ public:
             // Execute the Python script using the embedded interpreter
             assist::pylib::AssistPython::executeCommand(script);
         });
-        #endif
     }
 
 };

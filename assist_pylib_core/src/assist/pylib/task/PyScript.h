@@ -26,11 +26,10 @@ public:
         //        m_task.addRequirementsConnected(m_required_trigger);
 
         // callbacks dynamiques
-        #ifdef NOINPUT
         p_in_args.add_callback([this](){ update_inputs(p_in_args.getValue()); });
         p_out_args.add_callback([this](){ update_outputs(p_out_args.getValue()); });
         d_string.add_callback([this](){ m_diry_command = true; });
-        #endif
+
         m_input_names.reserve(512);
         m_output_names.reserve(512);
         m_diry_command = true;
