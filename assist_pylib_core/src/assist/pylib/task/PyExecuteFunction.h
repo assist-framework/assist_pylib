@@ -19,8 +19,8 @@ namespace assist::pylib {
  * counts can be configured dynamically, and values are passed through PyConvLinkIn/Out.
  */
 class PyExecuteFunction : public assist::core::SimpleTaskNode
-                        , public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnAnySignal>
-{
+                        , public core::TaskRequirement_Connected
+                        , public core::TaskInput_OnAnySignal {
 public:
     // Parameters
     Params<DataPyFunction> d_function;

@@ -8,8 +8,8 @@
 namespace assist::pylib {
 
 class PyScript : public assist::core::SimpleTaskNode
-        , public core::TaskPolicy<core::TaskRequirement_Connected, TaskInput_OnAnySignal>
-{
+               , public core::TaskRequirement_Connected
+               , public TaskInput_OnAnySignal {
 public:
     Params<std::string> d_string;
     Params<unsigned> p_in_args;
