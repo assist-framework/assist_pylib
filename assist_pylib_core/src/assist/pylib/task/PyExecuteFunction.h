@@ -36,9 +36,9 @@ public:
     // --- CONSTRUCTOR ---
     PyExecuteFunction()
     : core::TaskInput_OnAnySignal("signal","Signal running the task")
-    , d_function(initParams(&d_function, "function", "Reference to Python function to execute"))
-    , p_in_args(initParams(&p_in_args, (unsigned)0, "input", "Number of input parameters"))
-    , p_out_args(initParams(&p_out_args, (unsigned)0, "output", "Number of output parameters"))
+    , d_function(_init("function", "Reference to Python function to execute"))
+    , p_in_args(_init((unsigned)0, "input", "Number of input parameters"))
+    , p_out_args(_init((unsigned)0, "output", "Number of output parameters"))
     {
         p_in_args.add_callback([this]() { update_input(); });
         p_out_args.add_callback([this]() { update_output(); });
