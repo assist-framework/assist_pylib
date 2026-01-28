@@ -154,7 +154,7 @@ private:
 
         if (m_in_args.size() > p_in_args.getValue()) {
             for (unsigned i = p_in_args.getValue(); i < m_in_args.size(); ++i) {
-                unregisterLinkIn(m_in_args[i]);
+                unregisterLink(m_in_args[i]);
                 // delLink(m_in_args[i]);
                 delete m_in_args[i];
             }
@@ -170,7 +170,7 @@ private:
                     "Python input type converter",
                     this
                 );
-                registerLinkIn(m_in_args[i]);
+                registerLink(m_in_args[i]);
                 // addLink(m_in_args[i]);
             }
         }
@@ -182,7 +182,7 @@ private:
 
         if (m_out_args.size() > p_out_args.getValue()) {
             for (unsigned i = p_out_args.getValue(); i < m_out_args.size(); ++i) {
-                unregisterLinkOut(m_out_args[i]);
+                unregisterLink(m_out_args[i]);
                 // delLink(m_out_args[i]);
                 delete m_out_args[i];
             }
@@ -198,7 +198,7 @@ private:
                     "Python output type converter",
                     this
                 );
-                registerLinkOut(m_out_args[i]);
+                registerLink(m_out_args[i]);
                 // addLink(m_out_args[i]);
             }
         }

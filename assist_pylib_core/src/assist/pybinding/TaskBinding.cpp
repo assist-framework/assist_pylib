@@ -42,12 +42,8 @@ static void registerAttribute(AssistPythonModule::AttributeBuilder & builder,ass
 static void set_attribute_tasknode(PyWrapper::SPtr wrapper, AssistPythonModule::AttributeBuilder & builder) {
     assist::core::TaskNode * task = wrapper->doCast<assist::core::TaskNode>();
 
-    registerAttribute<&assist::core::TaskNode::getInputLinks,&assist::core::TaskNode::getInputLink>(builder,task);
-    registerAttribute<&assist::core::TaskNode::getOutputLinks,&assist::core::TaskNode::getOutputLink>(builder,task);
-    registerAttribute<&assist::core::TaskNode::getInOutputLinks,&assist::core::TaskNode::getInOutputLink>(builder,task);
-//    registerAttribute<&assist::core::TaskNode::getOutputSignals,&assist::core::TaskNode::getOutputSignal>(builder,task);
+    registerAttribute<&assist::core::TaskNode::getLinks,&assist::core::TaskNode::getLink>(builder,task);
     registerAttribute<&assist::core::TaskNode::getDataOuts,&assist::core::TaskNode::getDataOut>(builder,task);
-    registerAttribute<&assist::core::TaskNode::getDataListInputs,&assist::core::TaskNode::getDataListInput>(builder,task);
 }
 
 int bind_task_attribute = AssistPython::RegisterAttribute()
@@ -83,7 +79,7 @@ int bind_task = AssistPython::RegisterCommand()
     assist::core::TaskNode * task = AssistPython::reinterpret_self<assist::core::TaskNode>(self);
     if (task == NULL) return AssistPython::returnError("Error the task doesn't exist");
 
-    assist::core::BaseDataLinkIn * obj = task->getInputLink(*objectPath);
+    assist::core::BaseDataLinkIn * obj = dynamic_cast<assist::core::BaseDataLinkIn*>(task->getLink(*objectPath));
 
     if (obj == NULL)
         return AssistPython::returnError(std::string("ERROR the param ") + *objectPath + std::string(" does not exists"));
@@ -101,7 +97,7 @@ int bind_task = AssistPython::RegisterCommand()
     assist::core::TaskNode * task = AssistPython::reinterpret_self<assist::core::TaskNode>(self);
     if (task == NULL) return AssistPython::returnError("Error the task doesn't exist");
 
-    assist::core::BaseDataLinkOut * obj = task->getOutputLink(*objectPath);
+    assist::core::BaseDataLinkOut * obj = dynamic_cast<assist::core::BaseDataLinkOut*>(task->getLink(*objectPath));
 
     if (obj == NULL)
         return AssistPython::returnError(std::string("ERROR the param ") + *objectPath + std::string(" does not exists"));
@@ -119,7 +115,7 @@ int bind_task = AssistPython::RegisterCommand()
     assist::core::TaskNode * task = AssistPython::reinterpret_self<assist::core::TaskNode>(self);
     if (task == NULL) return AssistPython::returnError("Error the task doesn't exist");
 
-    assist::core::BaseDataLinkInOut * obj = task->getInOutputLink(*objectPath);
+    assist::core::BaseDataLinkInOut * obj = dynamic_cast<assist::core::BaseDataLinkInOut*>(task->getLink(*objectPath));
 
     if (obj == NULL)
         return AssistPython::returnError(std::string("ERROR the param ") + *objectPath + std::string(" does not exists"));

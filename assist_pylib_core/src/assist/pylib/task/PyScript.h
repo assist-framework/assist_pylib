@@ -148,7 +148,7 @@ private:
 
         if (m_in_args.size() > n) {
             for (unsigned i = n; i < m_in_args.size(); ++i) {
-                unregisterLinkIn(m_in_args[i]);
+                unregisterLink(m_in_args[i]);
                 // delLink(m_out_args[i]);
                 delete m_in_args[i];
             }
@@ -163,7 +163,7 @@ private:
                                                 "Python input pin",
                                                 this);
                 // addLink(m_in_args[i]);
-                registerLinkIn(m_in_args[i]);
+                registerLink(m_in_args[i]);
             }
         }
     }
@@ -174,7 +174,7 @@ private:
         if (m_out_args.size() > n) {
             for (unsigned i = n; i < m_out_args.size(); ++i) {
                 // delLink(m_out_args[i]);
-                unregisterLinkOut(m_out_args[i]);
+                unregisterLink(m_out_args[i]);
                 delete m_out_args[i];
             }
             m_out_args.resize(n);
@@ -188,7 +188,7 @@ private:
                                                   "Python output pin",
                                                   this);
                 // addLink(m_out_args[i]);
-                registerLinkOut(m_out_args[i]);
+                registerLink(m_out_args[i]);
             }
         }
     }
