@@ -17,7 +17,9 @@ PyObject * assist_load_xml(PyObject */*self*/, PyObject * args) {
     if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
     std::string * filename = pargs->template get<0>();
 
-    xml::load_context_model(*filename);
+    if (!xml::XmlLoader::load_document(*filename)) {
+        return AssistPython::returnError("Cannot load file");
+    }
 
     return AssistPython::returnNone();
 }
