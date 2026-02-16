@@ -57,7 +57,10 @@ public:
     , m_link_in(NULL)
     , m_entry(NULL) {}
 
+    Sentinelle destroySentinelle() const override { return Sentinelle(this); }
+
     virtual ~PyConvLinkIn() {
+        destroySentinelle();
         delInput(m_link_in);
     }
 
@@ -66,7 +69,7 @@ public:
     void delInput(core::BaseConnectable * c) {
         if (c==NULL) return;
         if (m_link_in == c) {
-            m_link_in->allocator()->del_delete_callback(this);
+            m_link_in->del_delete_callback(this);
             auto prev = m_link_in;
             m_link_in = NULL;
             signal_disconnection.notify_event(this,prev);
@@ -97,7 +100,7 @@ public:
         m_link_in = l;
 
         m_entry = core::TypeConvFactory::getEntry(m_link_in->getTypeInfo(),typeid(PyObject*));
-        m_link_in->allocator()->add_delete_callback(this,[this]() { delInput(m_link_in); });
+        m_link_in->add_delete_callback(this,[this]() { delInput(m_link_in); });
         signal_connection.notify_event(this,m_link_in);
     }
 
@@ -117,14 +120,10 @@ public:
 
     core::InternalDataContainer & internalData() override { return m_internalData; }
 
-    core::Allocator * allocator() override { return &m_deallocator; }
-
 private:
     core::InternalDataContainer m_internalData;
     core::BaseDataSignal * m_link_in;
     core::TypeConvFactory::TypeConvEntry::SPtr m_entry;
-
-    core::Allocator m_deallocator;
 };
 
 class PyConvLinkOut : public core::BaseDataLinkOut {
@@ -136,7 +135,10 @@ public:
     , m_entry(NULL)
     , nb_event(0) {}
 
+    Sentinelle destroySentinelle() const override { return Sentinelle(this); }
+
     virtual ~PyConvLinkOut() {
+        destroySentinelle();
         delOutput(m_link_out);
     }
 
@@ -144,7 +146,7 @@ public:
 
     void delOutput(core::BaseConnectable * c) {
         if (m_link_out == c) {
-            m_link_out->allocator()->del_delete_callback(this);
+            m_link_out->del_delete_callback(this);
             auto prev = m_link_out;
             m_link_out = NULL;
             signal_disconnection.notify_event(this,prev);
@@ -176,7 +178,7 @@ public:
 
         if (m_link_out) {
             m_entry = core::TypeConvFactory::getEntry(typeid(PyObject*),m_link_out->getTypeInfo());
-            m_link_out->allocator()->add_delete_callback(this,[this] { delOutput(m_link_out); });
+            m_link_out->add_delete_callback(this,[this] { delOutput(m_link_out); });
             signal_connection.notify_event(this,m_link_out);
         }
     }
@@ -200,15 +202,11 @@ public:
     //     return nb_event;
     // }
 
-    core::Allocator * allocator() override { return &m_deallocator; }
-
 private:
     core::InternalDataContainer m_internalData;
     core::BaseDataSignal * m_link_out;
     core::TypeConvFactory::TypeConvEntry::SPtr m_entry;
     unsigned nb_event;
-
-    core::Allocator m_deallocator;
 };
 
 }
