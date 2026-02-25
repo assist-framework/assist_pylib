@@ -2,7 +2,7 @@
 
 #include <assist/core/helper/Scheduler.h>
 #include <assist/core/helper/PluginRepository.h>
-#include <assist/core/Context.h>
+#include <assist/core/model/Context.h>
 #include <assist/xml/XmlLoader.h>
 
 namespace assist::pylib {

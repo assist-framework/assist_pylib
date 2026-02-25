@@ -7,7 +7,7 @@
 #include <assist/pylib/module/AssistPythonModule.h>
 #include <assist/core/helper/FileRepository.h>
 #include <cxxabi.h>
-#include <assist/core/Context.h>
+#include <assist/core/model/Context.h>
 #include <assist/core/helper/Scheduler.h>
 #include <assist/core/helper/PluginRepository.h>
 #include <assist/pylib/module/AssistPythonTypes.h>

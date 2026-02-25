@@ -1,4 +1,4 @@
-#include <assist/core/Context.h>
+#include <assist/core/model/Context.h>
 #include <assist/pylib/AssistPython.h>
 #include <assist/core/components/RTScheduler.h>
 #include <assist/core/ObjectFactory.h>
@@ -16,12 +16,11 @@ int bind_rootNode = AssistPython::RegisterCommand()
     assist::core::Context * root = AssistPython::reinterpret_self<assist::core::Context>(self);
     if (root == NULL) return AssistPython::returnError("Error the root context is not initialized");
 
-    assist::core::BaseNode::WPtr obj = root->getNode(*objectPath);
-    auto task = obj.lock();
+    assist::core::BaseNode * task = root->getNode(*objectPath);
     if (! task)
         return AssistPython::returnError(std::string("ERROR the object ") + *objectPath + std::string(" does not exists"));
 
-    return AssistPython::makePyPtr(task.get());
+    return AssistPython::makePyPtr(task);
 })
 .add<assist::core::Context>("create_data", "Get an object from the graph",
 [] (PyObject * self, PyObject * args,PyObject * kwds) -> PyObject * {
@@ -120,7 +119,7 @@ int bind_rootNode = AssistPython::RegisterCommand()
     assist::core::Context * root = AssistPython::reinterpret_self<assist::core::Context>(self);
     if (root == NULL) return AssistPython::returnError("Error the root context is not initialized");
 
-    core::BaseNode::SPtr node = NULL;
+    core::BaseNode * node = NULL;
 
     auto pargs_name = AssistPython::parseArguments<std::string>(args);
     if (pargs_name->isValid()) {
@@ -132,16 +131,14 @@ int bind_rootNode = AssistPython::RegisterCommand()
         auto pargs_ptr = AssistPython::parseArguments<core::BaseNode>(args);
         if (!pargs_ptr->isValid()) return AssistPython::returnError(pargs_ptr->error());
 
-        core::BaseNode * node_ptr = pargs_ptr->get<0>();
-
-        node = core::Context::getRootContext()->getNode(node_ptr);
+        node = pargs_ptr->get<0>();
     }
 
     if (! node) {
         return AssistPython::returnError(std::string("The parameter is not an object of the graph"));
     }
 
-    root->delNode(node);
+    node->setOwner(NULL);
 
     return AssistPython::returnNone();
 })
