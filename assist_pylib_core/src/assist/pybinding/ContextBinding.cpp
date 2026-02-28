@@ -138,7 +138,7 @@ int bind_rootNode = AssistPython::RegisterCommand()
         return AssistPython::returnError(std::string("The parameter is not an object of the graph"));
     }
 
-    node->setOwner(NULL);
+    node->setContext(NULL);
 
     return AssistPython::returnNone();
 })
