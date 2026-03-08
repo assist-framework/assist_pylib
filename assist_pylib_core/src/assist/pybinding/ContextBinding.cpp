@@ -148,10 +148,9 @@ int bind_rootNode = AssistPython::RegisterCommand()
     assist::core::Context * root = AssistPython::reinterpret_self<assist::core::Context>(self);
     if (root == NULL) return AssistPython::returnError("Error the root context is not initialized");
 
-    auto & objects = root->getNodes();
     std::cout << "Objects in the context are : " << std::endl;
-    for (auto it=objects.cbegin();it!=objects.cend();it++) {
-        std::cout << "  - " << (*it)->getName() << "(" << (*it)->getClassName() << ")" << std::endl;
+    for (auto n : root->getNodes()) {
+        std::cout << "  - " << n->getName() << "(" << n->getClassName() << ")" << std::endl;
     }
 
     return AssistPython::returnNone();
