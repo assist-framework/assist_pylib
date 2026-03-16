@@ -64,7 +64,7 @@ int bind_rootNode = AssistPython::RegisterCommand()
         if (p != NULL) p->setValueString(it->second.c_str());
     }
 
-    root->addNode(obj);
+    root->moveNode(obj);
 
     return AssistPython::makePyPtr(data.get());
 })
@@ -109,7 +109,7 @@ int bind_rootNode = AssistPython::RegisterCommand()
         if (p != NULL) p->setValueString(it->second.c_str());
     }
 
-    root->addNode(obj);
+    root->moveNode(obj);
 
     return AssistPython::makePyPtr(obj.get());
 })
