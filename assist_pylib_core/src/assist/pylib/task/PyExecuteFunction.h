@@ -22,6 +22,9 @@ class PyExecuteFunction : public assist::core::SimpleTaskNode
                         , public core::TaskRequirement_Connected
                         , public core::TaskInput_OnAnySignal {
 public:
+    static const char* getDescription() {
+        return "Component to load a python file in the python interpretor";
+    }
     // Parameters
     Params<DataPyFunction> d_function;
     Params<unsigned> p_in_args;

@@ -23,6 +23,12 @@ namespace assist::pylib {
  */
 class PyExecuteFile : public assist::core::TaskNode {
 public:
+    static const char* getDescription() {
+        return "PyExecuteFile executes a Python script whenever the filename parameter is updated. "
+               "The node reads the specified file and runs its content using the embedded "
+               "AssistPython interpreter. This allows integrating external Python scripts directly "
+               "into an Assist workflow.";
+    }
 
     /**
      * @brief Parameter representing the Python script file to execute.
