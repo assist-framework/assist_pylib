@@ -1,0 +1,516 @@
+{
+    "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib_core/src/assist/initPlugin.cpp": {
+        "file_timestamp": 1772437437,
+        "include_path": "assist/initPlugin.cpp",
+        "module": "assist_pylib_core"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib_core/src/assist/pybinding/BaseNodeBinding.cpp": {
+        "factory": null,
+        "file_timestamp": 1773217252,
+        "include_path": "assist/pybinding/BaseNodeBinding.cpp",
+        "module": "assist_pylib_core"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib_core/src/assist/pybinding/ContextBinding.cpp": {
+        "factory": null,
+        "file_timestamp": 1773664394,
+        "include_path": "assist/pybinding/ContextBinding.cpp",
+        "module": "assist_pylib_core"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib_core/src/assist/pybinding/DataBinding.cpp": {
+        "classes": {
+            "RegisterDataCommand": {
+                "methods": [
+                    "PyObject * get_value(PyObject * self, PyObject * ,PyObject * )",
+                    "PyObject * set_value(PyObject * self, PyObject * args,PyObject * )",
+                    "RegisterDataCommand & add()",
+                    "operator int()"
+                ],
+                "namespace": "assist::pylib::binding"
+            },
+            "RegisterDataVecCommand": {
+                "methods": [
+                    "RegisterDataVecCommand & add()",
+                    "operator int()"
+                ],
+                "namespace": "assist::pylib::binding"
+            },
+            "RegisterDataVecVecCommand": {
+                "methods": [
+                    "RegisterDataVecVecCommand & add()",
+                    "operator int()"
+                ],
+                "namespace": "assist::pylib::binding"
+            },
+            "RegisterDataVecVecXxCommand": {
+                "methods": [
+                    "RegisterDataVecVecXxCommand & add()",
+                    "operator int()"
+                ],
+                "namespace": "assist::pylib::binding"
+            }
+        },
+        "factory": {
+            "add": {
+                "Quatd": {
+                    "docs": []
+                },
+                "Rigid3d": {
+                    "docs": []
+                },
+                "Vec2i": {
+                    "docs": []
+                },
+                "Vec2u": {
+                    "docs": []
+                },
+                "Vec3d": {
+                    "docs": []
+                },
+                "Vec3f": {
+                    "docs": []
+                },
+                "Vec3i": {
+                    "docs": []
+                },
+                "Vec3u": {
+                    "docs": []
+                },
+                "Vec4i": {
+                    "docs": []
+                },
+                "Vec4u": {
+                    "docs": []
+                },
+                "Vec6d": {
+                    "docs": []
+                },
+                "bool": {
+                    "docs": []
+                },
+                "double": {
+                    "docs": []
+                },
+                "float": {
+                    "docs": []
+                },
+                "int": {
+                    "docs": []
+                },
+                "long": {
+                    "docs": []
+                },
+                "std::string": {
+                    "docs": []
+                },
+                "unsigned": {
+                    "docs": []
+                }
+            }
+        },
+        "file_timestamp": 1765265908,
+        "include_path": "assist/pybinding/DataBinding.cpp",
+        "module": "assist_pylib_core"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib_core/src/assist/pybinding/LinkBinding.cpp": {
+        "classes": {
+            "RegisterDataCommand": {
+                "methods": [
+                    "RegisterDataCommand & add()",
+                    "operator int()"
+                ],
+                "namespace": "assist::pylib::binding"
+            }
+        },
+        "factory": {
+            "add": {
+                "assist::core::BaseDataLinkIn": {
+                    "docs": []
+                },
+                "assist::core::BaseDataLinkOut": {
+                    "docs": []
+                }
+            }
+        },
+        "file_timestamp": 1765265908,
+        "include_path": "assist/pybinding/LinkBinding.cpp",
+        "module": "assist_pylib_core"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib_core/src/assist/pybinding/ParamsBinding.cpp": {
+        "file_timestamp": 1758005230,
+        "include_path": "assist/pybinding/ParamsBinding.cpp",
+        "module": "assist_pylib_core"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib_core/src/assist/pybinding/TaskBinding.cpp": {
+        "factory": null,
+        "file_timestamp": 1769693587,
+        "include_path": "assist/pybinding/TaskBinding.cpp",
+        "module": "assist_pylib_core"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib_core/src/assist/pybinding/TypeConversion.cpp": {
+        "classes": {
+            "RegisterVecSimpleCommand": {
+                "methods": [
+                    "RegisterVecSimpleCommand & add()",
+                    "operator int()"
+                ],
+                "namespace": "assist::pylib::binding"
+            },
+            "TextFileCommand": {
+                "methods": [
+                    "TextFileCommand & add()",
+                    "operator int()"
+                ],
+                "namespace": "assist::pylib::binding"
+            }
+        },
+        "factory": {
+            "add": {
+                "assist::core::TextFile": {
+                    "docs": []
+                },
+                "char": {
+                    "docs": []
+                },
+                "double": {
+                    "docs": []
+                },
+                "float": {
+                    "docs": []
+                },
+                "int": {
+                    "docs": []
+                },
+                "unsigned": {
+                    "docs": []
+                }
+            }
+        },
+        "file_timestamp": 1772437437,
+        "include_path": "assist/pybinding/TypeConversion.cpp",
+        "module": "assist_pylib_core"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib_core/src/assist/pybinding/TypeConversion.h": {
+        "file_timestamp": 1750403868,
+        "include_path": "assist/pybinding/TypeConversion.h",
+        "module": "assist_pylib_core"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib_core/src/assist/pylib/task/PyExecuteFile.cpp": {
+        "factory": {
+            "add_task": {
+                "PyExecuteFile": {
+                    "docs": []
+                }
+            },
+            "before_call": "int PyExecuteFileClass = assist::core::RegisterObject()\n"
+        },
+        "file_timestamp": 1774427724,
+        "include_path": "assist/pylib/task/PyExecuteFile.cpp",
+        "module": "assist_pylib_core"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib_core/src/assist/pylib/task/PyExecuteFile.h": {
+        "classes": {
+            "PyExecuteFile": {
+                "bases": [
+                    "assist::core::TaskNode"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "d_filename(_init(\"filename\", \"Python File\"))"
+                        ]
+                    }
+                ],
+                "members": {
+                    "d_filename": {
+                        "type": "Params<core::Filename>"
+                    }
+                },
+                "methods": [
+                    "char * getDescription()",
+                    "PyExecuteFile()"
+                ],
+                "namespace": "assist::pylib"
+            }
+        },
+        "factory": null,
+        "file_timestamp": 1774427724,
+        "include_path": "assist/pylib/task/PyExecuteFile.h",
+        "module": "assist_pylib_core"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib_core/src/assist/pylib/task/PyExecuteFunction.cpp": {
+        "factory": {
+            "add_task": {
+                "PyExecuteFunction": {
+                    "docs": []
+                }
+            },
+            "before_call": "int PyExecuteFunctionClass = core::RegisterObject()\n"
+        },
+        "file_timestamp": 1774427724,
+        "include_path": "assist/pylib/task/PyExecuteFunction.cpp",
+        "module": "assist_pylib_core"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib_core/src/assist/pylib/task/PyExecuteFunction.h": {
+        "classes": {
+            "PyExecuteFunction": {
+                "bases": [
+                    "assist::core::SimpleTaskNode",
+                    "core::TaskRequirement_Connected",
+                    "core::TaskInput_OnAnySignal"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "core::TaskInput_OnAnySignal(\"signal\",\"Signal running the task\")",
+                            "d_function(_init(\"function\", \"Reference to Python function to execute\"))",
+                            "p_in_args(_init((unsigned)0, \"input\", \"Number of input parameters\"))",
+                            "p_out_args(_init((unsigned)0, \"output\", \"Number of output parameters\"))"
+                        ]
+                    }
+                ],
+                "members": {
+                    "d_function": {
+                        "type": "Params<DataPyFunction>"
+                    },
+                    "m_in_args": {
+                        "type": "std::vector<PyConvLinkIn*>"
+                    },
+                    "m_input_names": {
+                        "type": "std::vector<std::string>"
+                    },
+                    "m_out_args": {
+                        "type": "std::vector<PyConvLinkOut*>"
+                    },
+                    "m_output_names": {
+                        "type": "std::vector<std::string>"
+                    },
+                    "p_in_args": {
+                        "type": "Params<unsigned>"
+                    },
+                    "p_out_args": {
+                        "type": "Params<unsigned>"
+                    }
+                },
+                "methods": [
+                    "char * getDescription()",
+                    "PyExecuteFunction()",
+                    "void on_any_signal() override",
+                    "char * getHelp() const override",
+                    "void update_input()",
+                    "void update_output()"
+                ],
+                "namespace": "assist::pylib"
+            }
+        },
+        "factory": null,
+        "file_timestamp": 1774427724,
+        "include_path": "assist/pylib/task/PyExecuteFunction.h",
+        "module": "assist_pylib_core"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib_core/src/assist/pylib/task/PyFunctionPins.h": {
+        "classes": {
+            "DataPyFunction": {
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "m_module(\"__main__\")"
+                        ]
+                    }
+                ],
+                "members": {
+                    "m_function": {
+                        "type": "std::string"
+                    },
+                    "m_module": {
+                        "type": "std::string"
+                    }
+                },
+                "methods": [
+                    "std::istream & operator >> ( std::istream& in, DataPyFunction & d)",
+                    "std::ostream & operator << ( std::ostream& out, const DataPyFunction & d)",
+                    "DataPyFunction()",
+                    "void setFunction(const char * m)",
+                    "std::string & getFunctionName() const",
+                    "std::string & getModule() const",
+                    "void setModule(const char * m)"
+                ],
+                "namespace": "assist::pylib"
+            },
+            "PyConvLinkIn": {
+                "bases": [
+                    "core::BaseDataLinkIn"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [
+                            "BaseDataLinkIn(core::BaseInitLink(name,desc,owner))"
+                        ],
+                        "initializers": [
+                            "m_internalData(this)",
+                            "m_link_in(NULL)",
+                            "m_entry(NULL)"
+                        ]
+                    }
+                ],
+                "members": {
+                    "m_entry": {
+                        "type": "core::TypeConvFactory::TypeConvEntry::SPtr"
+                    },
+                    "m_internalData": {
+                        "type": "core::InternalDataContainer"
+                    }
+                },
+                "methods": [
+                    "PyConvLinkIn(const char * name,const char * desc,core::BaseLinkContainer * owner)",
+                    "Sentinelle destroySentinelle() const override",
+                    "~PyConvLinkIn()",
+                    "core::BaseDataSignal * getLinked() const override",
+                    "void delInput(core::BaseConnectable * c)",
+                    "bool isConnected() const override",
+                    "bool canConnect(core::BaseDataSignal*) const override",
+                    "void connect(core::BaseDataSignal*) override",
+                    "void disconnect(core::BaseDataSignal*) override",
+                    "bool canAddInput(BaseConnectable * c)",
+                    "void addInput(core::BaseConnectable * c)",
+                    "PyObject * getPy()",
+                    "std::type_info & getTypeInfo() const override",
+                    "core::InternalDataContainer & internalData() override"
+                ],
+                "namespace": "assist::pylib"
+            },
+            "PyConvLinkOut": {
+                "bases": [
+                    "core::BaseDataLinkOut"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [
+                            "BaseDataLinkOut(core::BaseInitLink(name,desc,owner))"
+                        ],
+                        "initializers": [
+                            "m_internalData(this)",
+                            "m_link_out(NULL)",
+                            "m_entry(NULL)",
+                            "nb_event(0)"
+                        ]
+                    }
+                ],
+                "members": {
+                    "m_entry": {
+                        "type": "core::TypeConvFactory::TypeConvEntry::SPtr"
+                    },
+                    "m_internalData": {
+                        "type": "core::InternalDataContainer"
+                    },
+                    "nb_event": {
+                        "type": "unsigned"
+                    }
+                },
+                "methods": [
+                    "PyConvLinkOut(const char * name,const char * desc,core::BaseLinkContainer * owner)",
+                    "Sentinelle destroySentinelle() const override",
+                    "~PyConvLinkOut()",
+                    "core::BaseDataSignal * getLinked() const override",
+                    "void delOutput(core::BaseConnectable * c)",
+                    "bool isConnected() const override",
+                    "bool canConnect(core::BaseDataSignal*) const override",
+                    "void connect(core::BaseDataSignal*) override",
+                    "void disconnect(core::BaseDataSignal*) override",
+                    "bool canAddOutput(BaseConnectable * c)",
+                    "void addOutput(core::BaseConnectable * c)",
+                    "std::type_info & getTypeInfo() const override",
+                    "core::InternalDataContainer & internalData() override",
+                    "void writePy(PyObject * obj)"
+                ],
+                "namespace": "assist::pylib"
+            }
+        },
+        "file_timestamp": 1771245946,
+        "include_path": "assist/pylib/task/PyFunctionPins.h",
+        "module": "assist_pylib_core"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib_core/src/assist/pylib/task/PyScript.cpp": {
+        "factory": {
+            "add_task": {
+                "PyScript": {
+                    "docs": []
+                }
+            },
+            "before_call": "int PyScriptClass = core::RegisterObject()\n"
+        },
+        "file_timestamp": 1774427724,
+        "include_path": "assist/pylib/task/PyScript.cpp",
+        "module": "assist_pylib_core"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib_core/src/assist/pylib/task/PyScript.h": {
+        "classes": {
+            "PyScript": {
+                "bases": [
+                    "assist::core::SimpleTaskNode",
+                    "core::TaskRequirement_Connected",
+                    "core::TaskInput_OnAnySignal"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [
+                            "TaskInput_OnAnySignal(\"signal\",\"Signal running the task\")"
+                        ],
+                        "initializers": [
+                            "d_string(_init(\"function\",\"Python function string\"))",
+                            "p_in_args(_init(0u,\"input\",\"Number of input arguments\"))",
+                            "p_out_args(_init(0u,\"output\",\"Number of output arguments\"))"
+                        ]
+                    }
+                ],
+                "members": {
+                    "d_string": {
+                        "type": "Params<std::string>"
+                    },
+                    "m_command": {
+                        "type": "pylib::ModuleCommand"
+                    },
+                    "m_diry_command": {
+                        "type": "bool"
+                    },
+                    "m_in_args": {
+                        "type": "std::vector<PyConvLinkIn*>"
+                    },
+                    "m_input_names": {
+                        "type": "std::vector<std::string>"
+                    },
+                    "m_out_args": {
+                        "type": "std::vector<PyConvLinkOut*>"
+                    },
+                    "m_output_names": {
+                        "type": "std::vector<std::string>"
+                    },
+                    "p_in_args": {
+                        "type": "Params<unsigned>"
+                    },
+                    "p_out_args": {
+                        "type": "Params<unsigned>"
+                    }
+                },
+                "methods": [
+                    "char * getDescription()",
+                    "PyScript()",
+                    "void on_any_signal() override",
+                    "std::string getHeader() const",
+                    "char * getHelp() const override",
+                    "void handle_result(PyObject* res)",
+                    "bool command_lookup()",
+                    "void update_inputs(unsigned n)",
+                    "void update_outputs(unsigned n)"
+                ],
+                "namespace": "assist::pylib"
+            }
+        },
+        "factory": null,
+        "file_timestamp": 1774427724,
+        "include_path": "assist/pylib/task/PyScript.h",
+        "module": "assist_pylib_core"
+    }
+}

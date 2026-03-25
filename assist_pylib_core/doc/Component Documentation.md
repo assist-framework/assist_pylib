@@ -100,7 +100,7 @@
 \ingroup Componentassistpylib
 <h2>Description:</h2>
 <p>* `PyScript` is a dynamic execution node that runs a user-defined
-                 Python function. The function’s source code is provided as a
+                 Python function. The function's source code is provided as a
                  string, and its signature is generated automatically from the
                  selected number of input and output pins.
 

@@ -1,0 +1,734 @@
+{
+    "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib/src/assist/initPlugin.cpp": {
+        "file_timestamp": 1752245482,
+        "include_path": "assist/initPlugin.cpp",
+        "module": "assist_pylib"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib/src/assist/pylib/AssistPython.h": {
+        "classes": {
+            "AssistPython": {
+                "methods": [
+                    "T * reinterpret_self(PyObject * self)",
+                    "bool executePyFile(const char * filename)",
+                    "PyObject *executePyFunction(const char * fctName, PyObject *args)",
+                    "ModuleCommand getPyFunction(const char * fctName, const char * module)",
+                    "std::vector<ModuleCommand> listPyCommands(const char * module)",
+                    "void executeCommand(const std::string & command)",
+                    "PyObject * returnNone()",
+                    "unsigned size(PyObject * args)",
+                    "std::string type(PyObject * args)",
+                    "PyObject * returnError(std::string msg)",
+                    "bool getFromKwd(T& val, std::string kw,PyObject * kwds)",
+                    "AssistPythonModule::ParsedArguments<VArgs...>::SPtr parseArguments(PyObject * args)",
+                    "PyObject * makePy(const T & obj)",
+                    "PyObject * makePyPtr(const T * obj)",
+                    "PyObject * makePyCpy(const T & obj)",
+                    "PyObject * makePyNew(Args&&... args)",
+                    "PyObject * makePyNew(T * obj)",
+                    "RegisterAttribute & add(AssistPythonModule::AttributeMethod f)",
+                    "operator int()",
+                    "RegisterCommand & add(const char * command, const char * help, AssistPythonModule::SimpleFunctionBinding::FunctionBinding f)",
+                    "RegisterCommand & add_args(const char * command, const char * help, AssistPythonModule::ArgumentParsingFunctionBinding<T,Vargs...>::FunctionBinding f)",
+                    "RegisterAttributes()",
+                    "RegisterAttributes & add(std::function<void(T *, PyObject * pyobj)> )"
+                ],
+                "namespace": "assist::pylib"
+            },
+            "RegisterAttribute": {
+                "internal-class": "AssistPython",
+                "methods": [
+                    "RegisterAttribute & add(AssistPythonModule::AttributeMethod f)",
+                    "operator int()"
+                ],
+                "namespace": "assist::pylib"
+            },
+            "RegisterAttributes": {
+                "internal-class": "AssistPython",
+                "methods": [
+                    "RegisterAttributes()",
+                    "RegisterAttributes & add(std::function<void(T *, PyObject * pyobj)> )",
+                    "operator int()"
+                ],
+                "namespace": "assist::pylib"
+            },
+            "RegisterCommand": {
+                "internal-class": "AssistPython",
+                "methods": [
+                    "RegisterCommand & add(const char * command, const char * help, AssistPythonModule::SimpleFunctionBinding::FunctionBinding f)",
+                    "RegisterCommand & add_args(const char * command, const char * help, AssistPythonModule::ArgumentParsingFunctionBinding<T,Vargs...>::FunctionBinding f)",
+                    "operator int()"
+                ],
+                "namespace": "assist::pylib"
+            }
+        },
+        "factory": null,
+        "file_timestamp": 1750403868,
+        "include_path": "assist/pylib/AssistPython.h",
+        "module": "assist_pylib"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib/src/assist/pylib/module/ArgumentParser.h": {
+        "classes": {
+            "PyArgument": {
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "is_valid(true)"
+                        ]
+                    }
+                ],
+                "members": {
+                    "is_valid": {
+                        "type": "bool"
+                    },
+                    "m_error": {
+                        "type": "std::string"
+                    }
+                },
+                "methods": [
+                    "PyArgument()",
+                    "bool isValid()",
+                    "std::string & error()",
+                    "void setError(const std::string & e)"
+                ],
+                "namespace": "assist::pylib"
+            }
+        },
+        "file_timestamp": 1752232769,
+        "include_path": "assist/pylib/module/ArgumentParser.h",
+        "module": "assist_pylib"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib/src/assist/pylib/module/AssistPythonModule.cpp": {
+        "factory": null,
+        "file_timestamp": 1772437437,
+        "include_path": "assist/pylib/module/AssistPythonModule.cpp",
+        "module": "assist_pylib"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib/src/assist/pylib/module/AssistPythonModule.h": {
+        "classes": {
+            "ArgumentCreator": {
+                "internal-class": "AssistPythonModule",
+                "methods": [
+                    "PyArgument::UPtr create(PyObject * obj)"
+                ],
+                "namespace": "assist::pylib"
+            },
+            "ArgumentParsing": {
+                "internal-class": "AssistPythonModule",
+                "methods": [
+                    "unsigned size(PyObject * args)",
+                    "ParsedArguments<VArgs...>::SPtr parseArguments(PyObject * args)",
+                    "bool parseArguments_unpack(PyObject * args,\n                                                 const char * str,\n                                                 std::index_sequence<Idx...>,\n                                                 void ** addr)"
+                ],
+                "namespace": "assist::pylib"
+            },
+            "ArgumentParsingFunctionBinding": {
+                "bases": [
+                    "PyWrapper::BaseFunctionBinding"
+                ],
+                "internal-class": "AssistPythonModule",
+                "members": {
+                    "m_ptr_wrapper": {
+                        "type": "PyCFunction"
+                    }
+                },
+                "methods": [
+                    "ArgumentParsingFunctionBinding(std::string h, FunctionBinding c)",
+                    "PyCFunction getFunction() const override",
+                    "void * create_dynamic_function()",
+                    "std::map<void*,FunctionBinding> & getStaticBindingMap()",
+                    "PyObject * target_function_wrapper(PyObject * self,PyObject * args,PyObject * ,void * call_fct)"
+                ],
+                "namespace": "assist::pylib"
+            },
+            "ArrayArgument": {
+                "bases": [
+                    "PyArgument"
+                ],
+                "internal-class": "AssistPythonModule",
+                "methods": [
+                    "ArrayArgument(PyObject * obj)",
+                    "void doCast(void ** buffer) override"
+                ],
+                "namespace": "assist::pylib"
+            },
+            "AssistPythonModule": {
+                "bases": [
+                    "PyWrapper",
+                    "TPyWrapper<T>",
+                    "PyArgument",
+                    "PyWrapper::BaseFunctionBinding"
+                ],
+                "members": {
+                    "command": {
+                        "type": "PyWrapper::MethodFunction"
+                    },
+                    "m_data": {
+                        "type": "T"
+                    },
+                    "m_error": {
+                        "type": "std::string"
+                    },
+                    "m_getset": {
+                        "type": "std::vector<PyGetSetDef>"
+                    },
+                    "m_object": {
+                        "type": "T"
+                    },
+                    "m_ptr_wrapper": {
+                        "type": "PyCFunction"
+                    },
+                    "m_wrapper": {
+                        "type": "PyWrapper::SPtr"
+                    }
+                },
+                "methods": [
+                    "TPyWrapper()",
+                    "void * getData()",
+                    "TPyWrapperCpy(const T & o)",
+                    "T * getTData()",
+                    "std::type_info & getTypeInfo() override",
+                    "TPyWrapperNew(T * obj)",
+                    "~TPyWrapperNew()",
+                    "NPY_TYPES getNpyType()",
+                    "char getNpyChar()",
+                    "bool getPy(T & val, PyObject * obj)",
+                    "PyObject * makePy(const T & obj)",
+                    "PyObject * makePyPtr(const T * obj)",
+                    "PyObject * makePyCpy(const T & obj)",
+                    "PyObject * makePyNew(Args&&... args)",
+                    "PyObject * makePyNew(T * obj)",
+                    "WrapperArgument(PyObject * obj)",
+                    "void doCast(void ** buffer) override",
+                    "SimpleArgument(PyObject * obj)",
+                    "void doCast(void ** buffer)",
+                    "ArrayArgument(PyObject * obj)",
+                    "PyArgument::UPtr create(PyObject * obj)",
+                    "N_type_impl<S,VArgs...>::type * get()",
+                    "std::string error()",
+                    "void setError(const char * err)",
+                    "bool isValid()",
+                    "void createArgument(unsigned i, PyObject * obj)",
+                    "PyObject * callWithArguments(F&& f, ROOT* root)",
+                    "PyObject * callWithArgumentsHelper(F&& f, ROOT* root, std::index_sequence<I...>)",
+                    "unsigned size(PyObject * args)",
+                    "ParsedArguments<VArgs...>::SPtr parseArguments(PyObject * args)",
+                    "bool parseArguments_unpack(PyObject * args,\n                                                 const char * str,\n                                                 std::index_sequence<Idx...>,\n                                                 void ** addr)",
+                    "SimpleFunctionBinding(std::string h, FunctionBinding c)",
+                    "PyCFunction getFunction() const override",
+                    "ArgumentParsingFunctionBinding(std::string h, FunctionBinding c)",
+                    "void * create_dynamic_function()",
+                    "std::map<void*,FunctionBinding> & getStaticBindingMap()",
+                    "PyObject * target_function_wrapper(PyObject * self,PyObject * args,PyObject * ,void * call_fct)",
+                    "void addAttribute(const char * n, const char * doc, PyWrapper::AttributeFunction f)",
+                    "void addSentinel()",
+                    "void clear()",
+                    "unsigned size() const",
+                    "PyGetSetDef * data() const",
+                    "T * reinterpret_self(PyObject * self)",
+                    "PyObject * returnError(std::string msg)",
+                    "void registerAttribute(AttributeMethod f)",
+                    "void registerCommand(const char * command, const char * help, PyWrapper::MethodFunction f)",
+                    "void registerCommandArgs(const char * command, const char * help, ArgumentParsingFunctionBinding<T,Vargs...>::FunctionBinding func)",
+                    "PyMethodDef * getMethodDef(PyWrapper::SPtr wrapper)",
+                    "PyGetSetDef * getAttributeDef(PyWrapper::SPtr wrapper)",
+                    "FactoryMethods & getFactoryMethods()",
+                    "FactoryAttributes & getFactoryAttributes()",
+                    "FactoryMethodDef & getBuiltMethodDef()",
+                    "FactoryAttribDef & getBuiltAttributeDef()"
+                ],
+                "namespace": "assist::pylib"
+            },
+            "AssistPythonType": {
+                "internal-class": "AssistPythonModule",
+                "methods": [
+                    "NPY_TYPES getNpyType()",
+                    "char getNpyChar()",
+                    "bool getPy(T & val, PyObject * obj)",
+                    "PyObject * makePy(const T & obj)",
+                    "PyObject * makePyPtr(const T * obj)",
+                    "PyObject * makePyCpy(const T & obj)",
+                    "PyObject * makePyNew(Args&&... args)",
+                    "PyObject * makePyNew(T * obj)"
+                ],
+                "namespace": "assist::pylib"
+            },
+            "AttributeBuilder": {
+                "internal-class": "AssistPythonModule",
+                "members": {
+                    "m_getset": {
+                        "type": "std::vector<PyGetSetDef>"
+                    }
+                },
+                "methods": [
+                    "void addAttribute(const char * n, const char * doc, PyWrapper::AttributeFunction f)",
+                    "void addSentinel()",
+                    "void clear()",
+                    "unsigned size() const",
+                    "PyGetSetDef * data() const"
+                ],
+                "namespace": "assist::pylib"
+            },
+            "ModuleCommand": {
+                "members": {
+                    "m_name": {
+                        "type": "std::string"
+                    }
+                },
+                "methods": [
+                    "~ModuleCommand()",
+                    "char * toString() const",
+                    "bool isValid() const",
+                    "bool operator==(const ModuleCommand & m)",
+                    "void invalidate()"
+                ],
+                "namespace": "assist::pylib"
+            },
+            "N_type_impl": {
+                "internal-class": "ParsedArguments",
+                "namespace": "assist::pylib"
+            },
+            "N_type_impl<0, T, Ts...>": {
+                "internal-class": "ParsedArguments",
+                "namespace": "assist::pylib"
+            },
+            "ParsedArguments": {
+                "internal-class": "AssistPythonModule",
+                "members": {
+                    "m_error": {
+                        "type": "std::string"
+                    }
+                },
+                "methods": [
+                    "N_type_impl<S,VArgs...>::type * get()",
+                    "std::string error()",
+                    "void setError(const char * err)",
+                    "bool isValid()",
+                    "void createArgument(unsigned i, PyObject * obj)",
+                    "PyObject * callWithArguments(F&& f, ROOT* root)",
+                    "PyObject * callWithArgumentsHelper(F&& f, ROOT* root, std::index_sequence<I...>)"
+                ],
+                "namespace": "assist::pylib"
+            },
+            "SimpleArgument": {
+                "bases": [
+                    "PyArgument"
+                ],
+                "internal-class": "AssistPythonModule",
+                "members": {
+                    "m_data": {
+                        "type": "T"
+                    }
+                },
+                "methods": [
+                    "SimpleArgument(PyObject * obj)",
+                    "void doCast(void ** buffer)"
+                ],
+                "namespace": "assist::pylib"
+            },
+            "SimpleFunctionBinding": {
+                "bases": [
+                    "PyWrapper::BaseFunctionBinding"
+                ],
+                "internal-class": "AssistPythonModule",
+                "members": {
+                    "command": {
+                        "type": "PyWrapper::MethodFunction"
+                    }
+                },
+                "methods": [
+                    "SimpleFunctionBinding(std::string h, FunctionBinding c)",
+                    "PyCFunction getFunction() const override"
+                ],
+                "namespace": "assist::pylib"
+            },
+            "TPyWrapper": {
+                "bases": [
+                    "PyWrapper"
+                ],
+                "internal-class": "AssistPythonModule",
+                "methods": [
+                    "TPyWrapper()",
+                    "void * getData()"
+                ],
+                "namespace": "assist::pylib"
+            },
+            "TPyWrapperCpy": {
+                "bases": [
+                    "TPyWrapper<T>"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [
+                            "TPyWrapper<T>(typeid(T))"
+                        ],
+                        "initializers": [
+                            "m_object(o)"
+                        ]
+                    }
+                ],
+                "internal-class": "AssistPythonModule",
+                "members": {
+                    "m_object": {
+                        "type": "T"
+                    }
+                },
+                "methods": [
+                    "TPyWrapperCpy(const T & o)",
+                    "T * getTData()",
+                    "std::type_info & getTypeInfo() override"
+                ],
+                "namespace": "assist::pylib"
+            },
+            "TPyWrapperNew": {
+                "bases": [
+                    "TPyWrapper<T>"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [
+                            "TPyWrapper<T>(typeid(T))"
+                        ],
+                        "initializers": [
+                            "m_object(obj)"
+                        ]
+                    }
+                ],
+                "internal-class": "AssistPythonModule",
+                "methods": [
+                    "TPyWrapperNew(T * obj)",
+                    "~TPyWrapperNew()",
+                    "T * getTData()",
+                    "std::type_info & getTypeInfo() override"
+                ],
+                "namespace": "assist::pylib"
+            },
+            "WrapperArgument": {
+                "bases": [
+                    "PyArgument"
+                ],
+                "internal-class": "AssistPythonModule",
+                "members": {
+                    "m_wrapper": {
+                        "type": "PyWrapper::SPtr"
+                    }
+                },
+                "methods": [
+                    "WrapperArgument(PyObject * obj)",
+                    "void doCast(void ** buffer) override"
+                ],
+                "namespace": "assist::pylib"
+            }
+        },
+        "file_timestamp": 1765265908,
+        "include_path": "assist/pylib/module/AssistPythonModule.h",
+        "module": "assist_pylib"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib/src/assist/pylib/module/AssistPythonTypes.cpp": {
+        "factory": {
+            "add": {
+                "Rigid3d": {
+                    "docs": []
+                },
+                "Vec3d": {
+                    "docs": []
+                },
+                "bool": {
+                    "docs": []
+                },
+                "double": {
+                    "docs": []
+                },
+                "float": {
+                    "docs": []
+                },
+                "int": {
+                    "docs": []
+                },
+                "std::string": {
+                    "docs": []
+                },
+                "std::vector<Rigid3d>": {
+                    "docs": []
+                },
+                "std::vector<Vec2i>": {
+                    "docs": []
+                },
+                "std::vector<Vec2u>": {
+                    "docs": []
+                },
+                "std::vector<Vec3d>": {
+                    "docs": []
+                },
+                "unsigned": {
+                    "docs": []
+                }
+            }
+        },
+        "file_timestamp": 1750403868,
+        "include_path": "assist/pylib/module/AssistPythonTypes.cpp",
+        "module": "assist_pylib"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib/src/assist/pylib/module/AssistPythonTypes.h": {
+        "classes": {
+            "AssistPythonTypeConversion< std::vector<T> >": {
+                "methods": [
+                    "NPY_TYPES getNpyType()",
+                    "PyObject * makePy(const std::vector<T> * vec)",
+                    "char getNpyChar()",
+                    "bool getPy(PyObject * args,std::vector<T> * vec)"
+                ],
+                "namespace": "assist::pylib"
+            },
+            "AssistPythonTypeConversion<PyArrayObject*>": {
+                "methods": [
+                    "NPY_TYPES getNpyType()",
+                    "PyObject * makePy(const PyArrayObject** v)",
+                    "char getNpyChar()",
+                    "bool getPy(PyObject * args,PyArrayObject** val)"
+                ],
+                "namespace": "assist::pylib"
+            },
+            "AssistPythonTypeConversion<Rigid3d>": {
+                "methods": [
+                    "NPY_TYPES getNpyType()",
+                    "PyObject * makePy(const Rigid3d * vec)",
+                    "char getNpyChar()",
+                    "bool getPy(PyObject * args, Rigid3d* vec)"
+                ],
+                "namespace": "assist::pylib"
+            },
+            "AssistPythonTypeConversion<Vec3d>": {
+                "methods": [
+                    "NPY_TYPES getNpyType()",
+                    "PyObject * makePy(const Vec3d * vec)",
+                    "char getNpyChar()",
+                    "bool getPy(PyObject * args, Vec3d * vec)"
+                ],
+                "namespace": "assist::pylib"
+            },
+            "AssistPythonTypeConversion<bool>": {
+                "methods": [
+                    "NPY_TYPES getNpyType()",
+                    "PyObject * makePy(const bool * v)",
+                    "char getNpyChar()",
+                    "bool getPy(PyObject * args,bool * val)"
+                ],
+                "namespace": "assist::pylib"
+            },
+            "AssistPythonTypeConversion<char>": {
+                "methods": [
+                    "NPY_TYPES getNpyType()",
+                    "PyObject * makePy(const char * v)",
+                    "char getNpyChar()",
+                    "bool getPy(PyObject * args,char * val)"
+                ],
+                "namespace": "assist::pylib"
+            },
+            "AssistPythonTypeConversion<double>": {
+                "methods": [
+                    "NPY_TYPES getNpyType()",
+                    "PyObject * makePy(const double * v)",
+                    "char getNpyChar()",
+                    "bool getPy(PyObject * args,double * val)"
+                ],
+                "namespace": "assist::pylib"
+            },
+            "AssistPythonTypeConversion<float>": {
+                "methods": [
+                    "NPY_TYPES getNpyType()",
+                    "PyObject * makePy(const float * v)",
+                    "char getNpyChar()",
+                    "bool getPy(PyObject * args,float * val)"
+                ],
+                "namespace": "assist::pylib"
+            },
+            "AssistPythonTypeConversion<int>": {
+                "methods": [
+                    "NPY_TYPES getNpyType()",
+                    "PyObject * makePy(const int * v)",
+                    "char getNpyChar()",
+                    "bool getPy(PyObject * args,int * val)"
+                ],
+                "namespace": "assist::pylib"
+            },
+            "AssistPythonTypeConversion<long int>": {
+                "methods": [
+                    "NPY_TYPES getNpyType()",
+                    "PyObject * makePy(const long int * v)",
+                    "char getNpyChar()",
+                    "bool getPy(PyObject * args,long int * val)"
+                ],
+                "namespace": "assist::pylib"
+            },
+            "AssistPythonTypeConversion<std::string>": {
+                "methods": [
+                    "NPY_TYPES getNpyType()",
+                    "PyObject * makePy(const std::string * v)",
+                    "char getNpyChar()",
+                    "bool getPy(PyObject * args,std::string * val)"
+                ],
+                "namespace": "assist::pylib"
+            },
+            "AssistPythonTypeConversion<std::vector<Rigid3d>>": {
+                "methods": [
+                    "NPY_TYPES getNpyType()",
+                    "PyObject * makePy(const std::vector<Rigid3d>* vec)",
+                    "char getNpyChar()",
+                    "bool getPy(PyObject * args, std::vector<Rigid3d> * vec)"
+                ],
+                "namespace": "assist::pylib"
+            },
+            "AssistPythonTypeConversion<std::vector<Vec2i>>": {
+                "methods": [
+                    "NPY_TYPES getNpyType()",
+                    "PyObject * makePy(const std::vector<Vec2i>* vec)",
+                    "char getNpyChar()",
+                    "bool getPy(PyObject * args, std::vector<Vec2i> * vec)"
+                ],
+                "namespace": "assist::pylib"
+            },
+            "AssistPythonTypeConversion<std::vector<Vec2u>>": {
+                "methods": [
+                    "NPY_TYPES getNpyType()",
+                    "PyObject * makePy(const std::vector<Vec2u>* vec)",
+                    "char getNpyChar()",
+                    "bool getPy(PyObject * args, std::vector<Vec2u> * vec)"
+                ],
+                "namespace": "assist::pylib"
+            },
+            "AssistPythonTypeConversion<std::vector<Vec3d>>": {
+                "methods": [
+                    "NPY_TYPES getNpyType()",
+                    "PyObject * makePy(const std::vector<Vec3d>* vec)",
+                    "char getNpyChar()",
+                    "bool getPy(PyObject * args, std::vector<Vec3d> * vec)"
+                ],
+                "namespace": "assist::pylib"
+            },
+            "AssistPythonTypeConversion<unsigned long long>": {
+                "methods": [
+                    "NPY_TYPES getNpyType()",
+                    "PyObject * makePy(const unsigned long long * v)",
+                    "char getNpyChar()",
+                    "bool getPy(PyObject * args,unsigned long long * val)"
+                ],
+                "namespace": "assist::pylib"
+            },
+            "AssistPythonTypeConversion<unsigned>": {
+                "methods": [
+                    "NPY_TYPES getNpyType()",
+                    "PyObject * makePy(const unsigned * v)",
+                    "char getNpyChar()",
+                    "bool getPy(PyObject * args,unsigned * val)"
+                ],
+                "namespace": "assist::pylib"
+            },
+            "AssistPythonTypeFactory": {
+                "methods": [
+                    "int add()",
+                    "NPY_TYPES getNpyType(const std::type_info& info)",
+                    "char getNpyChar(const std::type_info& info)",
+                    "std::map<std::size_t,NPY_TYPES> * getRegisteredTypes()",
+                    "std::map<std::size_t,char> * getRegisteredChar()"
+                ],
+                "namespace": "assist::pylib"
+            },
+            "RegisterPyTypeConversion": {
+                "methods": [
+                    "RegisterPyTypeConversion(const std::string& )",
+                    "RegisterPyTypeConversion & add()",
+                    "operator int()"
+                ],
+                "namespace": "assist::pylib"
+            }
+        },
+        "factory": null,
+        "file_timestamp": 1750403868,
+        "include_path": "assist/pylib/module/AssistPythonTypes.h",
+        "module": "assist_pylib"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib/src/assist/pylib/module/PyWrapper.h": {
+        "classes": {
+            "AttributeBinding": {
+                "internal-class": "PyWrapper",
+                "members": {
+                    "fct": {
+                        "type": "PyCFunction"
+                    },
+                    "help": {
+                        "type": "std::string"
+                    }
+                },
+                "methods": [
+                    "PyCFunction getFunction() const",
+                    "std::string & getHelp()"
+                ],
+                "namespace": "assist::pylib"
+            },
+            "BaseFunctionBinding": {
+                "internal-class": "PyWrapper",
+                "members": {
+                    "help": {
+                        "type": "std::string"
+                    }
+                },
+                "methods": [
+                    "std::string & getHelp()"
+                ],
+                "namespace": "assist::pylib"
+            },
+            "PyWrapper": {
+                "members": {
+                    "fct": {
+                        "type": "PyCFunction"
+                    },
+                    "help": {
+                        "type": "std::string"
+                    },
+                    "m_type_name": {
+                        "type": "std::string"
+                    }
+                },
+                "methods": [
+                    "std::string & getHelp()",
+                    "PyCFunction getFunction() const",
+                    "char * getTypeName()",
+                    "C * doCast()",
+                    "void * doCast(const std::type_info & info)"
+                ],
+                "namespace": "assist::pylib"
+            },
+            "PyWrapperPtr": {
+                "bases": [
+                    "PyWrapper"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "m_object(o)",
+                            "m_type(typeid(*o))"
+                        ]
+                    },
+                    {
+                        "base_calls": [
+                            "PyWrapperPtr((T*) o)"
+                        ],
+                        "initializers": []
+                    }
+                ],
+                "methods": [
+                    "PyWrapperPtr(T * o)",
+                    "PyWrapperPtr(const T * o)",
+                    "std::type_info & getTypeInfo() override",
+                    "void * getData() override"
+                ],
+                "namespace": "assist::pylib"
+            }
+        },
+        "file_timestamp": 1765265908,
+        "include_path": "assist/pylib/module/PyWrapper.h",
+        "module": "assist_pylib"
+    }
+}
