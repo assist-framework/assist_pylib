@@ -2,11 +2,11 @@
     "dependencies": "assist_core",
     "module": "assist_pylib",
     "sources": {
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib/src/assist/initPlugin.cpp": {
+        "src/assist/initPlugin.cpp": {
             "file_timestamp": 1752245482,
             "include_path": "assist/initPlugin.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib/src/assist/pylib/AssistPython.h": {
+        "src/assist/pylib/AssistPython.h": {
             "classes": {
                 "AssistPython": {
                     "methods": [
@@ -66,7 +66,7 @@
             "file_timestamp": 1750403868,
             "include_path": "assist/pylib/AssistPython.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib/src/assist/pylib/module/ArgumentParser.h": {
+        "src/assist/pylib/module/ArgumentParser.h": {
             "classes": {
                 "PyArgument": {
                     "constructors": [
@@ -93,11 +93,11 @@
             "file_timestamp": 1752232769,
             "include_path": "assist/pylib/module/ArgumentParser.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib/src/assist/pylib/module/AssistPythonModule.cpp": {
+        "src/assist/pylib/module/AssistPythonModule.cpp": {
             "file_timestamp": 1772437437,
             "include_path": "assist/pylib/module/AssistPythonModule.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib/src/assist/pylib/module/AssistPythonModule.h": {
+        "src/assist/pylib/module/AssistPythonModule.h": {
             "classes": {
                 "ArgumentCreator": {
                     "internal-class": "AssistPythonModule",
@@ -386,7 +386,7 @@
             "file_timestamp": 1765265908,
             "include_path": "assist/pylib/module/AssistPythonModule.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib/src/assist/pylib/module/AssistPythonTypes.cpp": {
+        "src/assist/pylib/module/AssistPythonTypes.cpp": {
             "factory": {
                 "add": {
                     "Rigid3d": {
@@ -430,7 +430,7 @@
             "file_timestamp": 1750403868,
             "include_path": "assist/pylib/module/AssistPythonTypes.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib/src/assist/pylib/module/AssistPythonTypes.h": {
+        "src/assist/pylib/module/AssistPythonTypes.h": {
             "classes": {
                 "AssistPythonTypeConversion< std::vector<T> >": {
                     "methods": [
@@ -607,7 +607,7 @@
             "file_timestamp": 1750403868,
             "include_path": "assist/pylib/module/AssistPythonTypes.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib/src/assist/pylib/module/PyWrapper.h": {
+        "src/assist/pylib/module/PyWrapper.h": {
             "classes": {
                 "AttributeBinding": {
                     "internal-class": "PyWrapper",

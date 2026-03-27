@@ -2,7 +2,7 @@
     "dependencies": "assist_core;assist_xml;assist_xml_core;assist_pylib",
     "module": "assist_xml_pylib",
     "sources": {
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_xml_pylib/src/assist/xml/initPlugin.cpp": {
+        "src/assist/xml/initPlugin.cpp": {
             "file_timestamp": 1772437437,
             "include_path": "assist/xml/initPlugin.cpp"
         }

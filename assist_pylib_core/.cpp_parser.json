@@ -2,19 +2,19 @@
     "dependencies": "assist_core;assist_pylib",
     "module": "assist_pylib_core",
     "sources": {
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib_core/src/assist/initPlugin.cpp": {
+        "src/assist/initPlugin.cpp": {
             "file_timestamp": 1772437437,
             "include_path": "assist/initPlugin.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib_core/src/assist/pybinding/BaseNodeBinding.cpp": {
+        "src/assist/pybinding/BaseNodeBinding.cpp": {
             "file_timestamp": 1773217252,
             "include_path": "assist/pybinding/BaseNodeBinding.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib_core/src/assist/pybinding/ContextBinding.cpp": {
+        "src/assist/pybinding/ContextBinding.cpp": {
             "file_timestamp": 1773664394,
             "include_path": "assist/pybinding/ContextBinding.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib_core/src/assist/pybinding/DataBinding.cpp": {
+        "src/assist/pybinding/DataBinding.cpp": {
             "classes": {
                 "RegisterDataCommand": {
                     "methods": [
@@ -108,7 +108,7 @@
             "file_timestamp": 1765265908,
             "include_path": "assist/pybinding/DataBinding.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib_core/src/assist/pybinding/LinkBinding.cpp": {
+        "src/assist/pybinding/LinkBinding.cpp": {
             "classes": {
                 "RegisterDataCommand": {
                     "methods": [
@@ -131,15 +131,15 @@
             "file_timestamp": 1765265908,
             "include_path": "assist/pybinding/LinkBinding.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib_core/src/assist/pybinding/ParamsBinding.cpp": {
+        "src/assist/pybinding/ParamsBinding.cpp": {
             "file_timestamp": 1758005230,
             "include_path": "assist/pybinding/ParamsBinding.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib_core/src/assist/pybinding/TaskBinding.cpp": {
+        "src/assist/pybinding/TaskBinding.cpp": {
             "file_timestamp": 1769693587,
             "include_path": "assist/pybinding/TaskBinding.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib_core/src/assist/pybinding/TypeConversion.cpp": {
+        "src/assist/pybinding/TypeConversion.cpp": {
             "classes": {
                 "RegisterVecSimpleCommand": {
                     "methods": [
@@ -181,11 +181,11 @@
             "file_timestamp": 1772437437,
             "include_path": "assist/pybinding/TypeConversion.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib_core/src/assist/pybinding/TypeConversion.h": {
+        "src/assist/pybinding/TypeConversion.h": {
             "file_timestamp": 1750403868,
             "include_path": "assist/pybinding/TypeConversion.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib_core/src/assist/pylib/task/PyExecuteFile.cpp": {
+        "src/assist/pylib/task/PyExecuteFile.cpp": {
             "factory": {
                 "add_task": {
                     "PyExecuteFile": {
@@ -196,7 +196,7 @@
             "file_timestamp": 1774427724,
             "include_path": "assist/pylib/task/PyExecuteFile.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib_core/src/assist/pylib/task/PyExecuteFile.h": {
+        "src/assist/pylib/task/PyExecuteFile.h": {
             "classes": {
                 "PyExecuteFile": {
                     "bases": [
@@ -224,7 +224,7 @@
             "file_timestamp": 1774427724,
             "include_path": "assist/pylib/task/PyExecuteFile.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib_core/src/assist/pylib/task/PyExecuteFunction.cpp": {
+        "src/assist/pylib/task/PyExecuteFunction.cpp": {
             "factory": {
                 "add_task": {
                     "PyExecuteFunction": {
@@ -235,7 +235,7 @@
             "file_timestamp": 1774427724,
             "include_path": "assist/pylib/task/PyExecuteFunction.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib_core/src/assist/pylib/task/PyExecuteFunction.h": {
+        "src/assist/pylib/task/PyExecuteFunction.h": {
             "classes": {
                 "PyExecuteFunction": {
                     "bases": [
@@ -278,7 +278,7 @@
             "file_timestamp": 1774427724,
             "include_path": "assist/pylib/task/PyExecuteFunction.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib_core/src/assist/pylib/task/PyFunctionPins.h": {
+        "src/assist/pylib/task/PyFunctionPins.h": {
             "classes": {
                 "DataPyFunction": {
                     "constructors": [
@@ -386,7 +386,7 @@
             "file_timestamp": 1771245946,
             "include_path": "assist/pylib/task/PyFunctionPins.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib_core/src/assist/pylib/task/PyScript.cpp": {
+        "src/assist/pylib/task/PyScript.cpp": {
             "factory": {
                 "add_task": {
                     "PyScript": {
@@ -397,7 +397,7 @@
             "file_timestamp": 1774427724,
             "include_path": "assist/pylib/task/PyScript.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/lib/assist_pylib/assist_pylib_core/src/assist/pylib/task/PyScript.h": {
+        "src/assist/pylib/task/PyScript.h": {
             "classes": {
                 "PyScript": {
                     "bases": [
