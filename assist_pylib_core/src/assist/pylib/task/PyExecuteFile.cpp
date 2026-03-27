@@ -3,7 +3,7 @@
 
 namespace assist::pylib {
 
-int PyExecuteFileClass = assist::core::RegisterObject()
-.add_task<PyExecuteFile>();
+int PyExecuteFileClass = assist::core::ObjectFactory::RegisterObject()
+.add<PyExecuteFile>();
 
 }

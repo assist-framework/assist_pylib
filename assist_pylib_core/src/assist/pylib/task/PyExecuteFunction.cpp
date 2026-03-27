@@ -4,7 +4,7 @@
 
 namespace assist::pylib {
 
-int PyExecuteFunctionClass = core::RegisterObject()
-.add_task<PyExecuteFunction>();
+int PyExecuteFunctionClass = core::ObjectFactory::RegisterObject()
+.add<PyExecuteFunction>();
 
 }

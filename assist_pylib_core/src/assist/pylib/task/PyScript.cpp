@@ -4,7 +4,7 @@
 
 namespace assist::pylib {
 
-int PyScriptClass = core::RegisterObject()
-.add_task<PyScript>();
+int PyScriptClass = core::ObjectFactory::RegisterObject()
+.add<PyScript>();
 
 }
