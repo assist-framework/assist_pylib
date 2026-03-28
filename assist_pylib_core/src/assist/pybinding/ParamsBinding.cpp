@@ -14,7 +14,7 @@ namespace assist::pylib::binding {
 
 //   template<typename TDATA>
 //    RegisterParamCommand & add() {
-//       AssistPython::RegisterCommand()
+//       AssistPython::RegisterPyBinding()
 //       .add<assist::core::Params<TDATA> >("get_value", "Get an object from the graph",
 //       [] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
 //           assist::core::BaseData * data_base = AssistPython::reinterpret_self<core::BaseData>(self);
@@ -29,7 +29,7 @@ namespace assist::pylib::binding {
 //           return AssistPython::makePy(data->getValue());
 //       });
 
-//       AssistPython::RegisterCommand()
+//       AssistPython::RegisterPyBinding()
 //       .add<assist::core::Params<TDATA> >("set_value", "Get an object from the graph",
 //       [] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
 

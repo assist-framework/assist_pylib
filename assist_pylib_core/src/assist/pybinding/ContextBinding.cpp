@@ -5,7 +5,7 @@
 
 namespace assist::pylib::binding {
 
-int bind_rootNode = AssistPython::RegisterCommand()
+int bind_rootNode = AssistPython::RegisterPyBinding()
 .add<assist::core::Context>("get_node", "Get an object from the graph",
 [] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
     auto pargs = AssistPython::parseArguments<std::string>(args);

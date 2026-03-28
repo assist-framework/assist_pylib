@@ -46,10 +46,10 @@ static void set_attribute_tasknode(PyWrapper::SPtr wrapper, AssistPythonModule::
     registerAttribute<&assist::core::TaskNode::getDataOuts,&assist::core::TaskNode::getDataOut>(builder,task);
 }
 
-int bind_task_attribute = AssistPython::RegisterAttribute()
+int bind_task_attribute = AssistPython::RegisterPyAttribute()
 .add<assist::core::TaskNode>(&set_attribute_tasknode);
 
-int bind_task = AssistPython::RegisterCommand()
+int bind_task = AssistPython::RegisterPyBinding()
 .add<assist::core::TaskNode>("get_param", "Get  a pointer to a parameter of the task",
 [] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
     auto pargs = AssistPython::parseArguments<std::string>(args);

@@ -10,7 +10,7 @@ struct RegisterVecSimpleCommand {
 
     template<typename T>
     RegisterVecSimpleCommand & add() {
-        AssistPython::RegisterCommand()
+        AssistPython::RegisterPyBinding()
         .add<std::vector<T> >("from_numpy", "Get an object from the graph",
         [] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
             _import_array();
@@ -40,7 +40,7 @@ struct RegisterVecSimpleCommand {
             return AssistPython::returnNone();
         });
 
-        AssistPython::RegisterCommand()
+        AssistPython::RegisterPyBinding()
         .add<std::vector<T> >("to_numpy", "Get an object from the graph",
         [] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
             _import_array();
@@ -79,7 +79,7 @@ struct TextFileCommand {
 
     template<typename T>
     TextFileCommand & add() {
-        AssistPython::RegisterCommand()
+        AssistPython::RegisterPyBinding()
         .add<assist::core::TextFile>("print", "print the text",
         [] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
 

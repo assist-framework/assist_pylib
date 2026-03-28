@@ -37,7 +37,7 @@ static void set_attribute_basenode(PyWrapper::SPtr wrapper, AssistPythonModule::
     }
 }
 
-int bind_node = AssistPython::RegisterAttribute()
+int bind_node = AssistPython::RegisterPyAttribute()
 .add<assist::core::BaseNode>(&set_attribute_basenode);
 
 }

@@ -3,7 +3,7 @@
     "module": "assist_pylib",
     "sources": {
         "src/assist/initPlugin.cpp": {
-            "file_timestamp": 1752245482,
+            "file_timestamp": 1763158903,
             "include_path": "assist/initPlugin.cpp"
         },
         "src/assist/pylib/AssistPython.h": {
@@ -27,43 +27,43 @@
                         "PyObject * makePyCpy(const T & obj)",
                         "PyObject * makePyNew(Args&&... args)",
                         "PyObject * makePyNew(T * obj)",
-                        "RegisterAttribute & add(AssistPythonModule::AttributeMethod f)",
+                        "RegisterPyAttribute & add(AssistPythonModule::AttributeMethod f)",
                         "operator int()",
-                        "RegisterCommand & add(const char * command, const char * help, AssistPythonModule::SimpleFunctionBinding::FunctionBinding f)",
-                        "RegisterCommand & add_args(const char * command, const char * help, AssistPythonModule::ArgumentParsingFunctionBinding<T,Vargs...>::FunctionBinding f)",
-                        "RegisterAttributes()",
-                        "RegisterAttributes & add(std::function<void(T *, PyObject * pyobj)> )"
+                        "RegisterPyBinding & add(const char * command, const char * help, AssistPythonModule::SimpleFunctionBinding::FunctionBinding f)",
+                        "RegisterPyBinding & add_args(const char * command, const char * help, AssistPythonModule::ArgumentParsingFunctionBinding<T,Vargs...>::FunctionBinding f)",
+                        "RegisterPyAttributes()",
+                        "RegisterPyAttributes & add(std::function<void(T *, PyObject * pyobj)> )"
                     ],
                     "namespace": "assist::pylib"
                 },
-                "RegisterAttribute": {
+                "RegisterPyAttribute": {
                     "internal-class": "AssistPython",
                     "methods": [
-                        "RegisterAttribute & add(AssistPythonModule::AttributeMethod f)",
+                        "RegisterPyAttribute & add(AssistPythonModule::AttributeMethod f)",
                         "operator int()"
                     ],
                     "namespace": "assist::pylib"
                 },
-                "RegisterAttributes": {
+                "RegisterPyAttributes": {
                     "internal-class": "AssistPython",
                     "methods": [
-                        "RegisterAttributes()",
-                        "RegisterAttributes & add(std::function<void(T *, PyObject * pyobj)> )",
+                        "RegisterPyAttributes()",
+                        "RegisterPyAttributes & add(std::function<void(T *, PyObject * pyobj)> )",
                         "operator int()"
                     ],
                     "namespace": "assist::pylib"
                 },
-                "RegisterCommand": {
+                "RegisterPyBinding": {
                     "internal-class": "AssistPython",
                     "methods": [
-                        "RegisterCommand & add(const char * command, const char * help, AssistPythonModule::SimpleFunctionBinding::FunctionBinding f)",
-                        "RegisterCommand & add_args(const char * command, const char * help, AssistPythonModule::ArgumentParsingFunctionBinding<T,Vargs...>::FunctionBinding f)",
+                        "RegisterPyBinding & add(const char * command, const char * help, AssistPythonModule::SimpleFunctionBinding::FunctionBinding f)",
+                        "RegisterPyBinding & add_args(const char * command, const char * help, AssistPythonModule::ArgumentParsingFunctionBinding<T,Vargs...>::FunctionBinding f)",
                         "operator int()"
                     ],
                     "namespace": "assist::pylib"
                 }
             },
-            "file_timestamp": 1750403868,
+            "file_timestamp": 1774702362,
             "include_path": "assist/pylib/AssistPython.h"
         },
         "src/assist/pylib/module/ArgumentParser.h": {
@@ -90,11 +90,11 @@
                     "namespace": "assist::pylib"
                 }
             },
-            "file_timestamp": 1752232769,
+            "file_timestamp": 1763158903,
             "include_path": "assist/pylib/module/ArgumentParser.h"
         },
         "src/assist/pylib/module/AssistPythonModule.cpp": {
-            "file_timestamp": 1772437437,
+            "file_timestamp": 1772057550,
             "include_path": "assist/pylib/module/AssistPythonModule.cpp"
         },
         "src/assist/pylib/module/AssistPythonModule.h": {
@@ -383,51 +383,98 @@
                     "namespace": "assist::pylib"
                 }
             },
-            "file_timestamp": 1765265908,
+            "file_timestamp": 1765220112,
             "include_path": "assist/pylib/module/AssistPythonModule.h"
         },
         "src/assist/pylib/module/AssistPythonTypes.cpp": {
-            "factory": {
-                "add": {
-                    "Rigid3d": {
-                        "docs": []
-                    },
-                    "Vec3d": {
-                        "docs": []
-                    },
-                    "bool": {
-                        "docs": []
-                    },
-                    "double": {
-                        "docs": []
-                    },
-                    "float": {
-                        "docs": []
-                    },
-                    "int": {
-                        "docs": []
-                    },
-                    "std::string": {
-                        "docs": []
-                    },
-                    "std::vector<Rigid3d>": {
-                        "docs": []
-                    },
-                    "std::vector<Vec2i>": {
-                        "docs": []
-                    },
-                    "std::vector<Vec2u>": {
-                        "docs": []
-                    },
-                    "std::vector<Vec3d>": {
-                        "docs": []
-                    },
-                    "unsigned": {
-                        "docs": []
-                    }
+            "factories": {
+                "RegisterPyTypeConversion(\"": {
+                    "RegisterPyTypeConversion\")": [
+                        {
+                            "class": "int",
+                            "params": []
+                        },
+                        {
+                            "class": "float",
+                            "params": []
+                        },
+                        {
+                            "class": "double",
+                            "params": []
+                        },
+                        {
+                            "class": "unsigned",
+                            "params": []
+                        },
+                        {
+                            "class": "bool",
+                            "params": []
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "std",
+                            "params": [],
+                            "template": "int"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "std",
+                            "params": [],
+                            "template": "float"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "std",
+                            "params": [],
+                            "template": "double"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "std",
+                            "params": [],
+                            "template": "unsigned"
+                        },
+                        {
+                            "class": "string",
+                            "namespace": "std",
+                            "params": []
+                        },
+                        {
+                            "class": "Vec3d",
+                            "params": []
+                        },
+                        {
+                            "class": "Rigid3d",
+                            "params": []
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "std",
+                            "params": [],
+                            "template": "Vec3d"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "std",
+                            "params": [],
+                            "template": "Vec2i"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "std",
+                            "params": [],
+                            "template": "Vec2u"
+                        },
+                        {
+                            "class": "vector",
+                            "namespace": "std",
+                            "params": [],
+                            "template": "Rigid3d"
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1750403868,
+            "file_timestamp": 1763158903,
             "include_path": "assist/pylib/module/AssistPythonTypes.cpp"
         },
         "src/assist/pylib/module/AssistPythonTypes.h": {
@@ -604,7 +651,25 @@
                     "namespace": "assist::pylib"
                 }
             },
-            "file_timestamp": 1750403868,
+            "factories": {
+                "conv": {
+                    "": [
+                        {
+                            "class": "T,PyObject*",
+                            "params": [
+                                "[](const T * in,PyObject* * out) {            *out = AssistPythonTypeConversion<T>::makePy(in);        }"
+                            ]
+                        },
+                        {
+                            "class": "PyObject*,T",
+                            "params": [
+                                "[](PyObject * const * in,T * out) {            if(! AssistPythonTypeConversion<T>::getPy(*in,out)) PyErr_Print();        }"
+                            ]
+                        }
+                    ]
+                }
+            },
+            "file_timestamp": 1763158903,
             "include_path": "assist/pylib/module/AssistPythonTypes.h"
         },
         "src/assist/pylib/module/PyWrapper.h": {
@@ -674,7 +739,7 @@
                     "namespace": "assist::pylib"
                 }
             },
-            "file_timestamp": 1765265908,
+            "file_timestamp": 1765220112,
             "include_path": "assist/pylib/module/PyWrapper.h"
         }
     }

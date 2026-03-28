@@ -12,7 +12,7 @@
 
 namespace assist::pylib::binding {
 
-//int bind_link = AssistPython::RegisterCommand()
+//int bind_link = AssistPython::RegisterPyBinding()
 
 //.add<assist::core::BaseLink>("register", "Register the link to another container",
 //[] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
@@ -46,7 +46,7 @@ struct RegisterDataCommand {
 
 template<typename LINK>
 RegisterDataCommand & add() {
-AssistPython::RegisterCommand()
+AssistPython::RegisterPyBinding()
 
 .add<LINK>("connect", "Register the link to another container",
 [] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
@@ -78,7 +78,7 @@ int bind_links = RegisterDataCommand()
 .add<assist::core::BaseDataLinkOut>()
 ;
 
-int bind_links_inout = AssistPython::RegisterCommand()
+int bind_links_inout = AssistPython::RegisterPyBinding()
 .add<assist::core::BaseDataLinkInOut>("connect", "Register the link to another container",
 [] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
     std::cout << "hey\n";

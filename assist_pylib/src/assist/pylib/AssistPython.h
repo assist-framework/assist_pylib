@@ -160,10 +160,10 @@ public:
         return AssistPythonModule::AssistPythonType::makePyNew<T>(obj);
     }
 
-    class RegisterAttribute {
+    class RegisterPyAttribute {
     public:
         template<class T>
-        RegisterAttribute & add(AssistPythonModule::AttributeMethod f) {
+        RegisterPyAttribute & add(AssistPythonModule::AttributeMethod f) {
             AssistPythonModule::registerAttribute<T>(f);
             return *this;
         }
@@ -172,17 +172,17 @@ public:
 
     };
 
-    class RegisterCommand {
+    class RegisterPyBinding {
     public:
 
         template<class T>
-        RegisterCommand & add(const char * command, const char * help, AssistPythonModule::SimpleFunctionBinding::FunctionBinding f) {
+        RegisterPyBinding & add(const char * command, const char * help, AssistPythonModule::SimpleFunctionBinding::FunctionBinding f) {
             AssistPythonModule::registerCommand<T>(command,help,f);
             return *this;
         }
 
         template<class T,class... Vargs>
-        RegisterCommand & add_args(const char * command, const char * help, typename AssistPythonModule::ArgumentParsingFunctionBinding<T,Vargs...>::FunctionBinding f) {
+        RegisterPyBinding & add_args(const char * command, const char * help, typename AssistPythonModule::ArgumentParsingFunctionBinding<T,Vargs...>::FunctionBinding f) {
             AssistPythonModule::registerCommandArgs<T,Vargs...>(command,help,f);
             return *this;
         }
@@ -191,13 +191,13 @@ public:
     };
 
 
-    class RegisterAttributes {
+    class RegisterPyAttributes {
     public:
 
-        RegisterAttributes() {}
+        RegisterPyAttributes() {}
 
         template<class T>
-        RegisterAttributes & add(std::function<void(T *, PyObject * pyobj)> /*f*/) {
+        RegisterPyAttributes & add(std::function<void(T *, PyObject * pyobj)> /*f*/) {
             return *this;
         }
 
