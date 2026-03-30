@@ -6,7 +6,7 @@
 namespace assist::pylib::binding {
 
 int bind_rootNode = AssistPython::RegisterPyBinding()
-.add<assist::core::Context>("get_node", "Get an object from the graph",
+.add<assist::core::Context>("get_node", "Get a node from the context by path",
 [] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
     auto pargs = AssistPython::parseArguments<std::string>(args);
     if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
@@ -22,7 +22,7 @@ int bind_rootNode = AssistPython::RegisterPyBinding()
 
     return AssistPython::makePyPtr(task);
 })
-.add<assist::core::Context>("create_data", "Get an object from the graph",
+.add<assist::core::Context>("create_data", "Create a new data node in the context",
 [] (PyObject * self, PyObject * args,PyObject * kwds) -> PyObject * {
     assist::core::Context * root = AssistPython::reinterpret_self<assist::core::Context>(self);
     if (root == NULL) return AssistPython::returnError("Error the root context is not initialized");
@@ -69,7 +69,7 @@ int bind_rootNode = AssistPython::RegisterPyBinding()
     return AssistPython::makePyPtr(data.get());
 })
 
-.add<assist::core::Context>("create_node", "Get an object from the graph",
+.add<assist::core::Context>("create_node", "Create a new node in the context",
 [] (PyObject * self, PyObject * args,PyObject * kwds) -> PyObject * {
     assist::core::Context * root = AssistPython::reinterpret_self<assist::core::Context>(self);
     if (root == NULL) return AssistPython::returnError("Error the root context is not initialized");

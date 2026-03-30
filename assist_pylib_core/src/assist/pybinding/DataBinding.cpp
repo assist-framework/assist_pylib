@@ -20,7 +20,7 @@
 namespace assist::pylib::binding {
 
 int bind_data = AssistPython::RegisterPyBinding()
-.add<assist::core::BaseDataSignal>("print", "Get an object from the graph",
+.add<assist::core::BaseDataSignal>("print", "Print the value to standard output",
 [] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
     assist::core::BaseDataSignal * data = AssistPython::reinterpret_self<assist::core::BaseDataSignal>(self);
 
@@ -29,14 +29,14 @@ int bind_data = AssistPython::RegisterPyBinding()
     return AssistPython::returnNone();
 })
 
-.add<assist::core::BaseDataSignal>("get_value_str", "Get an object from the graph",
+.add<assist::core::BaseDataSignal>("get_value_str", "Get the value as a string representation",
 [] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
     assist::core::BaseDataSignal * data = AssistPython::reinterpret_self<assist::core::BaseDataSignal>(self);
 
     return AssistPython::makePy<std::string>(data->getValueString());
 })
 
-.add<assist::core::BaseDataSignal>("set_value_str", "Get an object from the graph",
+.add<assist::core::BaseDataSignal>("set_value_str", "Set the value from a string representation",
 [] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
     auto pargs = AssistPython::parseArguments<std::string>(args);
     if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
@@ -63,7 +63,7 @@ int bind_data = AssistPython::RegisterPyBinding()
 
     return AssistPython::returnNone();
 })
-.add<assist::core::BaseDataSignal>("disconnect", "Connect to a node",
+.add<assist::core::BaseDataSignal>("disconnect", "Disconnect from a connectable object",
 [](PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
     auto pargs = AssistPython::parseArguments<core::BaseConnectable>(args);
     if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
@@ -164,7 +164,7 @@ struct RegisterDataVecCommand {
     template<typename T>
     RegisterDataVecCommand & add() {
         AssistPython::RegisterPyBinding()
-                .add<assist::core::DataNode<std::vector<T> > >("get_value", "Get an object from the graph",
+                .add<assist::core::DataNode<std::vector<T> > >("get_value", "Get the value as a numpy array",
                 [] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
                   _import_array();
 
@@ -189,7 +189,7 @@ struct RegisterDataVecCommand {
                 });
 
         AssistPython::RegisterPyBinding()
-                .add<assist::core::DataNode<std::vector<T> > >("set_value", "Get an object from the graph",
+                .add<assist::core::DataNode<std::vector<T> > >("set_value", "Set the value from a numpy array",
                 [] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
                     _import_array();
 
@@ -371,7 +371,7 @@ struct RegisterDataVecVecXxCommand {
     template<class T>
     RegisterDataVecVecXxCommand & add() {
         AssistPython::RegisterPyBinding()
-        .add<assist::core::DataNode<std::vector<T> > >("get_value", "Get an object from the graph",
+        .add<assist::core::DataNode<std::vector<T> > >("get_value", "Get the value as a numpy array",
         [] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
             _import_array();
 
@@ -396,7 +396,7 @@ struct RegisterDataVecVecXxCommand {
         });
 
         AssistPython::RegisterPyBinding()
-        .add<assist::core::DataNode<std::vector<T> > >("set_value", "Get an object from the graph",
+        .add<assist::core::DataNode<std::vector<T> > >("set_value", "Set the value from a numpy array",
          [] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
              _import_array();
 
@@ -438,7 +438,7 @@ struct RegisterDataVecVecXxCommand {
          });
 
         AssistPython::RegisterPyBinding()
-        .add<assist::core::DataNode<T> >("get_value", "Get an object from the graph",
+        .add<assist::core::DataNode<T> >("get_value", "Get the value as a numpy array",
         [] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
              _import_array();
 
@@ -463,7 +463,7 @@ struct RegisterDataVecVecXxCommand {
          });
 
         AssistPython::RegisterPyBinding()
-                .add<assist::core::DataNode<T> >("set_value", "Get an object from the graph",
+                .add<assist::core::DataNode<T> >("set_value", "Set the value from a numpy array",
         [] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject *
         {
             _import_array();

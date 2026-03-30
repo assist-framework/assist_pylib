@@ -123,7 +123,7 @@ int bind_task = AssistPython::RegisterPyBinding()
     return AssistPython::makePyPtr(obj);
 })
 
-.add<assist::core::TaskNode>("print_tasks", "Get a pointer to an output link",
+.add<assist::core::TaskNode>("print_tasks", "Print the list of tasks in this node",
 [] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
 
     assist::core::TaskNode * task = AssistPython::reinterpret_self<assist::core::TaskNode>(self);
