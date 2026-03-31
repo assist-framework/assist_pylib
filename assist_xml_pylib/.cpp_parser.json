@@ -3,7 +3,7 @@
     "module": "assist_xml_pylib",
     "sources": {
         "src/assist/xml/initPlugin.cpp": {
-            "file_timestamp": 1772057550,
+            "file_hash": "d2aac0fd2b9a3ec7",
             "include_path": "assist/xml/initPlugin.cpp"
         }
     }
