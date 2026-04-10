@@ -81,8 +81,10 @@ public:
         return getLinked() != NULL;
     }
 
-    bool canConnect(core::BaseDataSignal*) const override { return false; }
+    bool canConnect(core::BaseDataSignal* , std::stringstream* = nullptr) const override { return false; }
+
     void connect(core::BaseDataSignal*) override {}
+
     void disconnect(core::BaseDataSignal*) override {}
 
     bool canAddInput(BaseConnectable * c) {
@@ -158,8 +160,10 @@ public:
         return getLinked() != NULL;
     }
 
-    bool canConnect(core::BaseDataSignal*) const override { return false; }
+    bool canConnect(core::BaseDataSignal* , std::stringstream* = nullptr) const override { return false; }
+
     void connect(core::BaseDataSignal*) override {}
+
     void disconnect(core::BaseDataSignal*) override {}
 
     bool canAddOutput(BaseConnectable * c) {
