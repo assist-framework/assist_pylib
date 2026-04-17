@@ -596,7 +596,7 @@ void AssistPythonModule::initModule() {
     }
 
     PyObject* module = PyInit_libassist_pylib();
-    make_module_available(module);    
+    make_module_available(module);
 }
 
 

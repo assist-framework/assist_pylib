@@ -7,11 +7,6 @@
 
 namespace assist::pylib {
 
-//PyObject * new_vec_d(PyObject */*self*/, PyObject * /*args*/) {
-//    return AssistPython::makePyNew<std::vector<double>>();
-//}
-
-
 PyObject * assist_load_xml(PyObject */*self*/, PyObject * args) {
     auto pargs = AssistPython::parseArguments<std::string>(args);
     if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
