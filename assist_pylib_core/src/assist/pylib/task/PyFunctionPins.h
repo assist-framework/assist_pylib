@@ -81,35 +81,28 @@ public:
         return getLinked() != NULL;
     }
 
-    bool canConnect(core::BaseDataSignal* , std::stringstream* = nullptr) const override { return false; }
-
-    void connect(core::BaseDataSignal*) override {}
-
-    void disconnect(core::BaseDataSignal*) override {}
-
-    bool canAddInput(BaseConnectable * c) {
-        auto l = dynamic_cast<core::BaseDataSignal*>(c);
+    bool canConnect(core::BaseDataSignal* l, std::stringstream* = nullptr) const override {
         if (l==NULL) return false;
-        return core::TypeConvFactory::hasInputOutput(c->getTypeInfo(),typeid(PyObject*));
+        return core::TypeConvFactory::hasInputOutput(l->getDataTypeInfo(),typeid(PyObject*));
     }
 
-    void addInput(core::BaseConnectable * c) {
-        auto l = dynamic_cast<core::BaseDataSignal*>(c);
-        if (l==NULL) return;
-        if (!canAddInput(l)) return;
+    void connect(core::BaseDataSignal* l) override {
+        if (!canConnect(l)) return;
         delInput(l);
 
         m_link_in = l;
 
-        m_entry = core::TypeConvFactory::getEntry(m_link_in->getTypeInfo(),typeid(PyObject*));
+        m_entry = core::TypeConvFactory::getEntry(m_link_in->getDataTypeInfo(),typeid(PyObject*));
         m_link_in->add_delete_callback(this,[this]() { delInput(m_link_in); });
         signal_connection.notify_event(this,m_link_in);
     }
 
+    void disconnect(core::BaseDataSignal*) override {}
+
     PyObject * getPy() {
         PyObject * res = NULL;
         if (m_entry && m_link_in) {
-            m_entry->conv(m_link_in->getTypeInfo(),m_link_in->getValueVoid(),
+            m_entry->conv(m_link_in->getDataTypeInfo(),m_link_in->getValueVoid(),
                           typeid(PyObject*),&res);
         }
 
@@ -160,32 +153,25 @@ public:
         return getLinked() != NULL;
     }
 
-    bool canConnect(core::BaseDataSignal* , std::stringstream* = nullptr) const override { return false; }
-
-    void connect(core::BaseDataSignal*) override {}
-
-    void disconnect(core::BaseDataSignal*) override {}
-
-    bool canAddOutput(BaseConnectable * c) {
-        auto l = dynamic_cast<core::BaseDataSignal*>(c);
+    bool canConnect(core::BaseDataSignal* l, std::stringstream* = nullptr) const override {
         if (l==NULL) return false;
-        return core::TypeConvFactory::hasInputOutput(typeid(PyObject*),l->getTypeInfo());
+        return core::TypeConvFactory::hasInputOutput(typeid(PyObject*),l->getDataTypeInfo());
     }
 
-    void addOutput(core::BaseConnectable * c) {
-        auto l = dynamic_cast<core::BaseDataSignal*>(c);
-        if (l==NULL) return;
-        if (!canAddOutput(l)) return;
+    void connect(core::BaseDataSignal* l) override {
+        if (!canConnect(l)) return;
         delOutput(l);
 
         m_link_out = l;
 
         if (m_link_out) {
-            m_entry = core::TypeConvFactory::getEntry(typeid(PyObject*),m_link_out->getTypeInfo());
+            m_entry = core::TypeConvFactory::getEntry(typeid(PyObject*),m_link_out->getDataTypeInfo());
             m_link_out->add_delete_callback(this,[this] { delOutput(m_link_out); });
             signal_connection.notify_event(this,m_link_out);
         }
     }
+
+    void disconnect(core::BaseDataSignal*) override {}
 
     const std::type_info & getTypeInfo() const override {
         return typeid(PyConvLinkOut);
@@ -196,7 +182,7 @@ public:
     void writePy(PyObject * obj) {
         if (m_entry && m_link_out) {
             m_entry->conv(typeid(PyObject*),&obj,
-                          m_link_out->getTypeInfo(),m_link_out->beginEditVoid());
+                          m_link_out->getDataTypeInfo(),m_link_out->beginEditVoid());
             nb_event++;
             m_link_out->endEdit();
         }

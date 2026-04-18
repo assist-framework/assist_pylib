@@ -27,10 +27,10 @@ public:
                  triggered whenever any connected input updates, allowing
                  seamless integration of Python logic into the Assist pipeline.)";
     }
+
     Params<std::string> d_string;
     Params<unsigned> p_in_args;
     Params<unsigned> p_out_args;
-
 
     PyScript()
         : TaskInput_OnAnySignal("signal","Signal running the task")
@@ -166,6 +166,7 @@ private:
             for (unsigned i = n; i < m_in_args.size(); ++i) {
                 unregisterLink(m_in_args[i]);
                 // delLink(m_out_args[i]);
+                // delRequirementsConnected(m_in_args[i]);
                 delete m_in_args[i];
             }
             m_in_args.resize(n);
@@ -180,6 +181,7 @@ private:
                                                 this);
                 // addLink(m_in_args[i]);
                 registerLink(m_in_args[i]);
+                addRequirementsConnected({m_in_args[i]});
             }
         }
     }
@@ -191,6 +193,7 @@ private:
             for (unsigned i = n; i < m_out_args.size(); ++i) {
                 // delLink(m_out_args[i]);
                 unregisterLink(m_out_args[i]);
+                // delRequirementsConnected({m_out_args[i]});
                 delete m_out_args[i];
             }
             m_out_args.resize(n);
@@ -205,6 +208,7 @@ private:
                                                   this);
                 // addLink(m_out_args[i]);
                 registerLink(m_out_args[i]);
+                addRequirementsConnected({m_out_args[i]});
             }
         }
     }
