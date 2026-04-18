@@ -44,11 +44,18 @@ public:
         // callbacks dynamiques
         p_in_args.add_callback([this](){ update_inputs(p_in_args.getValue()); });
         p_out_args.add_callback([this](){ update_outputs(p_out_args.getValue()); });
-        d_string.add_callback([this](){ m_diry_command = true; });
+        d_string.add_callback([this](){
+            std::cout << "CHANGE FUNCTION : " << d_string.getValue() << std::endl;
+            m_diry_command = true;
+        });
 
         m_input_names.reserve(512);
         m_output_names.reserve(512);
         m_diry_command = true;
+    }
+
+    void init() {
+        std::cout << "INIT " << d_string.getValue() << std::endl;
     }
 
     void on_any_signal() override {
@@ -144,6 +151,7 @@ private:
         if (d_string.getValue().empty()) { m_command.invalidate(); return false; }
 
         std::string script = getHeader() + "\n";
+        std::cout << "LOOKUP " << d_string.getValue() << std::endl;
         std::stringstream ss(d_string.getValue());
         std::string line;
         while (std::getline(ss,line,'\n')) script += "\t" + line + "\n";
