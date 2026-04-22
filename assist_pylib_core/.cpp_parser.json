@@ -661,11 +661,9 @@
                         "core::BaseDataSignal * getLinked() const override",
                         "void delInput(core::BaseConnectable * c)",
                         "bool isConnected() const override",
-                        "bool canConnect(core::BaseDataSignal*) const override",
-                        "void connect(core::BaseDataSignal*) override",
+                        "bool canConnect(core::BaseDataSignal* l, std::stringstream* = nullptr) const override",
+                        "void connect(core::BaseDataSignal* l) override",
                         "void disconnect(core::BaseDataSignal*) override",
-                        "bool canAddInput(BaseConnectable * c)",
-                        "void addInput(core::BaseConnectable * c)",
                         "PyObject * getPy()",
                         "std::type_info & getTypeInfo() const override",
                         "core::InternalDataContainer & internalData() override"
@@ -701,11 +699,9 @@
                         "core::BaseDataSignal * getLinked() const override",
                         "void delOutput(core::BaseConnectable * c)",
                         "bool isConnected() const override",
-                        "bool canConnect(core::BaseDataSignal*) const override",
-                        "void connect(core::BaseDataSignal*) override",
+                        "bool canConnect(core::BaseDataSignal* l, std::stringstream* = nullptr) const override",
+                        "void connect(core::BaseDataSignal* l) override",
                         "void disconnect(core::BaseDataSignal*) override",
-                        "bool canAddOutput(BaseConnectable * c)",
-                        "void addOutput(core::BaseConnectable * c)",
                         "std::type_info & getTypeInfo() const override",
                         "core::InternalDataContainer & internalData() override",
                         "void writePy(PyObject * obj)"
@@ -713,7 +709,7 @@
                     "namespace": "assist::pylib"
                 }
             },
-            "file_hash": "39a7d8abcaa711f9",
+            "file_hash": "995ce4504844ec33",
             "include_path": "assist/pylib/task/PyFunctionPins.h"
         },
         "src/assist/pylib/task/PyScript.cpp": {
@@ -765,6 +761,7 @@
                     "methods": [
                         "char * getDescription()",
                         "PyScript()",
+                        "void init()",
                         "void on_any_signal() override",
                         "std::string getHeader() const",
                         "char * getHelp() const override",
@@ -776,7 +773,7 @@
                     "namespace": "assist::pylib"
                 }
             },
-            "file_hash": "5a35538d8373fe80",
+            "file_hash": "90a4f2afd38f722e",
             "include_path": "assist/pylib/task/PyScript.h"
         }
     }
