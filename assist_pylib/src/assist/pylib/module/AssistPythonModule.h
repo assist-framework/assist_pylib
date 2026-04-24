@@ -39,6 +39,8 @@ private:
 class AssistPythonModule {
 public:
 
+    virtual ~AssistPythonModule() {}
+
     template<class T>
     class TPyWrapper : public PyWrapper {
     public:
@@ -371,6 +373,8 @@ public:
             this->help = h;
             this->command = c;
         }
+
+        virtual ~SimpleFunctionBinding() {}
 
         PyCFunction getFunction() const override { return (PyCFunction) (void*) command;}
 

@@ -16,6 +16,8 @@ public:
 
     PyArgument() : is_valid(true) {}
 
+    virtual ~PyArgument() {}
+
     bool isValid() { return is_valid; }
 
     std::string & error() { return m_error; }

@@ -36,9 +36,7 @@ public:
         PyCFunction fct;
     };
 
-    // PyWrapper() {
-    //     addSentinel();
-    // }
+    virtual ~PyWrapper() {}
 
     // typedef  AttributesFunction;
     typedef std::map<std::string, BaseFunctionBinding::SPtr> MapCommand;

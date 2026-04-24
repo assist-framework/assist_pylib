@@ -54,7 +54,7 @@ public:
         m_diry_command = true;
     }
 
-    void init() {
+    void init() override {
         std::cout << "INIT " << d_string.getValue() << std::endl;
     }
 
