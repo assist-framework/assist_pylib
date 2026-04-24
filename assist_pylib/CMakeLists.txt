@@ -3,7 +3,7 @@ project(assist_pylib)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_FIND_LIBRARY_SUFFIXES ".so" ".a")
-add_compile_options(-Wall -Wextra -Wpedantic -Wno-missing-field-initializers)
+add_compile_options(-Wall -Wextra -Wpedantic)
 set(CMAKE_CXX_FLAGS -Wl,--no-as-needed)
 
 include_directories(src/)
