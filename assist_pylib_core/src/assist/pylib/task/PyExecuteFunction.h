@@ -173,6 +173,7 @@ private:
                     "Python input type converter",
                     this
                 );
+                addRequirementsConnected({m_in_args[i]});
                 registerLink(m_in_args[i]);
                 // addLink(m_in_args[i]);
             }
@@ -201,6 +202,7 @@ private:
                     "Python output type converter",
                     this
                 );
+                addRequirementsConnected({m_out_args[i]});
                 registerLink(m_out_args[i]);
                 // addLink(m_out_args[i]);
             }

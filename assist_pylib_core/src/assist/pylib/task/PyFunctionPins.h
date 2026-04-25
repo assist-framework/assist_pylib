@@ -61,49 +61,55 @@ public:
 
     virtual ~PyConvLinkIn() {
         destroySentinelle();
-        delInput(m_link_in);
+        disconnect(m_link_in);
     }
 
     core::BaseDataSignal * getLinked() const override { return m_link_in; }
-
-    void delInput(core::BaseConnectable * c) {
-        if (c==NULL) return;
-        if (m_link_in == c) {
-            m_link_in->del_delete_callback(this);
-            auto prev = m_link_in;
-            m_link_in = NULL;
-            signal_disconnection.notify_event(this,prev);
-        }
-        m_entry=NULL;
-    }
 
     bool isConnected() const override {
         return getLinked() != NULL;
     }
 
     bool canConnect(core::BaseDataSignal* l, std::stringstream* = nullptr) const override {
-        if (l==NULL) return false;
-        return core::TypeConvFactory::hasInputOutput(l->getDataTypeInfo(),typeid(PyObject*));
+        if (!l) return false;
+
+        const void* src = l->getValueVoid();
+        PyObject* dummy = nullptr;
+
+        auto entry = core::TypeConvFactory::getEntry(l->getDataTypeInfo(), src,
+                                                     typeid(PyObject*), &dummy);
+
+        return entry != NULL;
     }
 
     void connect(core::BaseDataSignal* l) override {
-        if (!canConnect(l)) return;
-        delInput(l);
+        if (!l) return;
 
+        const void* src = l->getValueVoid();
+        PyObject* dummy = nullptr;
+
+        m_entry = core::TypeConvFactory::getEntry(l->getDataTypeInfo(), src,typeid(PyObject*), &dummy);
+        if (m_entry == NULL) return;
+
+        if (m_link_in) disconnect(m_link_in);
         m_link_in = l;
 
-        m_entry = core::TypeConvFactory::getEntry(m_link_in->getDataTypeInfo(),typeid(PyObject*));
-        m_link_in->add_delete_callback(this,[this]() { delInput(m_link_in); });
+        m_link_in->add_delete_callback(this,[this]() { disconnect(m_link_in); });
         signal_connection.notify_event(this,m_link_in);
     }
 
-    void disconnect(core::BaseDataSignal*) override {}
+    void disconnect(core::BaseDataSignal*) override {
+        m_entry = NULL;
+        m_link_in->del_delete_callback(this);
+        auto l = m_link_in;
+        m_link_in = NULL;
+        signal_disconnection.notify_event(this,l);
+    }
 
     PyObject * getPy() {
         PyObject * res = NULL;
         if (m_entry && m_link_in) {
-            m_entry->conv(m_link_in->getDataTypeInfo(),m_link_in->getValueVoid(),
-                          typeid(PyObject*),&res);
+            m_entry->conv(m_link_in->getValueVoid(),&res);
         }
 
         return res;
@@ -134,44 +140,50 @@ public:
 
     virtual ~PyConvLinkOut() {
         destroySentinelle();
-        delOutput(m_link_out);
+        disconnect(m_link_out);
     }
 
     core::BaseDataSignal * getLinked() const override { return m_link_out; }
-
-    void delOutput(core::BaseConnectable * c) {
-        if (m_link_out == c) {
-            m_link_out->del_delete_callback(this);
-            auto prev = m_link_out;
-            m_link_out = NULL;
-            signal_disconnection.notify_event(this,prev);
-        }
-        m_entry=NULL;
-    }
 
     bool isConnected() const override {
         return getLinked() != NULL;
     }
 
     bool canConnect(core::BaseDataSignal* l, std::stringstream* = nullptr) const override {
-        if (l==NULL) return false;
-        return core::TypeConvFactory::hasInputOutput(typeid(PyObject*),l->getDataTypeInfo());
+        if (!l) return false;
+
+        PyObject* src = nullptr;
+        void* dst = l->beginEditVoid();
+
+        auto entry = core::TypeConvFactory::getEntry(typeid(PyObject*), &src,l->getDataTypeInfo(), dst);
+
+        l->endEdit();
+
+        return entry != NULL;
     }
 
     void connect(core::BaseDataSignal* l) override {
-        if (!canConnect(l)) return;
-        delOutput(l);
+        if (!l) return;
 
+        PyObject* dummy = nullptr;
+
+        m_entry = core::TypeConvFactory::getEntry(typeid(PyObject*),&dummy,l->getTypeInfo(),const_cast<void*>(l->getValueVoid()));
+        if (m_entry == NULL) return;
+
+        if (m_link_out) disconnect(m_link_out);
         m_link_out = l;
 
-        if (m_link_out) {
-            m_entry = core::TypeConvFactory::getEntry(typeid(PyObject*),m_link_out->getDataTypeInfo());
-            m_link_out->add_delete_callback(this,[this] { delOutput(m_link_out); });
-            signal_connection.notify_event(this,m_link_out);
-        }
+        m_link_out->add_delete_callback(this, [this]() { disconnect(m_link_out); });
+        signal_connection.notify_event(this, m_link_out);
     }
 
-    void disconnect(core::BaseDataSignal*) override {}
+    void disconnect(core::BaseDataSignal*) override {
+        m_entry = NULL;
+        m_link_out->del_delete_callback(this);
+        auto l = m_link_out;
+        m_link_out = NULL;
+        signal_disconnection.notify_event(this,l);
+    }
 
     const std::type_info & getTypeInfo() const override {
         return typeid(PyConvLinkOut);
@@ -181,8 +193,7 @@ public:
 
     void writePy(PyObject * obj) {
         if (m_entry && m_link_out) {
-            m_entry->conv(typeid(PyObject*),&obj,
-                          m_link_out->getDataTypeInfo(),m_link_out->beginEditVoid());
+            m_entry->conv(&obj,m_link_out->beginEditVoid());
             nb_event++;
             m_link_out->endEdit();
         }
