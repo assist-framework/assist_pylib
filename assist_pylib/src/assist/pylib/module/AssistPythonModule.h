@@ -396,6 +396,8 @@ public:
             this->m_ptr_wrapper = (PyCFunction) fct;
         }
 
+        virtual ~ArgumentParsingFunctionBinding() {}
+
         PyCFunction getFunction() const override { return m_ptr_wrapper; }
 
         // Génération d'une fonction dynamique
