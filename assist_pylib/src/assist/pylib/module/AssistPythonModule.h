@@ -518,8 +518,8 @@ public:
     typedef std::function<void(PyWrapper::SPtr, AttributeBuilder&)> AttributeMethod;
     typedef std::unordered_map<const std::type_info *, PyWrapper::MapCommand> FactoryMethods; // bind cast function with list of commands
     typedef std::unordered_map<const std::type_info *, std::vector<AttributeMethod > > FactoryAttributes; // bind cast function with list of commands
-    typedef std::map<const std::type_info *,std::vector<PyMethodDef> > FactoryMethodDef;//built map of types -> gather all the bindings
-    typedef std::map<const std::type_info *, AttributeBuilder > FactoryAttribDef;
+    typedef std::unordered_map<std::type_index, std::vector<PyMethodDef> > FactoryMethodDef;//built map of types -> gather all the bindings
+    typedef std::unordered_map<std::type_index, AttributeBuilder > FactoryAttribDef;
 
 
 
@@ -598,30 +598,22 @@ public:
     static std::vector<ModuleCommand> listPyCommands(const char * module);
 
     static PyMethodDef * getMethodDef(PyWrapper::SPtr wrapper) {
-        auto it = getBuiltMethodDef().find(&wrapper->getTypeInfo());
+        auto it = getBuiltMethodDef().find(wrapper->getTypeInfo());
 
         if (it == getBuiltMethodDef().cend()) return build_method_def(wrapper);
         return it->second.data();
     }
 
     static PyGetSetDef * getAttributeDef(PyWrapper::SPtr wrapper) {
-        auto it = getBuiltAttributeDef().find(&wrapper->getTypeInfo());
+        auto it = getBuiltAttributeDef().find(wrapper->getTypeInfo());
 
         if (it == getBuiltAttributeDef().cend()) return build_attribute_def(wrapper);
         return it->second.data();
     }
 
-    static FactoryMethods & getFactoryMethods() {
-        static FactoryMethods * s_factory_method = NULL;
-        if (s_factory_method == NULL) s_factory_method = new FactoryMethods();
-        return *s_factory_method;
-    }
+    static FactoryMethods &getFactoryMethods();
 
-    static FactoryAttributes & getFactoryAttributes() {
-        static FactoryAttributes * s_factory_attributes = NULL;
-        if (s_factory_attributes == NULL) s_factory_attributes = new FactoryAttributes();
-        return *s_factory_attributes;
-    }
+    static FactoryAttributes & getFactoryAttributes();
 
     static void make_module_available(PyObject * module);
 

@@ -22,6 +22,19 @@
 
 namespace assist::pylib {
 
+AssistPythonModule::FactoryMethods & AssistPythonModule::getFactoryMethods() {
+    static FactoryMethods * s_factory_method = NULL;
+    if (s_factory_method == NULL) s_factory_method = new FactoryMethods();
+    return *s_factory_method;
+}
+
+AssistPythonModule::FactoryAttributes & AssistPythonModule::getFactoryAttributes() {
+    static FactoryAttributes * s_factory_attributes = NULL;
+    if (s_factory_attributes == NULL) s_factory_attributes = new FactoryAttributes();
+    return *s_factory_attributes;
+}
+
+
 //Python object containing a Assistbase sptr and the map of binding functions avalaible
 typedef struct {
     PyObject_HEAD
@@ -106,9 +119,8 @@ static PyTypeObject PyAssistObjectType = {
 // }
 
 PyMethodDef * AssistPythonModule::build_method_def(PyWrapper::SPtr wrapper) {
-    std::vector<PyMethodDef> & methods = getBuiltMethodDef()[&wrapper->getTypeInfo()];
+    std::vector<PyMethodDef> & methods = getBuiltMethodDef()[wrapper->getTypeInfo()];
     methods.clear();
-
 
     const FactoryMethods & factory = getFactoryMethods();
     for (auto it=factory.cbegin();it!=factory.cend();it++) {
@@ -143,7 +155,7 @@ PyMethodDef * AssistPythonModule::build_method_def(PyWrapper::SPtr wrapper) {
 
 PyGetSetDef * AssistPythonModule::build_attribute_def(PyWrapper::SPtr wrapper) {
 //    std::vector<PyGetSetDef> & attributes = ;
-    AttributeBuilder & builder = getBuiltAttributeDef()[&wrapper->getTypeInfo()];
+    AttributeBuilder & builder = getBuiltAttributeDef()[wrapper->getTypeInfo()];
     builder.clear();
 //    (wrapper,attributes);
 
