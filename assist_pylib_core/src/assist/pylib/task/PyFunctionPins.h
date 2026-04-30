@@ -115,6 +115,8 @@ public:
         return res;
     }
 
+    const std::type_info& getDataTypeInfo() const override { return typeid(*this); }
+
     const std::type_info & getTypeInfo() const override {
         return typeid(PyObject*);
     }
@@ -184,6 +186,8 @@ public:
         m_link_out = NULL;
         signal_disconnection.notify_event(this,l);
     }
+
+    const std::type_info& getDataTypeInfo() const override { return typeid(*this); }
 
     const std::type_info & getTypeInfo() const override {
         return typeid(PyConvLinkOut);
