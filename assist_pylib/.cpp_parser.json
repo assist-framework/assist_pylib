@@ -83,6 +83,7 @@
                     },
                     "methods": [
                         "PyArgument()",
+                        "~PyArgument()",
                         "bool isValid()",
                         "std::string & error()",
                         "void setError(const std::string & e)"
@@ -90,11 +91,11 @@
                     "namespace": "assist::pylib"
                 }
             },
-            "file_hash": "883c111d1611e56a",
+            "file_hash": "5e100b85535b3887",
             "include_path": "assist/pylib/module/ArgumentParser.h"
         },
         "src/assist/pylib/module/AssistPythonModule.cpp": {
-            "file_hash": "29bbf47f6a42e4e5",
+            "file_hash": "e5760b33161ad05",
             "include_path": "assist/pylib/module/AssistPythonModule.cpp"
         },
         "src/assist/pylib/module/AssistPythonModule.h": {
@@ -125,6 +126,7 @@
                     },
                     "methods": [
                         "ArgumentParsingFunctionBinding(std::string h, FunctionBinding c)",
+                        "~ArgumentParsingFunctionBinding()",
                         "PyCFunction getFunction() const override",
                         "void * create_dynamic_function()",
                         "std::map<void*,FunctionBinding> & getStaticBindingMap()",
@@ -160,6 +162,7 @@
                         "m_wrapper": "PyWrapper::SPtr"
                     },
                     "methods": [
+                        "~AssistPythonModule()",
                         "TPyWrapper()",
                         "void * getData()",
                         "TPyWrapperCpy(const T & o)",
@@ -192,8 +195,10 @@
                         "ParsedArguments<VArgs...>::SPtr parseArguments(PyObject * args)",
                         "bool parseArguments_unpack(PyObject * args,\n                                                 const char * str,\n                                                 std::index_sequence<Idx...>,\n                                                 void ** addr)",
                         "SimpleFunctionBinding(std::string h, FunctionBinding c)",
+                        "~SimpleFunctionBinding()",
                         "PyCFunction getFunction() const override",
                         "ArgumentParsingFunctionBinding(std::string h, FunctionBinding c)",
+                        "~ArgumentParsingFunctionBinding()",
                         "void * create_dynamic_function()",
                         "std::map<void*,FunctionBinding> & getStaticBindingMap()",
                         "PyObject * target_function_wrapper(PyObject * self,PyObject * args,PyObject * ,void * call_fct)",
@@ -209,8 +214,6 @@
                         "void registerCommandArgs(const char * command, const char * help, ArgumentParsingFunctionBinding<T,Vargs...>::FunctionBinding func)",
                         "PyMethodDef * getMethodDef(PyWrapper::SPtr wrapper)",
                         "PyGetSetDef * getAttributeDef(PyWrapper::SPtr wrapper)",
-                        "FactoryMethods & getFactoryMethods()",
-                        "FactoryAttributes & getFactoryAttributes()",
                         "FactoryMethodDef & getBuiltMethodDef()",
                         "FactoryAttribDef & getBuiltAttributeDef()"
                     ],
@@ -305,6 +308,7 @@
                     },
                     "methods": [
                         "SimpleFunctionBinding(std::string h, FunctionBinding c)",
+                        "~SimpleFunctionBinding()",
                         "PyCFunction getFunction() const override"
                     ],
                     "namespace": "assist::pylib"
@@ -383,7 +387,7 @@
                     "namespace": "assist::pylib"
                 }
             },
-            "file_hash": "562efa6f27078bb8",
+            "file_hash": "187f4f912f3a714d",
             "include_path": "assist/pylib/module/AssistPythonModule.h"
         },
         "src/assist/pylib/module/AssistPythonTypes.cpp": {
@@ -705,6 +709,7 @@
                     "methods": [
                         "std::string & getHelp()",
                         "PyCFunction getFunction() const",
+                        "~PyWrapper()",
                         "char * getTypeName()",
                         "C * doCast()",
                         "void * doCast(const std::type_info & info)"
@@ -739,7 +744,7 @@
                     "namespace": "assist::pylib"
                 }
             },
-            "file_hash": "e4a93a9afa60dd55",
+            "file_hash": "967033007aff043c",
             "include_path": "assist/pylib/module/PyWrapper.h"
         }
     }

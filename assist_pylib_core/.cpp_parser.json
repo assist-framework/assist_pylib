@@ -605,7 +605,7 @@
                     "namespace": "assist::pylib"
                 }
             },
-            "file_hash": "b888cddc866288b2",
+            "file_hash": "229f1e89fc5b4738",
             "include_path": "assist/pylib/task/PyExecuteFunction.h"
         },
         "src/assist/pylib/task/PyFunctionPins.h": {
@@ -659,12 +659,12 @@
                         "Sentinelle destroySentinelle() const override",
                         "~PyConvLinkIn()",
                         "core::BaseDataSignal * getLinked() const override",
-                        "void delInput(core::BaseConnectable * c)",
                         "bool isConnected() const override",
                         "bool canConnect(core::BaseDataSignal* l, std::stringstream* = nullptr) const override",
                         "void connect(core::BaseDataSignal* l) override",
                         "void disconnect(core::BaseDataSignal*) override",
                         "PyObject * getPy()",
+                        "std::type_info & getDataTypeInfo() const override",
                         "std::type_info & getTypeInfo() const override",
                         "core::InternalDataContainer & internalData() override"
                     ],
@@ -697,11 +697,11 @@
                         "Sentinelle destroySentinelle() const override",
                         "~PyConvLinkOut()",
                         "core::BaseDataSignal * getLinked() const override",
-                        "void delOutput(core::BaseConnectable * c)",
                         "bool isConnected() const override",
                         "bool canConnect(core::BaseDataSignal* l, std::stringstream* = nullptr) const override",
                         "void connect(core::BaseDataSignal* l) override",
                         "void disconnect(core::BaseDataSignal*) override",
+                        "std::type_info & getDataTypeInfo() const override",
                         "std::type_info & getTypeInfo() const override",
                         "core::InternalDataContainer & internalData() override",
                         "void writePy(PyObject * obj)"
@@ -709,7 +709,7 @@
                     "namespace": "assist::pylib"
                 }
             },
-            "file_hash": "995ce4504844ec33",
+            "file_hash": "3a487757e02955b6",
             "include_path": "assist/pylib/task/PyFunctionPins.h"
         },
         "src/assist/pylib/task/PyScript.cpp": {
@@ -761,7 +761,7 @@
                     "methods": [
                         "char * getDescription()",
                         "PyScript()",
-                        "void init()",
+                        "void init() override",
                         "void on_any_signal() override",
                         "std::string getHeader() const",
                         "char * getHelp() const override",
@@ -773,7 +773,7 @@
                     "namespace": "assist::pylib"
                 }
             },
-            "file_hash": "90a4f2afd38f722e",
+            "file_hash": "16455139aa97efd1",
             "include_path": "assist/pylib/task/PyScript.h"
         }
     }
