@@ -22,6 +22,22 @@ int bind_rootNode = AssistPython::RegisterPyBinding()
 
     return AssistPython::makePyPtr(task);
 })
+.add<assist::core::BaseNodeContext>("get_node", "Get a node from BaseNodeContext by path",
+    [] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
+        auto pargs = AssistPython::parseArguments<std::string>(args);
+        if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
+
+        std::string * objectPath = pargs->get<0>();
+
+        assist::core::BaseNodeContext * root = AssistPython::reinterpret_self<assist::core::BaseNodeContext>(self);
+        if (root == NULL) return AssistPython::returnError("Error the root context is not initialized");
+
+        assist::core::BaseNode * task = root->getNode(*objectPath);
+        if (! task)
+            return AssistPython::returnError(std::string("ERROR the object ") + *objectPath + std::string(" does not exists"));
+
+        return AssistPython::makePyPtr(task);
+    })
 .add<assist::core::Context>("create_data", "Create a new data node in the context",
 [] (PyObject * self, PyObject * args,PyObject * kwds) -> PyObject * {
     assist::core::Context * root = AssistPython::reinterpret_self<assist::core::Context>(self);
