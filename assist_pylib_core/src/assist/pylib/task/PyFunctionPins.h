@@ -169,7 +169,7 @@ public:
 
         PyObject* dummy = nullptr;
 
-        m_entry = core::TypeConvFactory::getEntry(typeid(PyObject*),&dummy,l->getTypeInfo(),const_cast<void*>(l->getValueVoid()));
+        m_entry = core::TypeConvFactory::getEntry(typeid(PyObject*),&dummy,l->getDataTypeInfo(),const_cast<void*>(l->getValueVoid()));
         if (m_entry == NULL) return;
 
         if (m_link_out) disconnect(m_link_out);
