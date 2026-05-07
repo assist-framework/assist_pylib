@@ -94,6 +94,7 @@ public:
         if (m_link_in) disconnect(m_link_in);
         m_link_in = l;
 
+        validate_input_path(l);
         m_link_in->add_delete_callback(this,[this]() { disconnect(m_link_in); });
         signal_connection.notify_event(this,m_link_in);
     }
@@ -175,6 +176,7 @@ public:
         if (m_link_out) disconnect(m_link_out);
         m_link_out = l;
 
+        validate_output_path(l);
         m_link_out->add_delete_callback(this, [this]() { disconnect(m_link_out); });
         signal_connection.notify_event(this, m_link_out);
     }
