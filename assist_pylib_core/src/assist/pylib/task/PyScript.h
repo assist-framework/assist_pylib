@@ -55,7 +55,7 @@ public:
     }
 
     void init() override {
-        std::cout << "INIT " << d_string.getValue() << std::endl;
+        // std::cout << "INIT " << d_string.getValue() << std::endl;
     }
 
     void on_any_signal() override {
@@ -151,7 +151,7 @@ private:
         if (d_string.getValue().empty()) { m_command.invalidate(); return false; }
 
         std::string script = getHeader() + "\n";
-        std::cout << "LOOKUP " << d_string.getValue() << std::endl;
+        // std::cout << "LOOKUP " << d_string.getValue() << std::endl;
         std::stringstream ss(d_string.getValue());
         std::string line;
         while (std::getline(ss,line,'\n')) script += "\t" + line + "\n";
