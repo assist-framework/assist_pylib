@@ -45,7 +45,7 @@ public:
         p_in_args.add_callback([this](){ update_inputs(p_in_args.getValue()); });
         p_out_args.add_callback([this](){ update_outputs(p_out_args.getValue()); });
         d_string.add_callback([this](){
-            std::cout << "CHANGE FUNCTION : " << d_string.getValue() << std::endl;
+            // std::cout << "CHANGE FUNCTION : " << d_string.getValue() << std::endl;
             m_diry_command = true;
         });
 

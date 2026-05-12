@@ -101,6 +101,9 @@ public:
 
     void disconnect(core::BaseDataSignal*) override {
         m_entry = NULL;
+
+        if (! m_link_in) return;
+
         m_link_in->del_delete_callback(this);
         auto l = m_link_in;
         m_link_in = NULL;
@@ -183,6 +186,9 @@ public:
 
     void disconnect(core::BaseDataSignal*) override {
         m_entry = NULL;
+
+        if (! m_link_out) return;
+
         m_link_out->del_delete_callback(this);
         auto l = m_link_out;
         m_link_out = NULL;
