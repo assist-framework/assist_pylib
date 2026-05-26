@@ -121,10 +121,6 @@ public:
 
     const std::type_info& getDataTypeInfo() const override { return typeid(*this); }
 
-    const std::type_info & getTypeInfo() const override {
-        return typeid(PyObject*);
-    }
-
     core::InternalDataContainer & internalData() override { return m_internalData; }
 
 private:
@@ -196,10 +192,6 @@ public:
     }
 
     const std::type_info& getDataTypeInfo() const override { return typeid(*this); }
-
-    const std::type_info & getTypeInfo() const override {
-        return typeid(PyConvLinkOut);
-    }
 
     core::InternalDataContainer & internalData() override { return m_internalData; }
 
