@@ -188,6 +188,36 @@ int bind_rootNode = AssistPython::RegisterPyBinding()
     std::cout << "Arg : " << args << std::endl;
     return AssistPython::returnNone();
 })
+
+
+.add<assist::core::BaseNodeContext>("get_exported_inputs", "Returns all exported inputs",
+[] (PyObject * self, PyObject * ,PyObject * /*kwds*/) -> PyObject * {
+    assist::core::BaseNodeContext * root = AssistPython::reinterpret_self<assist::core::BaseNodeContext>(self);
+    if (root == NULL) return AssistPython::returnError("Error the root context is not initialized");
+
+    auto connectables = core::makeFilterIterable<core::BaseConnectable>(root->getConnectable(), [](core::BaseConnectable* connectable) -> core::BaseConnectable* {
+        if(connectable && connectable->isInputConnectable()) return connectable;
+        return nullptr;
+    });
+
+    return AssistPython::makePyList(connectables.begin(), connectables.end());
+    
+})
+
+.add<assist::core::BaseNodeContext>("get_exported_outputs", "Returns all exported inputs",
+[] (PyObject * self, PyObject * ,PyObject * /*kwds*/) -> PyObject * {
+    assist::core::BaseNodeContext * root = AssistPython::reinterpret_self<assist::core::BaseNodeContext>(self);
+    if (root == NULL) return AssistPython::returnError("Error the root context is not initialized");
+
+    auto connectables = core::makeFilterIterable<core::BaseConnectable>(root->getConnectable(), [](core::BaseConnectable* connectable) -> core::BaseConnectable* {
+        if(connectable && connectable->isOutputConnectable()) return connectable;
+        return nullptr;
+    });
+
+    return AssistPython::makePyList(connectables.begin(), connectables.end());
+    
+})
+
 ;
 
 }

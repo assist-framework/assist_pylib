@@ -160,6 +160,18 @@ public:
         return AssistPythonModule::AssistPythonType::makePyNew<T>(obj);
     }
 
+    template<typename II>
+    static inline PyObject* makePyList(II begin, II end, size_t size = 0) {
+        PyObject * list = PyList_New(size);
+
+        while(begin != end) {
+            PyList_Append(list, AssistPython::makePyPtr(*begin));
+            ++begin;
+        }
+
+        return list;
+    }
+
     class RegisterPyAttribute {
     public:
         template<class T>

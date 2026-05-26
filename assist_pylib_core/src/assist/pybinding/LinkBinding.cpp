@@ -46,27 +46,36 @@ struct RegisterDataCommand {
 
 template<typename LINK>
 RegisterDataCommand & add() {
-AssistPython::RegisterPyBinding()
+    AssistPython::RegisterPyBinding()
 
-.add<LINK>("connect", "Register the link to another container",
-[] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
-    auto pargs = AssistPython::parseArguments<core::BaseConnectable>(args);
-    if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
+    .add<LINK>("connect", "Register the link to another container",
+    [] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
+        auto pargs = AssistPython::parseArguments<core::BaseConnectable>(args);
+        if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
 
-    LINK * link = AssistPython::reinterpret_self<LINK>(self);
-    if (link==NULL) return AssistPython::returnError("Cannot cast self pointer to BaseDataLink");
+        LINK * link = AssistPython::reinterpret_self<LINK>(self);
+        if (link==NULL) return AssistPython::returnError("Cannot cast self pointer to BaseDataLink");
 
-    if(core::BaseDataSignal* data = dynamic_cast<core::BaseDataSignal*>(pargs->get<0>()))
-        link->connect(data);
-    else 
-        return AssistPython::returnError("Error the task doesn't exist");
+        if(core::BaseDataSignal* data = dynamic_cast<core::BaseDataSignal*>(pargs->get<0>()))
+            link->connect(data);
+        else 
+            return AssistPython::returnError("Error the task doesn't exist");
 
-    return AssistPython::returnNone();
-})
+        return AssistPython::returnNone();
+    })
+    .template add<LINK>("print", "Print the value of the associated data",
+    [] (PyObject * self, PyObject * /*args*/, PyObject * /*kwds*/) -> PyObject * {
+        LINK * link = AssistPython::reinterpret_self<LINK>(self);
+        if (link==NULL) return AssistPython::returnError("Cannot cast self pointer to BaseDataLink");
 
-;
+        std::cout << link->getLinked()->getValueString() << std::endl;
 
-return *this;
+        return AssistPython::returnNone();
+    });
+
+    ;
+
+    return *this;
 }
 
 operator int() { return 0; }
@@ -81,7 +90,6 @@ int bind_links = RegisterDataCommand()
 int bind_links_inout = AssistPython::RegisterPyBinding()
 .add<assist::core::BaseDataLinkInOut>("connect", "Register the link to another container",
 [] (PyObject * self, PyObject * args,PyObject * /*kwds*/) -> PyObject * {
-    std::cout << "hey\n";
     auto pargs = AssistPython::parseArguments<core::BaseConnectable>(args);
     if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
 
