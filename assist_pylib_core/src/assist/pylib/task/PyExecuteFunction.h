@@ -157,7 +157,7 @@ private:
 
         if (m_in_args.size() > p_in_args.getValue()) {
             for (unsigned i = p_in_args.getValue(); i < m_in_args.size(); ++i) {
-                unregisterLink(m_in_args[i]);
+                unregisterInputLink(m_in_args[i]);
                 // delLink(m_in_args[i]);
                 delete m_in_args[i];
             }
@@ -174,7 +174,7 @@ private:
                     this
                 );
                 addRequirementsConnected({m_in_args[i]});
-                registerLink(m_in_args[i]);
+                registerInputLink(m_in_args[i]);
                 // addLink(m_in_args[i]);
             }
         }
@@ -186,7 +186,7 @@ private:
 
         if (m_out_args.size() > p_out_args.getValue()) {
             for (unsigned i = p_out_args.getValue(); i < m_out_args.size(); ++i) {
-                unregisterLink(m_out_args[i]);
+                unregisterOutputLink(m_out_args[i]);
                 // delLink(m_out_args[i]);
                 delete m_out_args[i];
             }
@@ -203,7 +203,7 @@ private:
                     this
                 );
                 addRequirementsConnected({m_out_args[i]});
-                registerLink(m_out_args[i]);
+                registerOutputLink(m_out_args[i]);
                 // addLink(m_out_args[i]);
             }
         }
