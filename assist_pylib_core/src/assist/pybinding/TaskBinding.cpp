@@ -138,28 +138,6 @@ int bind_task = AssistPython::RegisterPyBinding()
     return AssistPython::returnNone();
 })
 
-//.add<assist::core::TaskNode>("print_requirements", "Get a pointer to an output link",
-//[] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
-
-//    assist::core::TaskNode * task = AssistPython::reinterpret_self<assist::core::TaskNode>(self);
-//    if (task == NULL) return AssistPython::returnError("Error the task doesn't exist");
-
-//    for (auto it=task->getOutputSignals().cbegin();it!=task->getOutputSignals().cend();it++) {
-//        std::cout << "*" << (*it)->getName() << std::endl;
-//        const auto & req = (*it)->getSignal()->getInstalledRequirementsTasks();
-//        for (auto it2=req.cbegin();it2!=req.cend();it2++) {
-//            if (it2->requirement==NULL) {
-//                std::cout << "== ???"<< std::endl;
-//            } else {
-//                std::cout << "==" << core::helper::NameDecoder::decodeClassName(it2->requirement->typeInfo()) << std::endl;
-//                std::cout << "-----" << it2->requirement->getTask()->getName() << std::endl;
-//            }
-//        }
-//    }
-
-//    return AssistPython::returnNone();
-//})
-
 //.add<assist::core::TaskNode>("print_tasks_exec", "Get a pointer to an output link",
 //[] (PyObject * self, PyObject * /*args*/,PyObject * /*kwds*/) -> PyObject * {
 
