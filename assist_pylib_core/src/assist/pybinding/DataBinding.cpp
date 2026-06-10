@@ -79,6 +79,8 @@ int bind_data = AssistPython::RegisterPyBinding()
         data->disconnect(link);
     else if(core::BaseDataListInput * data = dynamic_cast<core::BaseDataListInput*>(pargs->get<0>()))// first to handle correctly LinkInOut
         data->disconnect(link);
+    else if(core::BaseDataListOutput * data = dynamic_cast<core::BaseDataListOutput*>(pargs->get<0>()))// first to handle correctly LinkInOut
+        data->disconnect(link);
     else if(core::BaseDataSignal * data = dynamic_cast<core::BaseDataNode*>(pargs->get<0>())) {
         data->disconnect(link);
         // link->disconnect(data);

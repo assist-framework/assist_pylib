@@ -45,7 +45,8 @@ static void set_attribute_tasknode(PyWrapper::SPtr wrapper, AssistPythonModule::
     for (auto link : task->getLinks()) {
         builder.addAttribute(link->getName(),link->getHelp(),getTaskAttribute<&assist::core::TaskNode::getLink>);
     }
-    registerAttribute<&assist::core::TaskNode::getDataOuts,&assist::core::TaskNode::getDataOut>(builder,task);
+    registerAttribute<&assist::core::TaskNode::getDataIn,&assist::core::TaskNode::findDataIn>(builder,task);
+    registerAttribute<&assist::core::TaskNode::getDataOut,&assist::core::TaskNode::findDataOut>(builder,task);
 }
 
 int bind_task_attribute = AssistPython::RegisterPyAttribute()
