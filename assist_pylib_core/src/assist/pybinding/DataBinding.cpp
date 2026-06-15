@@ -1,6 +1,8 @@
 
-#include "assist/core/model/Base.h"
-#include "assist/core/model/BaseData.h"
+#include <assist/core/model/links/Signals.h>
+#include <assist/core/model/links/DataOut.h>
+#include <assist/core/model/Base.h>
+#include <assist/core/model/BaseData.h>
 #include <assist/pylib/AssistPython.h>
 
 //////////////////////////////////////////////////////

@@ -27,6 +27,7 @@
                         "PyObject * makePyCpy(const T & obj)",
                         "PyObject * makePyNew(Args&&... args)",
                         "PyObject * makePyNew(T * obj)",
+                        "PyObject * makePyList(II begin, II end, size_t size = 0)",
                         "RegisterPyAttribute & add(AssistPythonModule::AttributeMethod f)",
                         "operator int()",
                         "RegisterPyBinding & add(const char * command, const char * help, AssistPythonModule::SimpleFunctionBinding::FunctionBinding f)",
@@ -63,7 +64,7 @@
                     "namespace": "assist::pylib"
                 }
             },
-            "file_hash": "88a7701e4d36dab9",
+            "file_hash": "5a91a6e7e073ca79",
             "include_path": "assist/pylib/AssistPython.h"
         },
         "src/assist/pylib/module/ArgumentParser.h": {

@@ -89,11 +89,29 @@
                                 "\"Clear the graph\"",
                                 "[] (PyObject * self, PyObject * ,PyObject * ) -> PyObject * {    assist::core::Context * root = AssistPython::reinterpret_self<assist::core::Context>(self);    if (root == NULL) return AssistPython::returnError(\"Error the root context is not initialized\");    root->clear();    return AssistPython::returnNone();}"
                             ]
+                        },
+                        {
+                            "class": "BaseNodeContext",
+                            "namespace": "assist::core",
+                            "params": [
+                                "\"get_exported_inputs\"",
+                                "\"Returns all exported inputs\"",
+                                "[] (PyObject * self, PyObject * ,PyObject * ) -> PyObject * {    assist::core::BaseNodeContext * root = AssistPython::reinterpret_self<assist::core::BaseNodeContext>(self);    if (root == NULL) return AssistPython::returnError(\"Error the root context is not initialized\");    auto connectables = core::makeFilterIterable<core::BaseConnectable>(root->getConnectable(), [](core::BaseConnectable* connectable) -> core::BaseConnectable* {        if(connectable && connectable->isInputConnectable()) return connectable;        return nullptr;    });    return AssistPython::makePyList(connectables.begin(), connectables.end());    }"
+                            ]
+                        },
+                        {
+                            "class": "BaseNodeContext",
+                            "namespace": "assist::core",
+                            "params": [
+                                "\"get_exported_outputs\"",
+                                "\"Returns all exported inputs\"",
+                                "[] (PyObject * self, PyObject * ,PyObject * ) -> PyObject * {    assist::core::BaseNodeContext * root = AssistPython::reinterpret_self<assist::core::BaseNodeContext>(self);    if (root == NULL) return AssistPython::returnError(\"Error the root context is not initialized\");    auto connectables = core::makeFilterIterable<core::BaseConnectable>(root->getConnectable(), [](core::BaseConnectable* connectable) -> core::BaseConnectable* {        if(connectable && connectable->isOutputConnectable()) return connectable;        return nullptr;    });    return AssistPython::makePyList(connectables.begin(), connectables.end());    }"
+                            ]
                         }
                     ]
                 }
             },
-            "file_hash": "ce16513355efe1fc",
+            "file_hash": "df93f607b78fb5fd",
             "include_path": "assist/pybinding/ContextBinding.cpp"
         },
         "src/assist/pybinding/DataBinding.cpp": {
@@ -255,7 +273,7 @@
                             "params": [
                                 "\"disconnect\"",
                                 "\"Disconnect from a connectable object\"",
-                                "[](PyObject * self, PyObject * args,PyObject * ) -> PyObject * {    auto pargs = AssistPython::parseArguments<core::BaseConnectable>(args);    if (! pargs->isValid()) return AssistPython::returnError(pargs->error());    assist::core::BaseDataSignal * link = AssistPython::reinterpret_self<assist::core::BaseDataSignal>(self);    if (link==NULL) return AssistPython::returnError(\"Cannot cast self pointer to BaseDataLink\");    if(core::BaseDataLinkIn * data = dynamic_cast<core::BaseDataLinkIn*>(pargs->get<0>()))        data->disconnect(link);    else if(core::BaseDataLinkIn * data = dynamic_cast<core::BaseDataLinkIn*>(pargs->get<0>()))        data->disconnect(link);    else if(core::BaseDataLinkOut * data = dynamic_cast<core::BaseDataLinkOut*>(pargs->get<0>()))        data->disconnect(link);    else if(core::BaseDataListInput * data = dynamic_cast<core::BaseDataListInput*>(pargs->get<0>()))        data->disconnect(link);    else if(core::BaseDataSignal * data = dynamic_cast<core::BaseDataNode*>(pargs->get<0>())) {        data->disconnect(link);            }    else         return AssistPython::returnError(\"Error the task doesn't exist\");    return AssistPython::returnNone();}"
+                                "[](PyObject * self, PyObject * args,PyObject * ) -> PyObject * {    auto pargs = AssistPython::parseArguments<core::BaseConnectable>(args);    if (! pargs->isValid()) return AssistPython::returnError(pargs->error());    assist::core::BaseDataSignal * link = AssistPython::reinterpret_self<assist::core::BaseDataSignal>(self);    if (link==NULL) return AssistPython::returnError(\"Cannot cast self pointer to BaseDataLink\");    if(core::BaseDataLinkIn * data = dynamic_cast<core::BaseDataLinkIn*>(pargs->get<0>()))        data->disconnect(link);    else if(core::BaseDataLinkIn * data = dynamic_cast<core::BaseDataLinkIn*>(pargs->get<0>()))        data->disconnect(link);    else if(core::BaseDataLinkOut * data = dynamic_cast<core::BaseDataLinkOut*>(pargs->get<0>()))        data->disconnect(link);    else if(core::BaseDataListInput * data = dynamic_cast<core::BaseDataListInput*>(pargs->get<0>()))        data->disconnect(link);    else if(core::BaseDataListOutput * data = dynamic_cast<core::BaseDataListOutput*>(pargs->get<0>()))        data->disconnect(link);    else if(core::BaseDataSignal * data = dynamic_cast<core::BaseDataNode*>(pargs->get<0>())) {        data->disconnect(link);            }    else         return AssistPython::returnError(\"Error the task doesn't exist\");    return AssistPython::returnNone();}"
                             ]
                         },
                         {
@@ -321,7 +339,7 @@
                     ]
                 }
             },
-            "file_hash": "1c34065cb79ff6d9",
+            "file_hash": "8954a003e6590b36",
             "include_path": "assist/pybinding/DataBinding.cpp"
         },
         "src/assist/pybinding/LinkBinding.cpp": {
@@ -356,7 +374,7 @@
                             "params": [
                                 "\"connect\"",
                                 "\"Register the link to another container\"",
-                                "[] (PyObject * self, PyObject * args,PyObject * ) -> PyObject * {    auto pargs = AssistPython::parseArguments<core::BaseConnectable>(args);    if (! pargs->isValid()) return AssistPython::returnError(pargs->error());    LINK * link = AssistPython::reinterpret_self<LINK>(self);    if (link==NULL) return AssistPython::returnError(\"Cannot cast self pointer to BaseDataLink\");    if(core::BaseDataSignal* data = dynamic_cast<core::BaseDataSignal*>(pargs->get<0>()))        link->connect(data);    else         return AssistPython::returnError(\"Error the task doesn't exist\");    return AssistPython::returnNone();}"
+                                "[] (PyObject * self, PyObject * args,PyObject * ) -> PyObject * {        auto pargs = AssistPython::parseArguments<core::BaseConnectable>(args);        if (! pargs->isValid()) return AssistPython::returnError(pargs->error());        LINK * link = AssistPython::reinterpret_self<LINK>(self);        if (link==NULL) return AssistPython::returnError(\"Cannot cast self pointer to BaseDataLink\");        if(core::BaseDataSignal* data = dynamic_cast<core::BaseDataSignal*>(pargs->get<0>()))            link->connect(data);        else             return AssistPython::returnError(\"Error the task doesn't exist\");        return AssistPython::returnNone();    }"
                             ]
                         },
                         {
@@ -365,17 +383,17 @@
                             "params": [
                                 "\"connect\"",
                                 "\"Register the link to another container\"",
-                                "[] (PyObject * self, PyObject * args,PyObject * ) -> PyObject * {    std::cout << \"hey\\n\";    auto pargs = AssistPython::parseArguments<core::BaseConnectable>(args);    if (! pargs->isValid()) return AssistPython::returnError(pargs->error());    core::BaseDataLinkInOut * link = AssistPython::reinterpret_self<core::BaseDataLinkInOut>(self);    if (link==NULL) return AssistPython::returnError(\"Cannot cast self pointer to BaseDataLink\");    if(core::BaseDataNode* data = dynamic_cast<core::BaseDataNode*>(pargs->get<0>()))        data->connect(link);    else         return AssistPython::returnError(\"Error the task doesn't exist\");    return AssistPython::returnNone();}"
+                                "[] (PyObject * self, PyObject * args,PyObject * ) -> PyObject * {    auto pargs = AssistPython::parseArguments<core::BaseConnectable>(args);    if (! pargs->isValid()) return AssistPython::returnError(pargs->error());    core::BaseDataLinkInOut * link = AssistPython::reinterpret_self<core::BaseDataLinkInOut>(self);    if (link==NULL) return AssistPython::returnError(\"Cannot cast self pointer to BaseDataLink\");    if(core::BaseDataNode* data = dynamic_cast<core::BaseDataNode*>(pargs->get<0>()))        data->connect(link);    else         return AssistPython::returnError(\"Error the task doesn't exist\");    return AssistPython::returnNone();}"
                             ]
                         }
                     ]
                 }
             },
-            "file_hash": "c02fcfc0ad926328",
+            "file_hash": "f7a0a69273377171",
             "include_path": "assist/pybinding/LinkBinding.cpp"
         },
         "src/assist/pybinding/ParamsBinding.cpp": {
-            "file_hash": "5718bda61e04da1c",
+            "file_hash": "90183331d07b3c10",
             "include_path": "assist/pybinding/ParamsBinding.cpp"
         },
         "src/assist/pybinding/TaskBinding.cpp": {
@@ -439,7 +457,7 @@
                     ]
                 }
             },
-            "file_hash": "3637820857ae4f2a",
+            "file_hash": "6770bd949e962fd8",
             "include_path": "assist/pybinding/TaskBinding.cpp"
         },
         "src/assist/pybinding/TypeConversion.cpp": {
@@ -462,6 +480,22 @@
             "factories": {
                 "": {
                     "RegisterVecSimpleCommand": [
+                        {
+                            "class": "double",
+                            "params": []
+                        },
+                        {
+                            "class": "int",
+                            "params": []
+                        },
+                        {
+                            "class": "float",
+                            "params": []
+                        },
+                        {
+                            "class": "unsigned",
+                            "params": []
+                        },
                         {
                             "class": "char",
                             "params": []
@@ -511,11 +545,11 @@
                     ]
                 }
             },
-            "file_hash": "1c76d28e1614326f",
+            "file_hash": "f686bae81b1e3097",
             "include_path": "assist/pybinding/TypeConversion.cpp"
         },
         "src/assist/pybinding/TypeConversion.h": {
-            "file_hash": "de8fd3a9cfb546b7",
+            "file_hash": "5cf3d7edeb068bd3",
             "include_path": "assist/pybinding/TypeConversion.h"
         },
         "src/assist/pylib/task/PyExecuteFile.cpp": {
@@ -557,7 +591,7 @@
                     "namespace": "assist::pylib"
                 }
             },
-            "file_hash": "488745d08ab2d565",
+            "file_hash": "3a71bd48f5ffff8d",
             "include_path": "assist/pylib/task/PyExecuteFile.h"
         },
         "src/assist/pylib/task/PyExecuteFunction.cpp": {
@@ -614,7 +648,7 @@
                     "namespace": "assist::pylib"
                 }
             },
-            "file_hash": "229f1e89fc5b4738",
+            "file_hash": "ae54e4143c647077",
             "include_path": "assist/pylib/task/PyExecuteFunction.h"
         },
         "src/assist/pylib/task/PyFunctionPins.h": {
@@ -674,7 +708,6 @@
                         "void disconnect(core::BaseDataSignal*) override",
                         "PyObject * getPy()",
                         "std::type_info & getDataTypeInfo() const override",
-                        "std::type_info & getTypeInfo() const override",
                         "core::InternalDataContainer & internalData() override"
                     ],
                     "namespace": "assist::pylib"
@@ -711,14 +744,13 @@
                         "void connect(core::BaseDataSignal* l) override",
                         "void disconnect(core::BaseDataSignal*) override",
                         "std::type_info & getDataTypeInfo() const override",
-                        "std::type_info & getTypeInfo() const override",
                         "core::InternalDataContainer & internalData() override",
                         "void writePy(PyObject * obj)"
                     ],
                     "namespace": "assist::pylib"
                 }
             },
-            "file_hash": "f8f73beefcea3f4a",
+            "file_hash": "c608778c70df9d08",
             "include_path": "assist/pylib/task/PyFunctionPins.h"
         },
         "src/assist/pylib/task/PyScript.cpp": {
@@ -782,7 +814,7 @@
                     "namespace": "assist::pylib"
                 }
             },
-            "file_hash": "c0fbe89fafa5dadc",
+            "file_hash": "c24839c269cfb777",
             "include_path": "assist/pylib/task/PyScript.h"
         }
     }

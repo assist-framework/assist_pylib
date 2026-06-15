@@ -2,7 +2,6 @@
 
 #include <assist/pylib/AssistPython.h>
 #include <assist/core/model/nodes/TaskNode.h>
-#include <assist/core/components/RTScheduler.h>
 #include <assist/core/model/tasks/TaskRequirements.h>
 #include <assist/core/type/TextFile.h>
 #include <fstream>

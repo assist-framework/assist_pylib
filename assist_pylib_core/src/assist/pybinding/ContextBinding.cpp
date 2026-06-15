@@ -1,6 +1,5 @@
 #include <assist/core/model/Context.h>
 #include <assist/pylib/AssistPython.h>
-#include <assist/core/components/RTScheduler.h>
 #include <assist/core/ObjectFactory.h>
 
 namespace assist::pylib::binding {
