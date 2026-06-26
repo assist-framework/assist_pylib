@@ -244,6 +244,7 @@ PyObject * getPyAssistObjectType(PyWrapper::SPtr wrapper) {
     PyGetSetDef * attributes = AssistPythonModule::getAttributeDef(wrapper);
     PyMethodDef * methods = AssistPythonModule::getMethodDef(wrapper);
 
+
 //    if (!methods) {
 //        PyErr_SetString(PyExc_RuntimeError, "getMethodDef() returned NULL");
 //        return NULL;
