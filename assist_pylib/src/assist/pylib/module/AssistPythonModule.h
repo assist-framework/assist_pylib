@@ -16,6 +16,7 @@
 #include <sys/mman.h>
 #include <cstring>
 #include <unistd.h>
+#include <assist/core/factory/TreeFactory.h>
 
 namespace assist::pylib {
 
@@ -521,8 +522,6 @@ public:
     typedef std::unordered_map<std::type_index, std::vector<PyMethodDef> > FactoryMethodDef;//built map of types -> gather all the bindings
     typedef std::unordered_map<std::type_index, AttributeBuilder > FactoryAttribDef;
 
-
-
     static PyObject* createPyObject(PyWrapper::SPtr sptr);
 
     static PyWrapper::SPtr reinterpret_base(PyObject * self);
@@ -645,5 +644,21 @@ private:
 };
 
 using AssistPythonType=AssistPythonModule::AssistPythonType;
+
+
+struct PyWrapperCreatorFactoryTag {
+
+    static PyObject * defaultHandler(void * , const std::type_info & , PyWrapper::SPtr sptr);
+
+    // Factory pour le SAVE de n’importe quel type T
+    using Factory = assist::core::TreeFactory<
+        struct PyWrapperCreatorFactoryTag,    // Tag unique
+        PyObject *,                           // RETURN
+        PyWrapper::SPtr                       // ARGS...
+    >;
+
+};
+
+using PyWrapperCreatorFactory=PyWrapperCreatorFactoryTag::Factory;
 
 }

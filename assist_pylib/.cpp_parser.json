@@ -96,7 +96,7 @@
             "include_path": "assist/pylib/module/ArgumentParser.h"
         },
         "src/assist/pylib/module/AssistPythonModule.cpp": {
-            "file_hash": "23df361cde33faa1",
+            "file_hash": "9f59180f89769a0a",
             "include_path": "assist/pylib/module/AssistPythonModule.cpp"
         },
         "src/assist/pylib/module/AssistPythonModule.h": {
@@ -285,6 +285,9 @@
                     ],
                     "namespace": "assist::pylib"
                 },
+                "PyWrapperCreatorFactoryTag": {
+                    "namespace": "assist::pylib"
+                },
                 "SimpleArgument": {
                     "bases": [
                         "PyArgument"
@@ -388,7 +391,7 @@
                     "namespace": "assist::pylib"
                 }
             },
-            "file_hash": "187f4f912f3a714d",
+            "file_hash": "6d666f2af4b5d39",
             "include_path": "assist/pylib/module/AssistPythonModule.h"
         },
         "src/assist/pylib/module/AssistPythonTypes.cpp": {
@@ -756,7 +759,7 @@
                     "namespace": "assist::pylib"
                 }
             },
-            "file_hash": "967033007aff043c",
+            "file_hash": "efa8c6f5ed7409a3",
             "include_path": "assist/pylib/module/PyWrapper.h"
         }
     }
