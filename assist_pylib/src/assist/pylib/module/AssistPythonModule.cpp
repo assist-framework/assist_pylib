@@ -198,20 +198,16 @@ PyObject * getPyAssistObjectType(PyWrapper::SPtr wrapper) {
 }
 
 
-PyObject * PyWrapperCreatorFactoryTag::defaultHandler(void * ,const std::type_info &,PyWrapper::SPtr sptr) {
+PyObject * PyWrapperCreatorFactoryTag::defaultHandler(void * ,const std::type_info & info,PyWrapper::SPtr sptr) {
     // AssistPythonModule::init_getset(sptr.get()); //create list of attributew from the wrapper
     //this is done before the creation of ŷthon object since we need to know all attribute to initial the structure
 
-#ifdef OLD_ATTTRO
-    PyObject * pInst = PyObject_CallObject((PyObject *)&PyAssistObjectType, NULL);
-#else
     PyObject * constructor = getPyAssistObjectType(sptr);
     if (constructor==NULL)
         return AssistPython::returnError("Error the constructor of object is NULL");
 
     PyObject * pInst = PyObject_CallObject(constructor, NULL);
     Py_XDECREF(constructor);
-#endif
 
     if (pInst==NULL)
         return AssistPython::returnError("PyObject_CallObject is null you have an untracted error");
@@ -219,7 +215,6 @@ PyObject * PyWrapperCreatorFactoryTag::defaultHandler(void * ,const std::type_in
     PyAssistObject * Assist = reinterpret_cast<PyAssistObject*>(pInst);
     Assist->sptr=sptr;
 
-//    Py_INCREF(pInst);
     DEBUG_PRINT("ALLOC OBJECT : " << (long) pInst << " type = " << Assist->sptr->getTypeName());
     return pInst;
 }
