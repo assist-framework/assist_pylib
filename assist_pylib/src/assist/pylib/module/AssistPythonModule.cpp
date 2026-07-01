@@ -198,7 +198,7 @@ PyObject * getPyAssistObjectType(PyWrapper::SPtr wrapper) {
 }
 
 
-PyObject * PyWrapperCreatorFactoryTag::defaultHandler(void * ,const std::type_info & info,PyWrapper::SPtr sptr) {
+PyObject * PyWrapperCreatorFactoryTag::defaultHandler(void * ,const std::type_info & ,PyWrapper::SPtr sptr) {
     // AssistPythonModule::init_getset(sptr.get()); //create list of attributew from the wrapper
     //this is done before the creation of ŷthon object since we need to know all attribute to initial the structure
 
