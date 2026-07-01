@@ -1,5 +1,5 @@
 {
-    "dependencies": "assist_core;assist_pylib",
+    "dependencies": "assist_core;assist_xml;assist_xml_core;assist_pylib",
     "module": "assist_xml_pylib",
     "sources": {
         "src/assist/xml/initPlugin.cpp": {
