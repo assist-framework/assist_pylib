@@ -3,25 +3,24 @@
 #include <assist/core/helper/Scheduler.h>
 #include <assist/core/helper/PluginRepository.h>
 #include <assist/core/model/Context.h>
-#include <assist/xml/XmlLoader.h>
+#include <assist/treeio/TreeIOParser.h>
+#include <assist/treeio/TreeIOFactory.h>
 
 namespace assist::pylib {
 
-PyObject * assist_load_xml(PyObject */*self*/, PyObject * args) {
+PyObject * assist_load_tree(PyObject */*self*/, PyObject * args) {
     auto pargs = AssistPython::parseArguments<std::string>(args);
     if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
-    std::string * filename = pargs->template get<0>();
+    std::string & filename = *pargs->template get<0>();
 
-    if (!xml::XmlLoader::load_document(*filename)) {
-        return AssistPython::returnError("Cannot load file");
-    }
+    treeio::TreeIOParserRegistry::load(filename);
 
     return AssistPython::returnNone();
 }
 
 static PyModuleDef * getModule() {
     static PyMethodDef module_commands[] = {
-        {"load_xml",  assist_load_xml, METH_VARARGS, "Load XML File."},
+        {"load_xml",  assist_load_tree, METH_VARARGS, "Load XML File."},
 //        {"new_vec_d",  new_vec_d, METH_VARARGS, "Get the root context."},
         {NULL, NULL, 0, NULL}        /* Sentinel */
     };
