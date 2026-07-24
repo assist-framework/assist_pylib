@@ -1,7 +1,11 @@
 {
-    "dependencies": "assist_core;assist_treeio;assist_pylib",
-    "module": "assist_treeio_pylib",
+    "dependencies": "assist_core;assist_ast;assist_pylib",
+    "module": "assist_ast_pylib",
     "sources": {
+        "src/assist/ast/initPlugin.cpp": {
+            "file_hash": "a3b15e3c94323037",
+            "include_path": "assist/ast/initPlugin.cpp"
+        },
         "src/assist/treeio/initPlugin.cpp": {
             "file_hash": "ec796c890ebc2399",
             "include_path": "assist/treeio/initPlugin.cpp"
