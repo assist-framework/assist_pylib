@@ -3,8 +3,8 @@
 #include <assist/core/helper/Scheduler.h>
 #include <assist/core/helper/PluginRepository.h>
 #include <assist/core/model/Context.h>
-#include <assist/treeio/TreeIOParser.h>
-#include <assist/treeio/TreeIOFactory.h>
+#include <assist/ast/AstParser.h>
+#include <assist/ast/AstFactory.h>
 
 namespace assist::pylib {
 
@@ -13,7 +13,7 @@ PyObject * assist_load_tree(PyObject */*self*/, PyObject * args) {
     if (! pargs->isValid()) return AssistPython::returnError(pargs->error());
     std::string & filename = *pargs->template get<0>();
 
-    treeio::TreeIOParserRegistry::load(filename);
+    ast::AstParserRegistry::load(filename);
 
     return AssistPython::returnNone();
 }
