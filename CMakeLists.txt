@@ -1,4 +1,5 @@
 add_assist_plugin(assist_pylib)
 add_assist_plugin(assist_pylib_core)
-add_assist_plugin(assist_ast_pylib)
+add_assist_plugin(assist_pylib_ast)
+add_assist_plugin(assist_pylib_ts)
 
