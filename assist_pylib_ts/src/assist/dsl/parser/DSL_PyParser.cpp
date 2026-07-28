@@ -6,7 +6,16 @@ namespace assist::dsl {
 class PyParser : public BaseDSLParser {
 public:
 
-    bool write_dsl(std::ostream& ,const ast::AstElement * ,unsigned) override {
+    bool write_dsl(std::ostream& os,const ast::AstElement * elmt,unsigned) override {
+        auto section = elmt->as<ast::AstSectionElement>();
+        if (!section) return false;
+        if (!section->hasSourceText()) {
+            std::cerr << "[DSL XML] No source text provided" << std::endl;
+            return false;
+        }
+
+        os << section->getSourceText() << std::endl;
+
         return false;
     }
 
