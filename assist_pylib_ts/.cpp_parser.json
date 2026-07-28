@@ -10,12 +10,13 @@
                     ],
                     "methods": [
                         "bool write_dsl(std::ostream& os,const ast::AstElement * elmt,unsigned) override",
-                        "bool read_dsl(ast::AstElement * elmt) override"
+                        "bool read_dsl(ast::AstElement * elmt) override",
+                        "std::string dedent(const std::string& text)"
                     ],
                     "namespace": "assist::dsl"
                 }
             },
-            "file_hash": "ca1b2503031b098a",
+            "file_hash": "7907156999575e88",
             "include_path": "assist/dsl/parser/DSL_PyParser.cpp"
         },
         "src/assist/dsl/parser/PyDslParser.cpp": {
