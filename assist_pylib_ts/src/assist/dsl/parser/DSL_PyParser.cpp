@@ -10,8 +10,15 @@ public:
         return false;
     }
 
-    bool doParse(ast::AstElement * ) override {
-        pylib::AssistPython::executeCommand(getSource());
+    bool read_dsl(ast::AstElement * elmt) override {
+        auto section = elmt->as<ast::AstSectionElement>();
+        if (!section) return false;
+        if (!section->hasSourceText()) {
+            std::cerr << "[DSL XML] No source text provided" << std::endl;
+            return false;
+        }
+
+        pylib::AssistPython::executeCommand(section->getSourceText());
         return true;
     }
 
