@@ -19,21 +19,33 @@ public:
         return false;
     }
 
-    bool read_dsl(ast::AstElement * elmt) override {
-        auto section = elmt->as<ast::AstSectionElement>();
-        if (!section) return false;
-        if (!section->hasSourceText()) {
-            std::cerr << "[DSL XML] No source text provided" << std::endl;
-            return false;
-        }
+    static void run_python(core::ContainerContext * ctx,const std::string & source) {
+        // std::cout << "CALL ME : [" << source << "]" << std::endl;
+        // PyErr_Clear();
 
-        pylib::AssistPython::executeCommand(dedent(section->getSourceText()));
-        return true;
+        PyObject* args = PyTuple_New(1);
+        PyTuple_SetItem(args, 0, pylib::AssistPython::makePyPtr(ctx));
+
+        PyObject* globals = PyEval_GetGlobals();
+        if (!globals) globals = PyDict_New();
+
+        PyDict_SetItemString(globals, "__args__", args);
+        Py_DECREF(args);
+
+        // PyRun_SimpleString(source);
+        PyRun_String(source.c_str(),Py_file_input,globals,globals);
+        if (PyErr_Occurred()) PyErr_Print();
+
+        PyRun_SimpleString("sys.stdout.flush()");
+        PyRun_SimpleString("sys.stderr.flush()");
     }
 
-    std::string dedent(const std::string& text)
-    {
-        std::istringstream iss(text);
+    static bool is_blank (const std::string& s) {
+        return std::all_of(s.begin(), s.end(),[](unsigned char c) { return c == ' ' || c == '\t'; });
+    };
+
+    static void deindent_script(core::ContainerContext * ctx,const std::string & source) {
+        std::istringstream iss(source);
 
         std::vector<std::string> lines;
         std::string line;
@@ -45,21 +57,23 @@ public:
 
         for (const auto& l : lines)
         {
-            if (l.empty())
+            if (is_blank(l))
                 continue;
 
             size_t indent = 0;
             while (indent < l.size() &&
                    (l[indent] == ' ' || l[indent] == '\t'))
             {
-                indent++;
+                ++indent;
             }
 
             min_indent = std::min(min_indent, indent);
         }
 
-        if (min_indent == std::string::npos)
-            return text;
+        if (min_indent == std::string::npos) {
+            run_python(ctx,source);
+            return;
+        }
 
 
         std::ostringstream oss;
@@ -75,7 +89,22 @@ public:
                 oss << '\n';
         }
 
-        return oss.str();
+        run_python(ctx,oss.str());
+    }
+
+    bool read_dsl(ast::AstElement * elmt) override {
+        auto section = elmt->as<ast::AstSectionElement>();
+        if (!section) return false;
+        if (!section->hasSourceText()) {
+            std::cerr << "[DSL XML] No source text provided" << std::endl;
+            return false;
+        }
+
+        section->add_load_callback([](core::ContainerContext * ctx, ast::AstSectionElement * section){
+            deindent_script(ctx,section->getSourceText());
+        });
+
+        return true;
     }
 
 };
