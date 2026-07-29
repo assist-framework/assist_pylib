@@ -21,6 +21,25 @@
             "file_hash": "8aa9401cddd23040",
             "include_path": "assist/dsl/parser/DSL_PyParser.cpp"
         },
+        "src/assist/dsl/parser/DSL_python.cpp": {
+            "classes": {
+                "DSL_python": {
+                    "bases": [
+                        "BaseDSLParser"
+                    ],
+                    "methods": [
+                        "bool write_dsl(std::ostream& os,const ast::AstElement * elmt,unsigned) override",
+                        "void run_python(core::ContainerContext * ctx,const std::string & source)",
+                        "bool is_blank (const std::string& s)",
+                        "void deindent_script(core::ContainerContext * ctx,const std::string & source)",
+                        "bool read_dsl(ast::AstElement * elmt) override"
+                    ],
+                    "namespace": "assist::dsl"
+                }
+            },
+            "file_hash": "284467456c31ca9f",
+            "include_path": "assist/dsl/parser/DSL_python.cpp"
+        },
         "src/assist/dsl/parser/PyDslParser.cpp": {
             "classes": {
                 "PyParser": {
