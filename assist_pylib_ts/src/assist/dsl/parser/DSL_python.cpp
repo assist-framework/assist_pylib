@@ -3,7 +3,7 @@
 
 namespace assist::dsl {
 
-class PyParser : public BaseDSLParser {
+class DSL_python : public BaseDSLParser {
 public:
 
     bool write_dsl(std::ostream& os,const ast::AstElement * elmt,unsigned) override {
@@ -109,7 +109,7 @@ public:
 
 };
 
-int regPythonGrammar = assist::dsl::GrammarParserRegistry::registerGrammarParser<PyParser>("python");
-int regPyGrammar = assist::dsl::GrammarParserRegistry::registerGrammarParser<PyParser>("py");
+int regPythonGrammar = assist::dsl::GrammarParserRegistry::registerGrammarParser<DSL_python>("python");
+int regPyGrammar = assist::dsl::GrammarParserRegistry::registerGrammarParser<DSL_python>("py");
 
 }
