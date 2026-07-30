@@ -52,7 +52,6 @@ class PyConvLinkIn : public core::BaseDataLinkIn {
 public:
     PyConvLinkIn(const char * name,const char * desc,core::BaseLinkContainer * owner)
     : BaseDataLinkIn(core::BaseInitLink(name,desc,owner))
-    , m_internalData(this)
     , m_link_in(NULL)
     , m_entry(NULL) {}
 
@@ -120,10 +119,7 @@ public:
 
     const std::type_info& getDataTypeInfo() const override { return typeid(*this); }
 
-    core::InternalDataContainer & internalData() override { return m_internalData; }
-
 private:
-    core::InternalDataContainer m_internalData;
     core::BaseDataSignal * m_link_in;
     core::TypeConvFactory::TypeConvEntry::SPtr m_entry;
 };
@@ -132,7 +128,6 @@ class PyConvLinkOut : public core::BaseDataLinkOut {
 public:
     PyConvLinkOut(const char * name,const char * desc,core::BaseLinkContainer * owner)
     : BaseDataLinkOut(core::BaseInitLink(name,desc,owner))
-    , m_internalData(this)
     , m_link_out(NULL)
     , m_entry(NULL)
     , nb_event(0) {}
@@ -192,8 +187,6 @@ public:
 
     const std::type_info& getDataTypeInfo() const override { return typeid(*this); }
 
-    core::InternalDataContainer & internalData() override { return m_internalData; }
-
     void writePy(PyObject * obj) {
         if (m_entry && m_link_out) {
             m_entry->conv(&obj,m_link_out->beginEditVoid());
@@ -207,7 +200,6 @@ public:
     // }
 
 private:
-    core::InternalDataContainer m_internalData;
     core::BaseDataSignal * m_link_out;
     core::TypeConvFactory::TypeConvEntry::SPtr m_entry;
     unsigned nb_event;
