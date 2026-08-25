@@ -36,7 +36,7 @@ AssistPythonModule::FactoryAttributes & AssistPythonModule::getFactoryAttributes
 
 
 //Python object containing a Assistbase sptr and the map of binding functions avalaible
-typedef struct {
+typedef struct PyAssistObject_t {
     PyObject_HEAD
     PyWrapper::SPtr sptr = NULL;
 } PyAssistObject;

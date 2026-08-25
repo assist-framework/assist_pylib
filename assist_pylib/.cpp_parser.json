@@ -96,7 +96,15 @@
             "include_path": "assist/pylib/module/ArgumentParser.h"
         },
         "src/assist/pylib/module/AssistPythonModule.cpp": {
-            "file_hash": "be27e361f66b3882",
+            "classes": {
+                "PyAssistObject_t": {
+                    "members": {
+                        "PyWrapper": "PyObject_HEAD"
+                    },
+                    "namespace": "assist::pylib"
+                }
+            },
+            "file_hash": "2a6d4800b28c06ea",
             "include_path": "assist/pylib/module/AssistPythonModule.cpp"
         },
         "src/assist/pylib/module/AssistPythonModule.h": {
