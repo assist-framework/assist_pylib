@@ -17,10 +17,39 @@
                                 "&set_attribute_basenode"
                             ]
                         }
+                    ],
+                    "RegisterPyBinding": [
+                        {
+                            "class": "BaseNode",
+                            "namespace": "assist::core",
+                            "params": [
+                                "\"describe\"",
+                                "\"Return name, class and help for this node.\"",
+                                "[](PyObject *self, PyObject *, PyObject *) -> PyObject * {    auto *node = AssistPython::reinterpret_self<assist::core::BaseNode>(self);    if (!node) return AssistPython::returnError(\"Expected a graph node\");    return Py_BuildValue(\"{s:s,s:s,s:s}\", \"name\", node->getName(),        \"class\", node->getClassName().c_str(), \"help\", node->getDescription() ? node->getDescription() : \"\");}"
+                            ]
+                        },
+                        {
+                            "class": "BaseNode",
+                            "namespace": "assist::core",
+                            "params": [
+                                "\"list_pins\"",
+                                "\"Return this node's connectable pins as a Python list.\"",
+                                "[](PyObject *self, PyObject *, PyObject *) -> PyObject * {    auto *node = AssistPython::reinterpret_self<assist::core::BaseNode>(self);    if (!node) return AssistPython::returnError(\"Expected a graph node\");    auto pins = node->getConnectable();    return AssistPython::makePyList(pins.begin(), pins.end());}"
+                            ]
+                        },
+                        {
+                            "class": "BaseNode",
+                            "namespace": "assist::core",
+                            "params": [
+                                "\"get_pin\"",
+                                "\"get_pin(name): return a connectable pin; raise if absent.\"",
+                                "[](PyObject *self, PyObject *args, PyObject *) -> PyObject * {    auto parsed = AssistPython::parseArguments<std::string>(args);    if (!parsed->isValid()) return AssistPython::returnError(parsed->error());    auto *node = AssistPython::reinterpret_self<assist::core::BaseNode>(self);    if (!node) return AssistPython::returnError(\"Expected a graph node\");    for (auto *pin : node->getConnectable())        if (*parsed->get<0>() == pin->getName()) return AssistPython::makePyPtr(pin);    return AssistPython::returnError(\"Unknown pin: \" + *parsed->get<0>());}"
+                            ]
+                        }
                     ]
                 }
             },
-            "file_hash": "e15096513ea3b0ce",
+            "file_hash": "8de4667cbfff843b",
             "include_path": "assist/pybinding/BaseNodeBinding.cpp"
         },
         "src/assist/pybinding/ContextBinding.cpp": {
@@ -33,7 +62,7 @@
                             "params": [
                                 "\"get_node\"",
                                 "\"Get a node from the context by path\"",
-                                "[] (PyObject * self, PyObject * args,PyObject * ) -> PyObject * {    auto pargs = AssistPython::parseArguments<std::string>(args);    if (! pargs->isValid()) return AssistPython::returnError(pargs->error());    std::string * objectPath = pargs->get<0>();    assist::core::Context * root = AssistPython::reinterpret_self<assist::core::Context>(self);    if (root == NULL) return AssistPython::returnError(\"Error the root context is not initialized\");    assist::core::BaseNode * task = root->getNode(*objectPath);    if (! task)        return AssistPython::returnError(std::string(\"ERROR the object \") + *objectPath + std::string(\" does not exists\"));    return AssistPython::makePyPtr(task);}"
+                                "[] (PyObject * self, PyObject * args,PyObject * ) -> PyObject * {    auto pargs = AssistPython::parseArguments<std::string>(args);    if (! pargs->isValid()) return AssistPython::returnError(pargs->error());    std::string * objectPath = pargs->get<0>();    assist::core::Context * root = AssistPython::reinterpret_self<assist::core::Context>(self);    if (root == NULL) return AssistPython::returnError(\"Error the root context is not initialized\");    assist::core::BaseNode * task = root->getNode(*objectPath);    if (! task)        return AssistPython::returnError(std::string(\"ERROR the object \") + *objectPath + std::string(\" does not exist\"));    return AssistPython::makePyPtr(task);}"
                             ]
                         },
                         {
@@ -42,7 +71,7 @@
                             "params": [
                                 "\"get_node\"",
                                 "\"Get a node from BaseNodeContext by path\"",
-                                "[] (PyObject * self, PyObject * args,PyObject * ) -> PyObject * {        auto pargs = AssistPython::parseArguments<std::string>(args);        if (! pargs->isValid()) return AssistPython::returnError(pargs->error());        std::string * objectPath = pargs->get<0>();        assist::core::BaseNodeContext * root = AssistPython::reinterpret_self<assist::core::BaseNodeContext>(self);        if (root == NULL) return AssistPython::returnError(\"Error the root context is not initialized\");        assist::core::BaseNode * task = root->getNode(*objectPath);        if (! task)            return AssistPython::returnError(std::string(\"ERROR the object \") + *objectPath + std::string(\" does not exists\"));        return AssistPython::makePyPtr(task);    }"
+                                "[] (PyObject * self, PyObject * args,PyObject * ) -> PyObject * {        auto pargs = AssistPython::parseArguments<std::string>(args);        if (! pargs->isValid()) return AssistPython::returnError(pargs->error());        std::string * objectPath = pargs->get<0>();        assist::core::BaseNodeContext * root = AssistPython::reinterpret_self<assist::core::BaseNodeContext>(self);        if (root == NULL) return AssistPython::returnError(\"Error the root context is not initialized\");        assist::core::BaseNode * task = root->getNode(*objectPath);        if (! task)            return AssistPython::returnError(std::string(\"ERROR the object \") + *objectPath + std::string(\" does not exist\"));        return AssistPython::makePyPtr(task);    }"
                             ]
                         },
                         {
@@ -51,7 +80,7 @@
                             "params": [
                                 "\"create_data\"",
                                 "\"Create a new data node in the context\"",
-                                "[] (PyObject * self, PyObject * args,PyObject * kwds) -> PyObject * {    assist::core::Context * root = AssistPython::reinterpret_self<assist::core::Context>(self);    if (root == NULL) return AssistPython::returnError(\"Error the root context is not initialized\");    auto pargs = AssistPython::parseArguments<std::string>(args);    if (! pargs->isValid()) return AssistPython::returnError(pargs->error());    std::string * cn = pargs->get<0>();    core::BaseObjectDescription arg;    arg.className = *cn;    std::map<std::string,std::string> py_args;    if (kwds != NULL && Py_SIZE(kwds)>0) {        PyObject *PyKey, *PyValue;        Py_ssize_t PyPos = 0;        while (PyDict_Next(kwds, &PyPos, &PyKey, &PyValue)) {            PyObject * key_bytes = PyUnicode_AsEncodedString(PyKey, \"UTF-8\", \"strict\");            std::string key (PyBytes_AS_STRING(key_bytes));            std::string parse_string ;            if (! AssistPythonType::getPy(parse_string,PyValue)) continue;            if (key==\"template\") arg.templateName = parse_string;            else py_args[key] = parse_string;        }    }    auto obj = core::ObjectFactory::create(&arg);    auto data = std::dynamic_pointer_cast<core::BaseDataNode>(obj);    if (! data) {        return AssistPython::returnError(std::string(\"ERROR the object \") + arg.className + std::string(\" is not in the factory\"));    }    for (auto it=py_args.cbegin();it!=py_args.cend();it++) {        auto p = obj->getParam(it->first);        if (p != NULL) p->setValueString(it->second.c_str());    }    root->moveNode(obj);    return AssistPython::makePyPtr(data.get());}"
+                                "[] (PyObject * self, PyObject * args,PyObject * kwds) -> PyObject * {    assist::core::Context * root = AssistPython::reinterpret_self<assist::core::Context>(self);    if (root == NULL) return AssistPython::returnError(\"Error the root context is not initialized\");    auto pargs = AssistPython::parseArguments<std::string>(args);    if (! pargs->isValid()) return AssistPython::returnError(pargs->error());    std::string * cn = pargs->get<0>();    core::BaseObjectDescription arg;    arg.className = *cn;    std::map<std::string,std::string> py_args;    if (kwds != NULL && Py_SIZE(kwds)>0) {        PyObject *PyKey, *PyValue;        Py_ssize_t PyPos = 0;        while (PyDict_Next(kwds, &PyPos, &PyKey, &PyValue)) {            const char *key_text = PyUnicode_AsUTF8(PyKey);            if (!key_text) return nullptr;            std::string key(key_text);            std::string parse_string ;            if (! AssistPythonType::getPy(parse_string,PyValue)) continue;            if (key==\"template\") arg.templateName = parse_string;            else py_args[key] = parse_string;        }    }    auto obj = core::ObjectFactory::create(&arg);    auto data = std::dynamic_pointer_cast<core::BaseDataNode>(obj);    if (! data) {        return AssistPython::returnError(std::string(\"ERROR the object \") + arg.className + std::string(\" is not in the factory\"));    }    for (auto it=py_args.cbegin();it!=py_args.cend();it++) {        auto p = obj->getParam(it->first);        if (p != NULL) p->setValueString(it->second.c_str());    }    root->moveNode(obj);    return AssistPython::makePyPtr(data.get());}"
                             ]
                         },
                         {
@@ -60,7 +89,7 @@
                             "params": [
                                 "\"create_node\"",
                                 "\"Create a new node in the context\"",
-                                "[] (PyObject * self, PyObject * args,PyObject * kwds) -> PyObject * {    assist::core::Context * root = AssistPython::reinterpret_self<assist::core::Context>(self);    if (root == NULL) return AssistPython::returnError(\"Error the root context is not initialized\");    auto pargs = AssistPython::parseArguments<std::string>(args);    if (! pargs->isValid()) return AssistPython::returnError(pargs->error());    std::string * cn = pargs->get<0>();    core::BaseObjectDescription arg;    arg.className = *cn;    std::map<std::string,std::string> py_args;    if (kwds != NULL && Py_SIZE(kwds)>0) {        PyObject *PyKey, *PyValue;        Py_ssize_t PyPos = 0;        while (PyDict_Next(kwds, &PyPos, &PyKey, &PyValue)) {            PyObject * key_bytes = PyUnicode_AsEncodedString(PyKey, \"UTF-8\", \"strict\");            std::string key (PyBytes_AS_STRING(key_bytes));            std::string parse_string ;            if (! AssistPythonType::getPy(parse_string,PyValue)) continue;            if (key==\"template\") arg.templateName = parse_string;            else py_args[key] = parse_string;        }    }    auto obj = core::ObjectFactory::create(&arg);    if (! obj) {        return AssistPython::returnError(std::string(\"ERROR the object \") + arg.className + std::string(\" is not in the factory\"));    }    for (auto it=py_args.cbegin();it!=py_args.cend();it++) {        auto p = obj->getParam(it->first);        if (p != NULL) p->setValueString(it->second.c_str());    }    root->moveNode(obj);    return AssistPython::makePyPtr(obj.get());}"
+                                "[] (PyObject * self, PyObject * args,PyObject * kwds) -> PyObject * {    assist::core::Context * root = AssistPython::reinterpret_self<assist::core::Context>(self);    if (root == NULL) return AssistPython::returnError(\"Error the root context is not initialized\");    auto pargs = AssistPython::parseArguments<std::string>(args);    if (! pargs->isValid()) return AssistPython::returnError(pargs->error());    std::string * cn = pargs->get<0>();    core::BaseObjectDescription arg;    arg.className = *cn;    std::map<std::string,std::string> py_args;    if (kwds != NULL && Py_SIZE(kwds)>0) {        PyObject *PyKey, *PyValue;        Py_ssize_t PyPos = 0;        while (PyDict_Next(kwds, &PyPos, &PyKey, &PyValue)) {            const char *key_text = PyUnicode_AsUTF8(PyKey);            if (!key_text) return nullptr;            std::string key(key_text);            std::string parse_string ;            if (! AssistPythonType::getPy(parse_string,PyValue)) continue;            if (key==\"template\") arg.templateName = parse_string;            else py_args[key] = parse_string;        }    }    auto obj = core::ObjectFactory::create(&arg);    if (! obj) {        return AssistPython::returnError(std::string(\"ERROR the object \") + arg.className + std::string(\" is not in the factory\"));    }    for (auto it=py_args.cbegin();it!=py_args.cend();it++) {        auto p = obj->getParam(it->first);        if (p != NULL) p->setValueString(it->second.c_str());    }    root->moveNode(obj);    return AssistPython::makePyPtr(obj.get());}"
                             ]
                         },
                         {
@@ -68,7 +97,7 @@
                             "namespace": "assist::core",
                             "params": [
                                 "\"delete_node\"",
-                                "\"Get an object from the graph\"",
+                                "\"delete_node(path_or_node): detach a node from the graph.\"",
                                 "[] (PyObject * self, PyObject * args,PyObject * ) -> PyObject * {    assist::core::Context * root = AssistPython::reinterpret_self<assist::core::Context>(self);    if (root == NULL) return AssistPython::returnError(\"Error the root context is not initialized\");    core::BaseNode * node = NULL;    auto pargs_name = AssistPython::parseArguments<std::string>(args);    if (pargs_name->isValid()) {        std::string name = *pargs_name->get<0>();        node = core::Context::getRootContext()->getNode(name);    } else {        PyErr_Clear();          auto pargs_ptr = AssistPython::parseArguments<core::BaseNode>(args);        if (!pargs_ptr->isValid()) return AssistPython::returnError(pargs_ptr->error());        node = pargs_ptr->get<0>();    }    if (! node) {        return AssistPython::returnError(std::string(\"The parameter is not an object of the graph\"));    }    node->setContainerContext(NULL);    return AssistPython::returnNone();}"
                             ]
                         },
@@ -77,8 +106,8 @@
                             "namespace": "assist::core",
                             "params": [
                                 "\"list_nodes\"",
-                                "\"List the objects in the context\"",
-                                "[] (PyObject * self, PyObject * ,PyObject * ) -> PyObject * {    assist::core::Context * root = AssistPython::reinterpret_self<assist::core::Context>(self);    if (root == NULL) return AssistPython::returnError(\"Error the root context is not initialized\");    std::cout << \"Objects in the context are : \" << std::endl;    for (auto n : root->getNodes()) {        std::cout << \"  - \" << n->getName() << \"(\" << n->getClassName() << \")\" << std::endl;    }    return AssistPython::returnNone();}"
+                                "\"Return the immediate child nodes as a Python list.\"",
+                                "[] (PyObject * self, PyObject * ,PyObject * ) -> PyObject * {    assist::core::Context * root = AssistPython::reinterpret_self<assist::core::Context>(self);    if (root == NULL) return AssistPython::returnError(\"Error the root context is not initialized\");    auto nodes = root->getNodes();    return AssistPython::makePyList(nodes.begin(), nodes.end());}"
                             ]
                         },
                         {
@@ -104,14 +133,14 @@
                             "namespace": "assist::core",
                             "params": [
                                 "\"get_exported_outputs\"",
-                                "\"Returns all exported inputs\"",
+                                "\"Return the exported output pins of this context.\"",
                                 "[] (PyObject * self, PyObject * ,PyObject * ) -> PyObject * {    assist::core::BaseNodeContext * root = AssistPython::reinterpret_self<assist::core::BaseNodeContext>(self);    if (root == NULL) return AssistPython::returnError(\"Error the root context is not initialized\");    auto connectables = core::makeFilterIterable<core::BaseConnectable>(root->getConnectable(), [](core::BaseConnectable* connectable) -> core::BaseConnectable* {        if(connectable && connectable->isOutputConnectable()) return connectable;        return nullptr;    });    return AssistPython::makePyList(connectables.begin(), connectables.end());    }"
                             ]
                         }
                     ]
                 }
             },
-            "file_hash": "df93f607b78fb5fd",
+            "file_hash": "dd72dfb97139cc96",
             "include_path": "assist/pybinding/ContextBinding.cpp"
         },
         "src/assist/pybinding/DataBinding.cpp": {

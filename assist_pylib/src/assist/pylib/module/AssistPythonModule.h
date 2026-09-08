@@ -537,7 +537,7 @@ public:
 
     static PyObject * returnError(std::string msg) {
         PyErr_SetString(PyExc_RuntimeError,msg.c_str());
-        return PyExc_RuntimeError;
+        return nullptr;
     }
 
     template<class T>
