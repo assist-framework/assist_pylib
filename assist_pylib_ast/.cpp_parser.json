@@ -3,7 +3,7 @@
     "module": "assist_pylib_ast",
     "sources": {
         "src/assist/ast/initPlugin.cpp": {
-            "file_hash": "d53b5ee8c45e5eb1",
+            "file_hash": "eb0d96afbd3bae77",
             "include_path": "assist/ast/initPlugin.cpp"
         },
         "src/assist/treeio/initPlugin.cpp": {

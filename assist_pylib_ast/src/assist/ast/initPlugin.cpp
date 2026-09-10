@@ -23,7 +23,7 @@ PyObject * assist_load_tree(PyObject */*self*/, PyObject * args) {
         if (!parser) throw std::runtime_error("No scene parser for: " + filename);
         auto tree = ast::AstRootElement::create();
         if (!parser->read(file, tree.get())) throw std::runtime_error("Cannot parse scene: " + filename);
-        auto *context = core::Context::getRootContext();
+        auto *context = core::RootContext::getRootContext();
         if (!context) throw std::runtime_error("Root context is not initialized");
         context->clear();
         core::helper::FileRepository::setScenePath(filename);

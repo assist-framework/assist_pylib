@@ -12,7 +12,7 @@ namespace assist::pylib {
 
 
 PyObject * assist_get_context(PyObject */*self*/, PyObject */*args*/) {
-    assist::core::Context * root = assist::core::Context::getRootContext();
+    assist::core::RootContext * root = assist::core::RootContext::getRootContext();
     if (root == NULL) return AssistPython::returnError("Error the context is not initialized");
 
     return AssistPython::makePyPtr(root);
