@@ -546,22 +546,6 @@
                 "": {
                     "RegisterVecSimpleCommand": [
                         {
-                            "class": "double",
-                            "params": []
-                        },
-                        {
-                            "class": "int",
-                            "params": []
-                        },
-                        {
-                            "class": "float",
-                            "params": []
-                        },
-                        {
-                            "class": "unsigned",
-                            "params": []
-                        },
-                        {
                             "class": "char",
                             "params": []
                         }
