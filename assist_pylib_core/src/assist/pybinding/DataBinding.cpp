@@ -17,8 +17,6 @@
 #undef protected
 #undef private
 
-#include <assist/pybinding/TypeConversion.h>
-
 namespace assist::pylib::binding {
 
 int bind_data = AssistPython::RegisterPyBinding()

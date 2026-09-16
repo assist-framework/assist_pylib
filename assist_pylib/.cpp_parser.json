@@ -547,7 +547,7 @@
                         "NPY_TYPES getNpyType()",
                         "PyObject * makePy(const bool * v)",
                         "char getNpyChar()",
-                        "bool getPy(PyObject * args,bool * val)"
+                        "bool getPy(PyObject * args, bool * val)"
                     ],
                     "namespace": "assist::pylib"
                 },
@@ -696,7 +696,7 @@
                     ]
                 }
             },
-            "file_hash": "54bbfebf8c94ce32",
+            "file_hash": "fe7e01120025f81c",
             "include_path": "assist/pylib/module/AssistPythonTypes.h"
         },
         "src/assist/pylib/module/PyWrapper.h": {

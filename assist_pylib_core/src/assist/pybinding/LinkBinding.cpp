@@ -6,7 +6,6 @@
 #include <assist/core/ObjectFactory.h>
 #include <assist/core/type/vector.h>
 #include <vector>
-#include <assist/pybinding/TypeConversion.h>
 #include <assist/core/model/Base.h>
 
 namespace assist::pylib::binding {

@@ -76,13 +76,23 @@ public:
 template<>
 class AssistPythonTypeConversion<bool> {
 public:
-    static NPY_TYPES getNpyType(){ return NPY_BOOL; }
+    static NPY_TYPES getNpyType() { return NPY_BOOL; }
+
     static PyObject * makePy(const bool * v) {
         if (*v) Py_RETURN_TRUE;
-        else Py_RETURN_FALSE;
+        else    Py_RETURN_FALSE;
     }
+
     static char getNpyChar() { return 'p'; }
-    static bool getPy(PyObject * args,bool * val) { return PyArg_Parse(args, "p", val); }
+
+    static bool getPy(PyObject * args, bool * val) {
+        int tmp;
+        if (!PyArg_Parse(args, "p", &tmp))
+            return false;
+
+        *val = (tmp != 0);
+        return true;
+    }
 };
 
 template<>

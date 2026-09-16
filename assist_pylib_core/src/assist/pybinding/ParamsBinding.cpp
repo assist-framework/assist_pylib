@@ -4,7 +4,6 @@
 #include <assist/core/ObjectFactory.h>
 #include <assist/core/type/vector.h>
 #include <vector>
-#include <assist/pybinding/TypeConversion.h>
 #include <assist/core/type/RigidTypes.h>
 
 namespace assist::pylib::binding {
