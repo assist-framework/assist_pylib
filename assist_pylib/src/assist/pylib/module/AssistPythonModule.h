@@ -52,7 +52,7 @@ public:
             m_type_name += "AssistObject." + assist::core::helper::NameDecoder::decodeFullName(typeid(T));
         }
 
-        void * getData() { return getTData(); }
+        void * getData() override { return getTData(); }
 
         virtual T * getTData() = 0;
 
@@ -196,7 +196,7 @@ public:
             }
         }
 
-        virtual void doCast(void ** buffer) {
+        void doCast(void ** buffer) override {
             *buffer = &m_data;
         }
 

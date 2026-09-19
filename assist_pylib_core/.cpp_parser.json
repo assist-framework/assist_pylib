@@ -747,7 +747,7 @@
                     "methods": [
                         "PyConvLinkIn(const char * name,const char * desc,core::BaseLinkContainer * owner)",
                         "Sentinelle destroySentinelle() const override",
-                        "~PyConvLinkIn()",
+                        "~PyConvLinkIn() override",
                         "core::BaseDataSignal * getLinked() const override",
                         "bool isConnected() const override",
                         "bool canConnect(core::BaseDataSignal* l, std::stringstream* = nullptr) const override",
@@ -781,7 +781,7 @@
                     "methods": [
                         "PyConvLinkOut(const char * name,const char * desc,core::BaseLinkContainer * owner)",
                         "Sentinelle destroySentinelle() const override",
-                        "~PyConvLinkOut()",
+                        "~PyConvLinkOut() override",
                         "core::BaseDataSignal * getLinked() const override",
                         "bool isConnected() const override",
                         "bool canConnect(core::BaseDataSignal* l, std::stringstream* = nullptr) const override",
@@ -793,7 +793,7 @@
                     "namespace": "assist::pylib"
                 }
             },
-            "file_hash": "6f6934be025b2daf",
+            "file_hash": "682ce5ba6a346ac0",
             "include_path": "assist/pylib/task/PyFunctionPins.h"
         },
         "src/assist/pylib/task/PyScript.cpp": {

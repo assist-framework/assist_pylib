@@ -104,7 +104,7 @@
                     "namespace": "assist::pylib"
                 }
             },
-            "file_hash": "2a6d4800b28c06ea",
+            "file_hash": "11a2251c8ac0b8d",
             "include_path": "assist/pylib/module/AssistPythonModule.cpp"
         },
         "src/assist/pylib/module/AssistPythonModule.h": {
@@ -173,7 +173,7 @@
                     "methods": [
                         "~AssistPythonModule()",
                         "TPyWrapper()",
-                        "void * getData()",
+                        "void * getData() override",
                         "TPyWrapperCpy(const T & o)",
                         "T * getTData()",
                         "std::type_info & getTypeInfo() override",
@@ -190,7 +190,6 @@
                         "WrapperArgument(PyObject * obj)",
                         "void doCast(void ** buffer) override",
                         "SimpleArgument(PyObject * obj)",
-                        "void doCast(void ** buffer)",
                         "ArrayArgument(PyObject * obj)",
                         "PyArgument::UPtr create(PyObject * obj)",
                         "N_type_impl<S,VArgs...>::type * get()",
@@ -306,7 +305,7 @@
                     },
                     "methods": [
                         "SimpleArgument(PyObject * obj)",
-                        "void doCast(void ** buffer)"
+                        "void doCast(void ** buffer) override"
                     ],
                     "namespace": "assist::pylib"
                 },
@@ -332,7 +331,7 @@
                     "internal-class": "AssistPythonModule",
                     "methods": [
                         "TPyWrapper()",
-                        "void * getData()"
+                        "void * getData() override"
                     ],
                     "namespace": "assist::pylib"
                 },
@@ -399,7 +398,7 @@
                     "namespace": "assist::pylib"
                 }
             },
-            "file_hash": "9e5dac2f8df05e2d",
+            "file_hash": "9b5e9473cd25c1cb",
             "include_path": "assist/pylib/module/AssistPythonModule.h"
         },
         "src/assist/pylib/module/AssistPythonTypes.cpp": {

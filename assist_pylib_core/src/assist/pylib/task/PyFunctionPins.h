@@ -57,7 +57,7 @@ public:
 
     Sentinelle destroySentinelle() const override { return Sentinelle(this); }
 
-    virtual ~PyConvLinkIn() {
+    ~PyConvLinkIn() override {
         destroySentinelle();
         disconnect(m_link_in);
     }
@@ -134,7 +134,7 @@ public:
 
     Sentinelle destroySentinelle() const override { return Sentinelle(this); }
 
-    virtual ~PyConvLinkOut() {
+    ~PyConvLinkOut() override {
         destroySentinelle();
         disconnect(m_link_out);
     }

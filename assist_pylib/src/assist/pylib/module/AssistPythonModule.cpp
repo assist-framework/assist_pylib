@@ -38,7 +38,7 @@ AssistPythonModule::FactoryAttributes & AssistPythonModule::getFactoryAttributes
 //Python object containing a Assistbase sptr and the map of binding functions avalaible
 typedef struct PyAssistObject_t {
     PyObject_HEAD
-    PyWrapper::SPtr sptr = NULL;
+        PyWrapper::SPtr sptr = NULL;
 } PyAssistObject;
 
 static void PyAssistObject_dealloc(PyAssistObject* self) {
@@ -48,10 +48,10 @@ static void PyAssistObject_dealloc(PyAssistObject* self) {
 }
 
 static PyTypeObject PyAssistObjectType = {
-//    PyVarObject_HEAD_INIT(NULL, 0)
+    //    PyVarObject_HEAD_INIT(NULL, 0)
     .ob_base = {0},
-//    .ob_size = 0,
-//    .ob_type = 0,
+    //    .ob_size = 0,
+    //    .ob_type = 0,
     .tp_name = "AssistObject",             /* tp_name */
     .tp_basicsize = sizeof(PyAssistObject),             /* tp_basicsize */
     .tp_itemsize = 0,                         /* tp_itemsize */
@@ -154,10 +154,10 @@ PyMethodDef * AssistPythonModule::build_method_def(PyWrapper::SPtr wrapper) {
 }
 
 PyGetSetDef * AssistPythonModule::build_attribute_def(PyWrapper::SPtr wrapper) {
-//    std::vector<PyGetSetDef> & attributes = ;
+    //    std::vector<PyGetSetDef> & attributes = ;
     AttributeBuilder & builder = getBuiltAttributeDef()[wrapper->getTypeInfo()];
     builder.clear();
-//    (wrapper,attributes);
+    //    (wrapper,attributes);
 
     auto & factory = AssistPythonModule::getFactoryAttributes();
     for (auto it=factory.cbegin();it!=factory.cend();it++) {
@@ -181,13 +181,13 @@ PyObject * getPyAssistObjectType(PyWrapper::SPtr wrapper) {
     PyMethodDef * methods = AssistPythonModule::getMethodDef(wrapper);
 
     PyType_Slot my_slots[] = {
-        // { Py_tp_doc, (void*) wrapper->getTypeName() },
-        { Py_tp_base, &PyAssistObjectType },
-        { Py_tp_methods, methods },
-        // { Py_tp_getattro, (void*)assist_getattro},
-        {Py_tp_getset, attributes},
-        { 0 },
-    };
+                              // { Py_tp_doc, (void*) wrapper->getTypeName() },
+                              { Py_tp_base, &PyAssistObjectType },
+                              { Py_tp_methods, methods },
+                              // { Py_tp_getattro, (void*)assist_getattro},
+                              {Py_tp_getset, attributes},
+                              { 0 },
+                              };
 
     PyType_Spec spec = {
         wrapper->getTypeName(), sizeof(PyAssistObjectType), 0,
@@ -221,7 +221,7 @@ PyObject * PyWrapperCreatorFactoryTag::defaultHandler(void * ,const std::type_in
 
 PyWrapper::SPtr AssistPythonModule::reinterpret_base(PyObject * self) {
     if (!PyObject_TypeCheck(self,&PyAssistObjectType)) {
-//        std::cout << "Error Cannot cast the Object as a getPyAssistObjectType" << std::endl;
+        //        std::cout << "Error Cannot cast the Object as a getPyAssistObjectType" << std::endl;
         return NULL;
     }
 
@@ -268,7 +268,7 @@ int ModuleCommand::getNbArguments() {
 
                 if (arglist) {
                     size = PyObject_Size(arglist)
-                        + (PyTuple_GetItem(argspec_tuple, 1) == Py_None ? 0 : 1)
+                    + (PyTuple_GetItem(argspec_tuple, 1) == Py_None ? 0 : 1)
                         + (PyTuple_GetItem(argspec_tuple, 2) == Py_None ? 0 : 1);  // Haven't actually tested this, but it should work
                 }
             }
@@ -279,11 +279,11 @@ int ModuleCommand::getNbArguments() {
 }
 
 ModuleCommand::ModuleCommand()
-: m_function(NULL){}
+    : m_function(NULL){}
 
 ModuleCommand::ModuleCommand(const char * name, PyObject *f)
-: m_name(name)
-, m_function(f) {}
+    : m_name(name)
+    , m_function(f) {}
 
 PyObject* ModuleCommand::execute(PyObject* args) const {
     if (m_function==NULL) return NULL;
@@ -414,7 +414,7 @@ PyObject * assist_start_async_scheduler(PyObject */*self*/, PyObject */*args*/) 
 
 static void initNumpy() {
 #if PY_MAJOR_VERSION >= 3
-//    import_array();
+    //    import_array();
 
     if (_import_array() < 0) {
         PyErr_Print();
@@ -504,9 +504,15 @@ static struct PyModuleDef libassist_pylibModule = {
 
 PyMODINIT_FUNC PyInit_libassist_pylib(void) {
     static PyObject* s_assistModule = NULL;
-    if (s_assistModule != NULL) return s_assistModule; //already initialized
 
-    if (PyType_Ready(&PyAssistObjectType) < 0) return NULL;
+    // Every call to a module init function must return a new reference.
+    if (s_assistModule != NULL) {
+        return Py_NewRef(s_assistModule);
+    }
+
+    if (PyType_Ready(&PyAssistObjectType) < 0) {
+        return NULL;
+    }
 
     s_assistModule = PyModule_Create(&libassist_pylibModule);
     if (s_assistModule == NULL) {
@@ -514,29 +520,97 @@ PyMODINIT_FUNC PyInit_libassist_pylib(void) {
         return NULL;
     }
 
-    PyModule_AddObject(s_assistModule, "AssistObject", (PyObject*) &PyAssistObjectType);
+    // PyModule_AddObject() steals a reference. PyAssistObjectType is static,
+    // so give the module its own reference explicitly.
+    Py_INCREF(&PyAssistObjectType);
+    if (PyModule_AddObject(
+            s_assistModule,
+            "AssistObject",
+            reinterpret_cast<PyObject*>(&PyAssistObjectType)) < 0) {
+        Py_DECREF(&PyAssistObjectType);
+        Py_DECREF(s_assistModule);
+        s_assistModule = NULL;
+        return NULL;
+    }
 
-    return s_assistModule;
+    // Keep one reference in s_assistModule and return another one to the caller.
+    return Py_NewRef(s_assistModule);
 }
 
 void AssistPythonModule::initModule() {
-    if (! Py_IsInitialized()) {
-        //solve the unlinked to dynamic lib of python
-        dlopen("libpython3.12.so.1.0", RTLD_GLOBAL | RTLD_NOW );
+    const bool python_was_initialized = Py_IsInitialized();
 
-        PyImport_AppendInittab("pylib", &PyInit_libassist_pylib);
+    if (!python_was_initialized) {
+        // libassist_pylib is already linked against the Python library selected
+        // by CMake. Do not dlopen a hard-coded Python SONAME here: doing so can
+        // load a second, incompatible Python runtime after a system upgrade.
+
+        if (PyImport_AppendInittab("pylib", &PyInit_libassist_pylib) == -1) {
+            std::cerr << "[PYTHON] Cannot register builtin module 'pylib'" << std::endl;
+            return;
+        }
 
         Py_Initialize();
 
-        PyRun_SimpleString("import sys");
-
-        initNumpy();
+        if (!Py_IsInitialized()) {
+            std::cerr << "[PYTHON] Py_Initialize() failed" << std::endl;
+            return;
+        }
     }
 
-    PyObject* module = PyInit_libassist_pylib();
+    // initModule() can be reached while loading a plugin through dlopen(), and
+    // the caller is not necessarily a Python-owned thread. Always attach the
+    // current thread to the main interpreter before using the Python C API.
+    PyGILState_STATE gil_state = PyGILState_Ensure();
+
+    // std::cerr << "[PYTHON] initialized=" << Py_IsInitialized()
+    //           << " gil=" << PyGILState_Check()
+    //           << " thread_state=" << PyThreadState_GetUnchecked()
+    //           << std::endl;
+
+    PyObject* module = nullptr;
+
+    if (!python_was_initialized) {
+        // The module was registered in the builtin table before Py_Initialize(),
+        // so let the normal import machinery initialize it and put it in
+        // sys.modules.
+        module = PyImport_ImportModule("pylib");
+    } else {
+        // Python may have been initialized by another plugin (for example
+        // SofaPython). At that point it is too late to modify the builtin
+        // inittab. Create the module explicitly, then expose it ourselves.
+        module = PyInit_libassist_pylib();
+    }
+
+    if (module == nullptr) {
+        std::cerr << "[PYTHON] Cannot initialize/import module 'pylib'" << std::endl;
+        if (PyErr_Occurred()) {
+            PyErr_Print();
+        }
+        PyGILState_Release(gil_state);
+        return;
+    }
+
     make_module_available(module);
+
+    // Initialize NumPy only once, after the interpreter and current thread
+    // state are valid. The GIL is held here.
+    static bool numpy_initialized = false;
+    if (!numpy_initialized) {
+        initNumpy();
+
+        if (PyErr_Occurred()) {
+            PyErr_Print();
+        } else {
+            numpy_initialized = true;
+        }
+    }
+
+    // PyInit_libassist_pylib() and PyImport_ImportModule() both return a new
+    // reference, so releasing our local reference here is correct.
+    Py_DECREF(module);
+
+    PyGILState_Release(gil_state);
 }
-
-
 
 }
