@@ -1,3 +1,6 @@
+#if defined(__clang__)
+#pragma clang diagnostic ignored "-Wkeyword-macro"
+#endif
 
 #include <assist/core/model/links/Signals.h>
 #include <assist/core/model/links/DataOut.h>
