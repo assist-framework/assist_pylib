@@ -412,6 +412,40 @@ PyObject * assist_start_async_scheduler(PyObject */*self*/, PyObject */*args*/) 
     return AssistPython::returnNone();
 }
 
+static bool promotePythonRuntimeGlobal()
+{
+    Dl_info info{};
+
+    if (!dladdr(reinterpret_cast<void*>(&Py_Initialize), &info) ||
+        !info.dli_fname) {
+        std::cerr << "[PYTHON] Cannot locate Python runtime library"
+                  << std::endl;
+        return false;
+    }
+
+    dlerror(); // clear previous error
+
+    void* handle = dlopen(
+        info.dli_fname,
+        RTLD_NOW | RTLD_NOLOAD | RTLD_GLOBAL);
+
+    if (!handle) {
+        const char* error = dlerror();
+        std::cerr << "[PYTHON] Cannot promote Python runtime "
+                  << info.dli_fname
+                  << " to RTLD_GLOBAL: "
+                  << (error ? error : "unknown error")
+                  << std::endl;
+        return false;
+    }
+
+    // Deliberately keep the handle open for the lifetime of the process.
+    std::cout << "[PYTHON] Python runtime promoted to RTLD_GLOBAL: "
+              << info.dli_fname << std::endl;
+
+    return true;
+}
+
 static void initNumpy() {
 #if PY_MAJOR_VERSION >= 3
     //    import_array();
@@ -540,13 +574,14 @@ PyMODINIT_FUNC PyInit_libassist_pylib(void) {
 void AssistPythonModule::initModule() {
     const bool python_was_initialized = Py_IsInitialized();
 
+    // NumPy extensions expect Python C API symbols to be globally visible.
+    promotePythonRuntimeGlobal();
+
     if (!python_was_initialized) {
-        // libassist_pylib is already linked against the Python library selected
-        // by CMake. Do not dlopen a hard-coded Python SONAME here: doing so can
-        // load a second, incompatible Python runtime after a system upgrade.
 
         if (PyImport_AppendInittab("pylib", &PyInit_libassist_pylib) == -1) {
-            std::cerr << "[PYTHON] Cannot register builtin module 'pylib'" << std::endl;
+            std::cerr << "[PYTHON] Cannot register builtin module 'pylib'"
+                      << std::endl;
             return;
         }
 
