@@ -79,6 +79,16 @@ int bind_node_debug = AssistPython::RegisterPyBinding()
         if (*parsed->get<0>() == pin->getName()) return AssistPython::makePyPtr(pin);
     return AssistPython::returnError("Unknown pin: " + *parsed->get<0>());
 })
+.add<assist::core::BaseNode>("get_param_str", "get_param_str(name): return a parameter's textual value.",
+[](PyObject *self,PyObject *args,PyObject *) -> PyObject * {
+    auto parsed=AssistPython::parseArguments<std::string>(args);
+    if(!parsed->isValid()) return AssistPython::returnError(parsed->error());
+    auto *node=AssistPython::reinterpret_self<assist::core::BaseNode>(self);
+    if(!node) return AssistPython::returnError("Expected a graph node");
+    auto *data=node->getParam(*parsed->get<0>());
+    if(!data) return AssistPython::returnError("Unknown configurable field: "+*parsed->get<0>());
+    return AssistPython::makePy<std::string>(data->getValueString());
+})
 .add<assist::core::BaseNode>("set", "set(name, value): configure a parameter or data field from its textual representation.",
 [](PyObject *self,PyObject *args,PyObject *) -> PyObject * {
     auto parsed=AssistPython::parseArguments<std::string,std::string>(args);

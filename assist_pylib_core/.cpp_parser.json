@@ -50,6 +50,15 @@
                             "class": "BaseNode",
                             "namespace": "assist::core",
                             "params": [
+                                "\"get_param_str\"",
+                                "\"get_param_str(name): return a parameter's textual value.\"",
+                                "[](PyObject *self,PyObject *args,PyObject *) -> PyObject * {    auto parsed=AssistPython::parseArguments<std::string>(args);    if(!parsed->isValid()) return AssistPython::returnError(parsed->error());    auto *node=AssistPython::reinterpret_self<assist::core::BaseNode>(self);    if(!node) return AssistPython::returnError(\"Expected a graph node\");    auto *data=node->getParam(*parsed->get<0>());    if(!data) return AssistPython::returnError(\"Unknown configurable field: \"+*parsed->get<0>());    return AssistPython::makePy<std::string>(data->getValueString());}"
+                            ]
+                        },
+                        {
+                            "class": "BaseNode",
+                            "namespace": "assist::core",
+                            "params": [
                                 "\"set\"",
                                 "\"set(name, value): configure a parameter or data field from its textual representation.\"",
                                 "[](PyObject *self,PyObject *args,PyObject *) -> PyObject * {    auto parsed=AssistPython::parseArguments<std::string,std::string>(args);    if(!parsed->isValid())return AssistPython::returnError(parsed->error());    auto *node=AssistPython::reinterpret_self<assist::core::BaseNode>(self);    if(!node)return AssistPython::returnError(\"Expected a graph node\");    auto *data=node->getParam(*parsed->get<0>());    if(!data)return AssistPython::returnError(\"Unknown configurable field: \"+*parsed->get<0>());    data->setValueString(*parsed->get<1>());    return AssistPython::returnNone();}"
@@ -67,7 +76,7 @@
                     ]
                 }
             },
-            "file_hash": "bb7455d1c5db862a",
+            "file_hash": "1a2cde8603e7a105",
             "include_path": "assist/pybinding/BaseNodeBinding.cpp"
         },
         "src/assist/pybinding/ContextBinding.cpp": {
