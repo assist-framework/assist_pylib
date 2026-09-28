@@ -27,6 +27,9 @@ static bool connect_endpoints(core::BaseConnectable *destination,core::BaseConne
         if(auto *input=dynamic_cast<core::BaseDataLinkIn*>(destination)) {
             if(!input->canConnect(sourceData,&error)){message=error.str();return false;} input->connect(sourceData);return true;
         }
+        if(auto *output=dynamic_cast<core::BaseDataLinkOut*>(destination)) {
+            if(!output->canConnect(sourceData,&error)){message=error.str();return false;} output->connect(sourceData);return true;
+        }
         if(auto *input=dynamic_cast<core::BaseDataListInput*>(destination)) {
             if(!input->canConnect(sourceData,&error)){message=error.str();return false;} input->connect(sourceData);return true;
         }
