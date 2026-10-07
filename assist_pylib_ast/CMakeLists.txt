@@ -24,6 +24,10 @@ target_link_libraries(${PROJECT_NAME} assist_core
                                       assist_ast
                                       assist_pylib)
 
-assist_create_autoload(${PROJECT_NAME} assist_core
-                                       assist_ast
-                                       assist_pylib)
+assist_create_plugin(${PROJECT_NAME}
+    persistence [[silent]]
+    auto-load [[
+assist_core
+assist_ast
+assist_pylib
+]])
