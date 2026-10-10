@@ -47,60 +47,19 @@ static void PyAssistObject_dealloc(PyAssistObject* self) {
     Py_TYPE(self)->tp_free((PyObject*)self);
 }
 
-static PyTypeObject PyAssistObjectType = {
-    //    PyVarObject_HEAD_INIT(NULL, 0)
-    .ob_base = {0},
-    //    .ob_size = 0,
-    //    .ob_type = 0,
-    .tp_name = "AssistObject",             /* tp_name */
-    .tp_basicsize = sizeof(PyAssistObject),             /* tp_basicsize */
-    .tp_itemsize = 0,                         /* tp_itemsize */
-    .tp_dealloc = (destructor)PyAssistObject_dealloc, /* tp_dealloc */
-    .tp_vectorcall_offset = 0,                         /* tp_print */
-    .tp_getattr = 0,                         /* tp_getattr */
-    .tp_setattr = 0,                         /* tp_setattr */
-    .tp_as_async = 0,                         /* tp_reserved */
-    .tp_repr = 0,                         /* tp_repr */
-    .tp_as_number = 0,                         /* tp_as_number */
-    .tp_as_sequence = 0,                         /* tp_as_sequence */
-    .tp_as_mapping = 0,                         /* tp_as_mapping */
-    .tp_hash = 0,                         /* tp_hash  */
-    .tp_call = 0,//.tp_call = PyAssistObject_callFunc,                         /* tp_call */
-    .tp_str = 0,                         /* tp_str */
-    .tp_getattro = 0,                         /* tp_getattro */
-    .tp_setattro = 0,//.tp_setattro = PyAssistObject_setattro,                         /* tp_setattro */
-    .tp_as_buffer = 0,                         /* tp_as_buffer */
-    .tp_flags = Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE,   /* tp_flags */
-    .tp_doc = "Assist Command objects",           /* tp_doc */
-    .tp_traverse = 0,                         /* tp_traverse */
-    .tp_clear = 0,                         /* tp_clear */
-    .tp_richcompare = 0,                         /* tp_richcompare */
-    .tp_weaklistoffset = 0,                         /* tp_weaklistoffset */
-    .tp_iter = 0,                         /* tp_iter */
-    .tp_iternext = 0,                         /* tp_iternext */
-    .tp_methods = NULL,        /* tp_methods */
-    .tp_members = NULL,        //Assist_members,             /* tp_members */
-    .tp_getset = NULL,                         /* tp_getset */
-    .tp_base = NULL,                         /* tp_base */
-    .tp_dict = NULL,                         /* tp_dict */
-    .tp_descr_get = 0,                         /* tp_descr_get */
-    .tp_descr_set = 0,                         /* tp_descr_set */
-    .tp_dictoffset = 0,                         /* tp_dictoffset */
-    .tp_init = NULL, //(initproc)Assist_init,      /* tp_init */
-    .tp_alloc = PyType_GenericAlloc,                         /* tp_alloc */
-    .tp_new = PyType_GenericNew,                 /* tp_new */
-    .tp_free = 0,
-    .tp_is_gc = 0, /* For PyObject_IS_GC */
-    .tp_bases = 0,
-    .tp_mro = 0, /* method resolution order */
-    .tp_cache = 0,
-    .tp_subclasses = 0,
-    .tp_weaklist = 0,
-    .tp_del = 0,
-    .tp_version_tag = 0,
-    .tp_finalize = 0,
-    .tp_vectorcall = 0
-};
+// Explicitly zero-initialize all CPython fields, including those appended in
+// newer Python releases, without depending on the PyTypeObject layout.
+static PyTypeObject PyAssistObjectType = [] {
+    PyTypeObject type{};
+    type.tp_name = "AssistObject";
+    type.tp_basicsize = sizeof(PyAssistObject);
+    type.tp_dealloc = (destructor)PyAssistObject_dealloc;
+    type.tp_flags = Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE;
+    type.tp_doc = "Assist Command objects";
+    type.tp_alloc = PyType_GenericAlloc;
+    type.tp_new = PyType_GenericNew;
+    return type;
+}();
 
 
 // static PyObject* assist_dir(PyObject* self, PyObject* ) {
@@ -186,7 +145,7 @@ PyObject * getPyAssistObjectType(PyWrapper::SPtr wrapper) {
                               { Py_tp_methods, methods },
                               // { Py_tp_getattro, (void*)assist_getattro},
                               {Py_tp_getset, attributes},
-                              { 0 },
+                              { 0, nullptr },
                               };
 
     PyType_Spec spec = {
