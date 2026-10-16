@@ -47,19 +47,24 @@ static void PyAssistObject_dealloc(PyAssistObject* self) {
     Py_TYPE(self)->tp_free((PyObject*)self);
 }
 
-// Explicitly zero-initialize all CPython fields, including those appended in
-// newer Python releases, without depending on the PyTypeObject layout.
-static PyTypeObject PyAssistObjectType = [] {
-    PyTypeObject type{};
-    type.tp_name = "AssistObject";
-    type.tp_basicsize = sizeof(PyAssistObject);
-    type.tp_dealloc = (destructor)PyAssistObject_dealloc;
-    type.tp_flags = Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE;
-    type.tp_doc = "Assist Command objects";
-    type.tp_alloc = PyType_GenericAlloc;
-    type.tp_new = PyType_GenericNew;
-    return type;
-}();
+// Static storage must be initialised at compile time. A plugin ELF
+// constructor can import pylib before a C++ lambda-based global initializer
+// has run (and PyType_Ready would then see a NULL tp_name).
+// Fill the non-header fields from PyInit_libassist_pylib(), under the GIL.
+static PyTypeObject PyAssistObjectType = {
+    PyVarObject_HEAD_INIT(nullptr, 0)
+};
+
+static void configurePyAssistObjectType() {
+    if (PyAssistObjectType.tp_name) return;
+    PyAssistObjectType.tp_name = "AssistObject";
+    PyAssistObjectType.tp_basicsize = sizeof(PyAssistObject);
+    PyAssistObjectType.tp_dealloc = (destructor)PyAssistObject_dealloc;
+    PyAssistObjectType.tp_flags = Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE;
+    PyAssistObjectType.tp_doc = "Assist Command objects";
+    PyAssistObjectType.tp_alloc = PyType_GenericAlloc;
+    PyAssistObjectType.tp_new = PyType_GenericNew;
+}
 
 
 // static PyObject* assist_dir(PyObject* self, PyObject* ) {
@@ -503,6 +508,7 @@ PyMODINIT_FUNC PyInit_libassist_pylib(void) {
         return Py_NewRef(s_assistModule);
     }
 
+    configurePyAssistObjectType();
     if (PyType_Ready(&PyAssistObjectType) < 0) {
         return NULL;
     }
