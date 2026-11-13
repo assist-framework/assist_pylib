@@ -146,7 +146,7 @@ int bind_rootNode = AssistPython::RegisterPyBinding()
         }
     }
 
-    auto obj = core::ObjectFactory::create(&arg);
+    auto obj = core::ObjectFactoryBase::create(&arg);
     auto data = std::dynamic_pointer_cast<core::BaseDataNode>(obj);
     if (! data) {
         return AssistPython::returnError(std::string("ERROR the object ") + arg.className + std::string(" is not in the factory"));
@@ -206,7 +206,7 @@ int bind_rootNode = AssistPython::RegisterPyBinding()
         }
     }
 
-    auto obj = core::ObjectFactory::create(&arg);
+    auto obj = core::ObjectFactoryBase::create(&arg);
     if (! obj) {
         return AssistPython::returnError(std::string("ERROR the object ") + arg.className + std::string(" is not in the factory"));
     }
