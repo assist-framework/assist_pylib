@@ -13,9 +13,6 @@
 #include "PyWrapper.h"
 #include "ArgumentParser.h"
 #include <iostream>
-#include <sys/mman.h>
-#include <cstring>
-#include <unistd.h>
 #include <assist/core/factory/TreeFactory.h>
 
 namespace assist::pylib {
@@ -377,106 +374,45 @@ public:
 
         virtual ~SimpleFunctionBinding() {}
 
-        PyCFunction getFunction() const override { return (PyCFunction) (void*) command;}
+        PyWrapper::MethodFunction getFunction() const override { return command; }
 
     private:
         PyWrapper::MethodFunction command;
     };
 
-    template<class SELF, class... ARGS>
-    class ArgumentParsingFunctionBinding : public PyWrapper::BaseFunctionBinding {
+    template<auto FUNCTION, class SIGNATURE = decltype(FUNCTION)>
+    class ArgumentParsingFunctionBinding;
+
+    /// Statically bind a C++ function to the Python C API.
+    ///
+    /// FUNCTION is part of the C++ type, so every registered function gets a
+    /// distinct wrapper address without generating executable code at runtime.
+    template<auto FUNCTION, class SELF, class... ARGS>
+    class ArgumentParsingFunctionBinding<FUNCTION, PyObject* (*)(SELF*, ARGS&...)>
+        : public PyWrapper::BaseFunctionBinding {
     public:
-        typedef PyObject* (*FunctionBinding)(SELF *, ARGS &...);
+        using SelfType = SELF;
 
-        ArgumentParsingFunctionBinding(std::string h, FunctionBinding c) {
+        explicit ArgumentParsingFunctionBinding(std::string h) {
             this->help = h;
-            // this->m_command = c;
-
-            void * fct = create_dynamic_function();
-            getStaticBindingMap()[fct] = c;
-            this->m_ptr_wrapper = (PyCFunction) fct;
         }
 
-        virtual ~ArgumentParsingFunctionBinding() {}
+        ~ArgumentParsingFunctionBinding() = default;
 
-        PyCFunction getFunction() const override { return m_ptr_wrapper; }
-
-        // Génération d'une fonction dynamique
-        void* create_dynamic_function() {
-            const size_t code_size = 64;
-
-            // Allocation de mémoire exécutable
-            void* memory = mmap(nullptr, code_size, PROT_READ | PROT_WRITE | PROT_EXEC,
-                                MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
-            if (memory == MAP_FAILED) {
-                throw std::runtime_error("Failed to allocate executable memory");
-            }
-
-            uint8_t* code = static_cast<uint8_t*>(memory);
-            size_t offset = 0;
-
-            // 1. Sauvegarder les registres critiques
-            code[offset++] = 0x51; // push rcx (sauvegarder RCX)
-            code[offset++] = 0x52; // push rdx (sauvegarder RDX)
-            code[offset++] = 0x53; // push rbx (sauvegarder RBX)
-
-            // 2. Charger l'adresse de la fonction courante dans RCX (quatrième paramètre)
-            uintptr_t function_address = reinterpret_cast<uintptr_t>(memory);
-            code[offset++] = 0x48; // REX.W
-            code[offset++] = 0xb9; // movabs rcx, <immediate>
-            std::memcpy(&code[offset], &function_address, sizeof(uintptr_t));
-            offset += sizeof(uintptr_t);
-
-            // 3. Charger l'adresse de target_function_wrapper dans RAX
-            uintptr_t target_function_address = reinterpret_cast<uintptr_t>(&target_function_wrapper);
-            code[offset++] = 0x48; // REX.W
-            code[offset++] = 0xb8; // movabs rax, <immediate>
-            std::memcpy(&code[offset], &target_function_address, sizeof(uintptr_t));
-            offset += sizeof(uintptr_t);
-
-            // 4. Appeler target_function_wrapper
-            code[offset++] = 0xff; // call rax
-            code[offset++] = 0xd0; // call rax
-
-            // 5. Restaurer les registres sauvegardés
-            code[offset++] = 0x5b; // pop rbx (restaurer RBX)
-            code[offset++] = 0x5a; // pop rdx (restaurer RDX)
-            code[offset++] = 0x59; // pop rcx (restaurer RCX)
-
-            // 6. Retourner au point appelant
-            code[offset++] = 0xc3; // ret
-
-            // Vérifier que le code généré ne dépasse pas la taille allouée
-            if (offset > code_size) {
-                munmap(memory, code_size);
-                throw std::runtime_error("Generated code exceeds allocated size");
-            }
-
-            return memory;
+        PyWrapper::MethodFunction getFunction() const override {
+            return &target_function_wrapper;
         }
 
     private:
-        // FunctionBinding m_command;
-        PyCFunction m_ptr_wrapper;
-
-        static std::map<void*,FunctionBinding> & getStaticBindingMap() {
-            static std::map<void*,FunctionBinding> s_functions_parsed;
-            return s_functions_parsed;
-        }
-
-        static PyObject * target_function_wrapper(PyObject * self,PyObject * args,PyObject * /*kword*/,void * call_fct) {
+        static PyObject* target_function_wrapper(
+            PyObject* self, PyObject* args, PyObject* /*keywords*/) {
             SELF * root = AssistPythonModule::reinterpret_self<SELF>(self);
-            if (root == NULL) return AssistPythonModule::returnError("Cannot cast Sefl");
+            if (root == nullptr)
+                return AssistPythonModule::returnError("Cannot cast self");
 
             typename ParsedArguments<ARGS...>::SPtr pargs = ArgumentParsing::parseArguments<ARGS...>(args);
             if (! pargs->isValid()) return AssistPythonModule::returnError(pargs->error());
-
-            auto it = getStaticBindingMap().find(call_fct);
-            if (it == getStaticBindingMap().cend()) {
-                return AssistPythonModule::returnError("Cannot find binding wrapper");
-            }
-            FunctionBinding fct = it->second;
-            return pargs->callWithArguments(fct, root);
+            return pargs->callWithArguments(FUNCTION, root);
         }
     };
 
@@ -572,8 +508,10 @@ public:
         getBuiltMethodDef().clear();
     }
 
-    template<class T,class... Vargs>
-    static inline void registerCommandArgs(const char * command, const char * help, typename ArgumentParsingFunctionBinding<T,Vargs...>::FunctionBinding func) {
+    template<auto FUNCTION>
+    static inline void registerCommandArgs(const char * command, const char * help) {
+        using Binding = ArgumentParsingFunctionBinding<FUNCTION>;
+        using T = typename Binding::SelfType;
         PyWrapper::MapCommand & command_factory = getFactoryMethods()[&typeid(T)];
 
         if (command_factory.find(command) != command_factory.cend()) {
@@ -582,7 +520,7 @@ public:
             return;
         }
 
-        command_factory[command] = PyWrapper::BaseFunctionBinding::SPtr(new ArgumentParsingFunctionBinding(help,func));
+        command_factory[command] = PyWrapper::BaseFunctionBinding::SPtr(new Binding(help));
 
         // update factory method def
         // this is necessary if for instance a binding on an object was created -> creation of the methoddef map

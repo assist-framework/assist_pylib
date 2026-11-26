@@ -24,7 +24,11 @@ static int typ_conv_int = RegisterPyTypeConversion("RegisterPyTypeConversion")
 .add<std::vector<Vec2u>>()
 .add<std::vector<Rigid3d>>();
 
-static void initOtherData(void) __attribute__((constructor));
+static void initOtherData(void);
+static const bool initOtherDataOnLoad = []() {
+    initOtherData();
+    return true;
+}();
 void initOtherData() {
     core::TypeConvFactory::RegisterConversion conv("OtherPythonConv");
 

@@ -68,7 +68,11 @@ PyMODINIT_FUNC PyInit_libassist_pylib_ast(void) {
 }
 
 
-static void initPlugin(void) __attribute__((constructor));
+static void initPlugin(void);
+static const bool initPluginOnLoad = []() {
+    initPlugin();
+    return true;
+}();
 static void initPlugin(void) {
     AssistPythonModule::make_module_available(PyInit_libassist_pylib_ast());
 }

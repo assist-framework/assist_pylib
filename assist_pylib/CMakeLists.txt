@@ -2,8 +2,6 @@ cmake_minimum_required(VERSION 3.10)
 project(assist_pylib)
 
 set(CMAKE_CXX_STANDARD 20)
-set(CMAKE_FIND_LIBRARY_SUFFIXES ".so" ".a")
-add_compile_options(-Wno-missing-field-initializers)
 
 include_directories(src/)
 
@@ -28,6 +26,19 @@ include_directories(${Python3_INCLUDE_DIRS})
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES} ${SCENE_FILES})
 target_link_libraries(${PROJECT_NAME} assist_core Python3::Python Python3::NumPy)
+
+if(WIN32)
+    get_filename_component(_assist_python_runtime_dir "${Python3_EXECUTABLE}" DIRECTORY)
+    file(GLOB _assist_python_runtime_dlls "${_assist_python_runtime_dir}/python*.dll")
+    if(_assist_python_runtime_dlls)
+        add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                    ${_assist_python_runtime_dlls}
+                    "$<TARGET_FILE_DIR:${PROJECT_NAME}>"
+            COMMAND_EXPAND_LISTS
+        )
+    endif()
+endif()
 
 assist_create_plugin(${PROJECT_NAME}
     description [[In-process Python runtime and NumPy bridge for Assist]]

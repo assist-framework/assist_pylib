@@ -6,13 +6,13 @@
 #include <assist/pylib/AssistPython.h>
 #include <assist/pylib/module/AssistPythonModule.h>
 #include <assist/core/helper/FileRepository.h>
-#include <cxxabi.h>
 #include <assist/core/model/Context.h>
 #include <assist/core/helper/Scheduler.h>
 #include <assist/core/helper/PluginRepository.h>
 #include <assist/pylib/module/AssistPythonTypes.h>
+#if !defined(_WIN32)
 #include <dlfcn.h>
-#include <link.h>
+#endif
 #include <stdio.h>
 
 #define QUOTE(x) Q(x)
@@ -378,6 +378,11 @@ PyObject * assist_start_async_scheduler(PyObject */*self*/, PyObject */*args*/) 
 
 static bool promotePythonRuntimeGlobal()
 {
+#if defined(_WIN32)
+    // Windows resolves Python symbols through the DLL import library. There is
+    // no RTLD_GLOBAL-style promotion step in the Windows loader.
+    return true;
+#else
     Dl_info info{};
 
     if (!dladdr(reinterpret_cast<void*>(&Py_Initialize), &info) ||
@@ -408,6 +413,7 @@ static bool promotePythonRuntimeGlobal()
               << info.dli_fname << std::endl;
 
     return true;
+#endif
 }
 
 static void initNumpy() {
@@ -424,21 +430,6 @@ static void initNumpy() {
 #endif
 }
 
-
-int force_global_load(struct dl_phdr_info *info, size_t /*size*/, void */*data*/) {
-    const char* name = info->dlpi_name;
-    if (!name || name[0] == '\0') return 0;
-
-    std::string libPath(name);
-
-    if (libPath.rfind(core::helper::PluginRepository::getLibDirPath(), 0) == 0) { // starts_with
-        std::cout << "[FORCE LOAD]" <<  libPath << std::endl;
-        void* handle = dlopen(libPath.c_str(), RTLD_NOW | RTLD_GLOBAL);
-        if (handle) dlclose(handle); // optionnel : pour ne pas augmenter refcount
-    }
-
-    return 0;
-}
 
 void AssistPythonModule::make_module_available(PyObject * module) {
     // Charger le module

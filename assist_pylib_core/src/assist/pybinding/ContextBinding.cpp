@@ -43,6 +43,11 @@ static bool connect_endpoints(core::BaseConnectable *destination,core::BaseConne
     message="Endpoints are not a compatible data or signal pair";return false;
 }
 
+static PyObject* test_string(core::RootContext*, std::string& value) {
+    std::cout << "Arg : " << value << std::endl;
+    return AssistPython::returnNone();
+}
+
 int bind_rootNode = AssistPython::RegisterPyBinding()
 .add<assist::core::RootContext>("initialize", "Initialize every node in the current graph after construction and connection.",
 [] (PyObject *self,PyObject *,PyObject *) -> PyObject * {
@@ -270,11 +275,7 @@ int bind_rootNode = AssistPython::RegisterPyBinding()
 })
 
 
-.add_args<assist::core::RootContext, std::string>("test_string", "Clear the graph",
-[] (assist::core::RootContext * /*self*/, std::string & args) -> PyObject * {
-    std::cout << "Arg : " << args << std::endl;
-    return AssistPython::returnNone();
-})
+.add_args<&test_string>("test_string", "Clear the graph")
 
 
 .add<assist::core::BaseNodeContext>("get_exported_inputs", "Returns all exported inputs",

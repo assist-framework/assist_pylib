@@ -193,9 +193,9 @@ public:
             return *this;
         }
 
-        template<class T,class... Vargs>
-        RegisterPyBinding & add_args(const char * command, const char * help, typename AssistPythonModule::ArgumentParsingFunctionBinding<T,Vargs...>::FunctionBinding f) {
-            AssistPythonModule::registerCommandArgs<T,Vargs...>(command,help,f);
+        template<auto FUNCTION>
+        RegisterPyBinding & add_args(const char * command, const char * help) {
+            AssistPythonModule::registerCommandArgs<FUNCTION>(command, help);
             return *this;
         }
 
