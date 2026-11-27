@@ -21,6 +21,7 @@ public:
     class BaseFunctionBinding {
     public :
         typedef std::shared_ptr<BaseFunctionBinding> SPtr;
+        virtual ~BaseFunctionBinding() = default;
         virtual MethodFunction getFunction() const = 0;
         const std::string & getHelp() { return help; }
     protected:

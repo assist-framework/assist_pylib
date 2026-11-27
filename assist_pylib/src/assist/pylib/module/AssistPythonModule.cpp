@@ -51,9 +51,16 @@ static void PyAssistObject_dealloc(PyAssistObject* self) {
 // constructor can import pylib before a C++ lambda-based global initializer
 // has run (and PyType_Ready would then see a NULL tp_name).
 // Fill the non-header fields from PyInit_libassist_pylib(), under the GIL.
+#if defined(__clang__) || defined(__GNUC__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wmissing-field-initializers"
+#endif
 static PyTypeObject PyAssistObjectType = {
     PyVarObject_HEAD_INIT(nullptr, 0)
 };
+#if defined(__clang__) || defined(__GNUC__)
+#pragma GCC diagnostic pop
+#endif
 
 static void configurePyAssistObjectType() {
     if (PyAssistObjectType.tp_name) return;
