@@ -29,8 +29,7 @@ public:
 
         fclose(fp);
 
-        PyRun_SimpleString("sys.stdout.flush()");
-        PyRun_SimpleString("sys.stderr.flush()");
+        PyRun_SimpleString("import sys; sys.stdout.flush(); sys.stderr.flush()");
 
         return true;
     }
@@ -58,8 +57,7 @@ public:
         PyObject * pReturn = PyObject_CallObject(pFunc, args);
         Py_XDECREF(pFunc);
 
-        PyRun_SimpleString("sys.stdout.flush()");
-        PyRun_SimpleString("sys.stderr.flush()");
+        PyRun_SimpleString("import sys; sys.stdout.flush(); sys.stderr.flush()");
 
         return pReturn;
     }
@@ -93,8 +91,7 @@ public:
         PyRun_SimpleString(command.c_str());
         if (PyErr_Occurred()) PyErr_Print();
 
-        PyRun_SimpleString("sys.stdout.flush()");
-        PyRun_SimpleString("sys.stderr.flush()");
+        PyRun_SimpleString("import sys; sys.stdout.flush(); sys.stderr.flush()");
     }
 
     static PyObject * returnNone() {
