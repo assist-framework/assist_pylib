@@ -160,7 +160,6 @@ int bind_dataTyped = RegisterDataCommand()
 .add<float>()
 .add<double>()
 .add<unsigned>()
-//.add<core::DataRTScheduler>()
 .add<std::string>();
 
 
